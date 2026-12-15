@@ -1,119 +1,116 @@
 ---
 name: ss14-ecs-systems
-description: "Detailed EntitySystem architecture for SS14: lifecycle, events, queries, prediction, networking, partial classes, hot-path optimizations. Use when writing or reviewing systems."
+description: "EntitySystem shape on Fish Station: dependency order, EntityQuery, partials under _Fish, and the Try/Can/Do split. Use when adding or reviewing a system."
 type: knowledge
 lifecycle: active
 ---
 
-# EntitySystem — Full Guide (from Fish Station analysis)
+# EntitySystem
 
-## Lifecycle
+A system is a sealed `EntitySystem` subclass. The engine constructs it, injects `[Dependency]` fields, then calls `Initialize`. Components hold data. Systems subscribe and mutate. No manual registration list.
+
+Naming suffixes, file names, and dependency alias style are in the game repo skill `ss14-naming-conventions`. If an example here disagrees with that skill, follow that skill.
+
+## Member order
+
+CodeRabbit reviews `*System*.cs` against this order, from `.coderabbit.yaml` and `.agents/skills/ss14-ecs-systems`:
+
+1. `[Dependency]` fields.
+2. Constants and `static readonly`.
+3. Runtime caches.
+4. `Initialize` and `Shutdown`.
+5. Event handlers.
+6. Public API (`Try`, `Can`, `Do`).
+7. Other overrides such as `Update`.
+8. Private helpers.
+9. Nested types.
+
+`HandOfferSystem` follows it: dependencies, `VerbPriority`, `Initialize`, `OnGetVerbs`, `OnUnequipped`, then `CanOffer`, `CanHandOff`, `TryOffer`, `DoOffer`, `CanTake`, `TryTake`, `DoTake`.
+
+`SubscribeLocalEvent` stays in `Initialize`. The cuff partial's `InitializeFishBreakoutPushInterrupt` is called from the shared initialize path. It is not called from `Update`.
+
+## Dependencies and queries
+
+Inside an `EntitySystem`, cache component access with:
 
 ```csharp
-public sealed class MySystem : EntitySystem
-{
-    public override void Initialize()
-    {
-        base.Initialize();
-        // Subscribe events, cache queries
-    }
-
-    public override void Shutdown()
-    {
-        base.Shutdown();
-        // Cleanup (critical on client)
-    }
-
-    public override void Update(float frameTime)
-    {
-        base.Update(frameTime);
-    }
-}
-```
-
-## Dependency Injection
-
-```csharp
-[Dependency] private SharedTransformSystem _transform = default!;
 [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
 ```
 
-Order of members (mandatory):
-1. Dependencies
-2. Constants / static readonly
-3. Runtime cache
-4. Initialize / Shutdown
-5. Event handlers
-6. Public API
-7. Update / other
-8. Helpers
-9. Nested types
+That injection is registered by `EntitySystemManager`, not by the global IoC container. Do not put `[Dependency] EntityQuery<T>` on an `IConsoleCommand`, an HTN operator, a UI control, or an overlay. Those use `IEntityManager.TryGetComponent` or `GetEntityQuery<T>()` at the construction site. The rule file is `.agents/rules/ss14-entity-query-dependencies.md`.
 
-## Events
+`GridTileCollisionSystem` stores `_gridQuery`, `_xformQuery`, and `_physicsQuery` and assigns them in `Initialize` with `GetEntityQuery`. That is the same cache, written as locals of the query type. Prefer `[Dependency] EntityQuery<T>` for a new system unless the query is only built for one method.
 
-- Directed: `SubscribeLocalEvent<Comp, Event>(Handler)`
-- Broadcast: `SubscribeLocalEvent<Event>(Handler)`
-- Sorted: `before:`, `after:`
-- Raise: `RaiseLocalEvent(uid, ref ev)` or broadcast
-
-Common events: ComponentInit/Startup/Shutdown/Remove, InteractUsingEvent, etc.
-
-## EntityQuery
-
-Prefer `[Dependency] EntityQuery<T>` inside systems.
-For commands/UI: use `IEntityManager.GetEntityQuery<T>()`.
-
-Iteration:
-```csharp
-var query = EntityQueryEnumerator<CompA, CompB>();
-while (query.MoveNext(out var uid, out var a, out var b)) { ... }
-```
-
-## Prediction & Networking
+Enumeration:
 
 ```csharp
-if (!_timing.IsFirstTimePredicted) return;
-if (_timing.ApplyingState) return;
-if (IsClientSide(uid)) return;
-
-if (_net.IsServer) { ... }
-Dirty(uid, component);
-```
-
-## Shared / Server / Client Pattern
-
-Put shared logic in `Content.Shared`. Override in Server/Client.
-
-Use `partial class` for large systems:
-- SharedMySystem.cs
-- SharedMySystem.Actions.cs
-- etc.
-
-## Hot-path Rules (from real code)
-
-- No LINQ in Update or frequent events.
-- Precompute invariants outside loops.
-- Put rarer component first in EntityQueryEnumerator.
-- Early continue/return on cheap checks.
-- Incremental counters instead of recalculating.
-
-## Logging
-
-English only, include prototype + name + context:
-```csharp
-Log.Warning("Failed on {Entity} (proto: {Proto})", ToPrettyString(uid), Prototype(uid)?.ID ?? "unknown");
-```
-
-## Public API Pattern
-
-```csharp
-public void SetSomething(Entity<MyComp?> ent, float value)
+var query = EntityQueryEnumerator<HTNComponent, TransformComponent>();
+while (query.MoveNext(out var uid, out var htn, out var xform))
 {
-    if (!Resolve(ent, ref ent.Comp)) return;
-    ent.Comp.Value = value;
-    Dirty(ent);
-    RaiseLocalEvent(ent, new ChangedEvent(value));
 }
 ```
 
-See existing .agents/skills/ss14-ecs-systems for more examples.
+`ExpeditionMobSystem.BoostMobVision` uses `AllEntityQuery<HTNComponent, TransformComponent>()` because the expedition map is still paused and the normal enumerator would skip paused entities. The comment in `Content.Server/_Fish/Salvage/ExpeditionMobSystem.cs` says to call it once after mobs spawn. Do not copy `AllEntityQuery` into an `Update` loop.
+
+Put the rarer component first when the engine requires that ordering for the enumerator you are using. Do not allocate LINQ in `Update`.
+
+## Partials and namespaces
+
+Large vanilla systems are already partial: `SharedGunSystem`, `SharedCuffableSystem`, `ConstructionSystem`, `ShuttleSystem`, `AtmosphereSystem`. Fish behavior that must touch a vanilla type is another partial file under `_Fish`.
+
+`Content.Shared/_Fish/Cuffs/SharedCuffableSystem.Fish.cs` keeps `namespace Content.Shared.Cuffs` and adds `InitializeFishBreakoutPushInterrupt`. `Content.Shared/_Fish/Silicons/Borgs/SharedBorgSystem.HandOffer.cs` keeps `namespace Content.Shared.Silicons.Borgs` and disables `IDE0130` with a comment that the partial has to keep the original namespace.
+
+A new system that does not extend a vanilla type uses a `_Fish` namespace. `HandOfferSystem` is `Content.Shared._Fish.Hands`. `SpentCasingSystem` is `Content.Shared._Fish.Weapons.Casings`. `ObrNadzorSystem` is split into `ObrNadzorSystem.cs`, `ObrNadzorSystem.Blackout.cs`, `ObrNadzorSystem.Observe.cs`, and `ObrNadzorSystem.Takeover.cs`.
+
+## Events
+
+Directed: `SubscribeLocalEvent<Comp, Event>(Handler)`.
+
+Ordered: the cuff interrupt passes `after: [typeof(SharedStaminaSystem)]` so `DisarmedEvent.Handled` is already set.
+
+Raising: `RaiseLocalEvent(uid, ref ev)`. `SetCartridgeSpent` raises `SpentAmmoChangedEvent` after it writes `CartridgeAmmoComponent.Spent`. Execution cannot use that method, so `ExecutionSystem` raises the same event itself. A subscriber that assumes every spent casing comes from `SetCartridgeSpent` misses executions.
+
+`FishIpcModuleInsertAttemptEvent` is raised on both the host and the module. `CanInsertModule` returns false when `Cancelled` is set. That is the extension point for a module-specific refusal. Do not add another boolean parameter to `CanInsertModule` for one module type.
+
+## Public API
+
+```csharp
+public bool TryOffer(EntityUid user, EntityUid target, EntityUid item)
+{
+    if (!CanOffer(user, target, item))
+        return false;
+
+    DoOffer(user, target, item);
+    return true;
+}
+```
+
+`Can` does not write components. It may call `PopupEntity` to tell the user why, which is what `CanInsertModule` does when `user` is not null. `Do` is the only place that assigns `HandOfferComponent` and calls `Dirty`.
+
+`Resolve(ent, ref ent.Comp)` is the null-component pattern on `Entity<T?>`. `TryUncuff` uses it before reading `CuffableComponent`.
+
+## Logging
+
+`ToPrettyString` is an `EntitySystem` helper. The cuff interrupt logs:
+
+```csharp
+_adminLog.Add(
+    LogType.Action,
+    LogImpact.Medium,
+    $"{ToPrettyString(pusher):player} interrupted handcuff breakout of {ToPrettyString(ent):subject} with a push");
+```
+
+Admin logs are English. `SharedFishIpcModuleSystem` uses `Prototype(entity)` to compare entity prototypes when rejecting duplicates. That helper exists on `EntitySystem`. Do not invent a second prototype lookup.
+
+## Hot path
+
+`GridTileCollisionSystem` keeps `HashSet<EntityUid>` fields and a `PreventCollideEvent` subscription instead of rebuilding grid fixtures. `SpentCasingSystem` does not scan every casing in `Update`. It arms `TimedDespawnComponent` once. If you add an `Update`, bail out before component lookups when a tick counter says there is nothing to do.
+
+## Antipatterns
+
+- Business logic only inside the event handler, so a verb and a test cannot call it.
+- `Can` decrementing ammo or removing a component.
+- `[Dependency] EntityQuery<T>` on a UI class.
+- `AllEntityQuery` every tick.
+- A Fish partial that changes the vanilla namespace.
+- Subscribing in `ComponentStartup` instead of `Initialize`.
