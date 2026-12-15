@@ -24,7 +24,7 @@
 2. Открой папку **`skills`**.
 3. Скопируй **все** папки из `skills` (типа `ss14-skill-router`, `ss14-pr-workflow`, …) в каталог из таблицы выше.
 4. Если агент уже был открыт — перезапусти чат / перезагрузи skills.
-5. Напиши агенту: **«открой скилл ss14-skill-router»**.
+5. Напиши агенту: **«открой скилл ss14-onboarding»** (потом `ss14-skill-router`).
 
 Готово.
 
@@ -42,6 +42,7 @@
 
 | Скилл | Зачем |
 | --- | --- |
+| `ss14-onboarding` | Первые 5 минут после установки |
 | `ss14-skill-router` | «Что открыть по симптому» |
 | `ss14-anti-hallucination` | Что агенту нельзя выдумывать |
 | `ss14-pythagorius-workflow` | Как писать PR и отвечать CodeRabbit |
@@ -55,11 +56,13 @@
 
 ## Как пользоваться
 
-1. Есть баг → `ss14-skill-router`.
-2. Открой указанный скилл → читай **MUST** / **MUST NOT**.
-3. Дальше иди по ссылкам **Related skills**.
-4. Перед странным «фактом» глянь `ss14-anti-hallucination`.
-5. Делаешь PR → `ss14-pythagorius-workflow` + `ss14-pr-workflow`.
+1. Только поставил пакет → `ss14-onboarding` (зачем: [docs/simulation-proof/](docs/simulation-proof/README.md)).
+2. Есть баг → `ss14-skill-router`.
+3. Открой указанный скилл → читай **MUST** / **MUST NOT**.
+4. Дальше иди по ссылкам **Related skills**.
+5. Перед странным «фактом» глянь `ss14-anti-hallucination`.
+6. Делаешь PR → `ss14-pythagorius-workflow` + `ss14-pr-workflow`.
+7. После мержей в fish-station → `ss14-skill-changelog` (+ `docs/UPSTREAM-PIN.md`).
 
 ### Долговечность
 
@@ -69,7 +72,7 @@
 
 ## Каталог (кратко)
 
-**Процесс:** `ss14-pythagorius-workflow`, `ss14-pr-workflow`, `ss14-ecs-systems`, `ss14-bugfix-patterns`, `ss14-tests-authoring`, `ss14-yaml-prototypes`, `ss14-localization`, `ss14-prediction-system`, `ss14-cvars-system`, `ss14-databases-migrations`, `ss14-skill-evals`
+**Процесс:** `ss14-onboarding`, `ss14-skill-changelog`, `ss14-pythagorius-workflow`, `ss14-pr-workflow`, `ss14-ecs-systems`, `ss14-bugfix-patterns`, `ss14-tests-authoring`, `ss14-yaml-prototypes`, `ss14-localization`, `ss14-prediction-system`, `ss14-cvars-system`, `ss14-databases-migrations`, `ss14-skill-evals`
 
 **Руки / бой / предметы:** `ss14-interaction-system`, `ss14-virtual-items`, `ss14-doafter-system`, `ss14-verbs`, `ss14-examine`, `ss14-weapons-guns`, `ss14-combat-damage`, `ss14-projectiles`, `ss14-wielding`, `ss14-throwing`, `ss14-explosions`, `ss14-emp`, `ss14-status-effects`, `ss14-buckle`, `ss14-stacks`, `ss14-storage`, `ss14-clothing`, `ss14-implants`, `ss14-paper`
 
@@ -103,7 +106,7 @@ Ready-made **agent instructions** for Fish Station / Space Station 14 / RobustTo
 2. Open the **`skills`** folder.
 3. Copy **all** skill folders into the path from the table.
 4. Restart / reload the agent if needed.
-5. Tell the agent: **open `ss14-skill-router`**.
+5. Tell the agent: **open `ss14-onboarding`** (then `ss14-skill-router`).
 
 Done. These are markdown instructions, not a binary.
 
@@ -113,6 +116,7 @@ This pack does **not** auto-replace skills inside `makura-games/fish-station` (t
 
 | Skill | Why |
 | --- | --- |
+| `ss14-onboarding` | First five minutes after install |
 | `ss14-skill-router` | Symptom → which skill to open |
 | `ss14-anti-hallucination` | Claims agents must not invent |
 | `ss14-pythagorius-workflow` | PR style + CodeRabbit replies |
@@ -120,11 +124,13 @@ This pack does **not** auto-replace skills inside `makura-games/fish-station` (t
 
 ## How to use
 
-1. Bug or feature → `ss14-skill-router`.
-2. Open that skill → follow **MUST** / **MUST NOT**.
-3. Follow **Related skills**.
-4. Check `ss14-anti-hallucination` before inventing “facts”.
-5. PRs → `ss14-pythagorius-workflow` + `ss14-pr-workflow`.
+1. Just installed → `ss14-onboarding` (why: [docs/simulation-proof/](docs/simulation-proof/README.md)).
+2. Bug or feature → `ss14-skill-router`.
+3. Open that skill → follow **MUST** / **MUST NOT**.
+4. Follow **Related skills**.
+5. Check `ss14-anti-hallucination` before inventing “facts”.
+6. PRs → `ss14-pythagorius-workflow` + `ss14-pr-workflow`.
+7. After fish-station merges → `ss14-skill-changelog` (+ `docs/UPSTREAM-PIN.md`).
 
 ### Longevity
 

@@ -7,11 +7,13 @@ lifecycle: active
 
 # Skill router (start here)
 
+**Just installed?** Open `ss14-onboarding` first (five-minute path: copy → router → anti-hallucination → sample bug → Pythagorius PR / CodeRabbit). Why the pack helps: `docs/simulation-proof/`.
+
 Open this file when the task is a **symptom or problem class**, not a system name. Match the row by what fails for the player (or what the agent must author), then open the named skill and follow its **Related skills**.
 
 Do not invent CI jobs, APIs, or merged PRs — check `ss14-anti-hallucination` if a claim feels “too neat”.
 
-Author style for fixes and CodeRabbit: `ss14-pythagorius-workflow`. PR/CI contract: `ss14-pr-workflow`.
+Author style for fixes and CodeRabbit: `ss14-pythagorius-workflow`. PR/CI contract: `ss14-pr-workflow`. Pack refresh after upstream merges: `ss14-skill-changelog`.
 
 ## Longevity / before coding
 
@@ -107,7 +109,9 @@ Example bug titles in chat are fine as *search hints*; the row you open should b
 
 | Problem class | Open first | Then |
 | --- | --- | --- |
-| How to write the PR / answer CodeRabbit | `ss14-pythagorius-workflow` | `ss14-pr-workflow`, `ss14-tests-authoring` |
+| Just installed / first five minutes | `ss14-onboarding` | router (this file), `ss14-anti-hallucination` |
+| Refresh pack after fish-station merge / pin upstream SHA | `ss14-skill-changelog` | `ss14-anti-hallucination`, `ss14-cvars-system`, `ss14-pr-workflow` |
+| How to write the PR / answer CodeRabbit | `ss14-pythagorius-workflow` | `ss14-pr-workflow`, `ss14-tests-authoring`
 | WaitPost vs WaitAssertion / Fish integration test shape | `ss14-tests-authoring` | `ss14-pythagorius-workflow`, `ss14-skill-evals` |
 | New EntitySystem member order / Can/Try/Do | `ss14-ecs-systems` | `ss14-prediction-system`, `ss14-netcode-system` |
 | New CVar (`fish.*` vs `pg.*`) | `ss14-cvars-system` | `ss14-performance-guardian` if `pg.*` |
@@ -124,6 +128,8 @@ Example bug titles in chat are fine as *search hints*; the row you open should b
 
 ## Related skills
 
+- `ss14-onboarding` — first five minutes after install
+- `ss14-skill-changelog` — refresh pack after fish-station merges; Timeless vs snapshot
 - `ss14-anti-hallucination` — known false claims agents must not invent
 - `ss14-skill-evals` — scenarios to verify an agent picked the right skill
 - `ss14-pythagorius-workflow` — PR body shape, Can* gates, CodeRabbit agree/decline templates
