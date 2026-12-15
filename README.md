@@ -24,7 +24,7 @@
 2. Открой папку **`skills`**.
 3. Скопируй **все** папки из `skills` (типа `ss14-skill-router`, `ss14-pr-workflow`, …) в каталог из таблицы выше.
 4. Если агент уже был открыт — перезапусти чат / перезагрузи skills.
-5. Напиши агенту: **«открой скилл ss14-skill-router»**.
+5. Напиши агенту: **«открой скилл ss14-onboarding»** (потом `ss14-skill-router`).
 
 Готово.
 
@@ -42,6 +42,7 @@
 
 | Скилл | Зачем |
 | --- | --- |
+| `ss14-onboarding` | Первые 5 минут после установки |
 | `ss14-skill-router` | «Что открыть по симптому» |
 | `ss14-anti-hallucination` | Что агенту нельзя выдумывать |
 | `ss14-pythagorius-workflow` | Как писать PR и отвечать CodeRabbit |
@@ -49,17 +50,19 @@
 
 ### Зачем это нужно (симуляция)
 
-Два одинаковых агента (со скиллами / без) на одних задачах, **без кода**. Средняя эффективность: **~91% со скиллами** vs **~41% без** (**+50 п.п.**). Графики и разбор: [docs/simulation-proof/](docs/simulation-proof/README.md).
+Два одинаковых агента (со скиллами / без) на одних задачах, **без кода**. R1/R2: **~91%** vs **~41%** (**+50 п.п.**). После expand mega (33 кейса): **100%** vs **34.8%** (**+65.2 п.п.**). Графики: [docs/simulation-proof/MEGA-RESULTS.md](docs/simulation-proof/MEGA-RESULTS.md).
 
 ---
 
 ## Как пользоваться
 
-1. Есть баг → `ss14-skill-router`.
-2. Открой указанный скилл → читай **MUST** / **MUST NOT**.
-3. Дальше иди по ссылкам **Related skills**.
-4. Перед странным «фактом» глянь `ss14-anti-hallucination`.
-5. Делаешь PR → `ss14-pythagorius-workflow` + `ss14-pr-workflow`.
+1. Только поставил пакет → `ss14-onboarding` (зачем: [docs/simulation-proof/](docs/simulation-proof/README.md)).
+2. Есть баг → `ss14-skill-router`.
+3. Открой указанный скилл → читай **MUST** / **MUST NOT**.
+4. Дальше иди по ссылкам **Related skills**.
+5. Перед странным «фактом» глянь `ss14-anti-hallucination`.
+6. Делаешь PR → `ss14-pythagorius-workflow` + `ss14-pr-workflow`.
+7. После мержей в fish-station → `ss14-skill-changelog` (+ `docs/UPSTREAM-PIN.md`).
 
 ### Долговечность
 
@@ -69,19 +72,19 @@
 
 ## Каталог (кратко)
 
-**Процесс:** `ss14-pythagorius-workflow`, `ss14-pr-workflow`, `ss14-ecs-systems`, `ss14-bugfix-patterns`, `ss14-tests-authoring`, `ss14-yaml-prototypes`, `ss14-localization`, `ss14-prediction-system`, `ss14-cvars-system`, `ss14-databases-migrations`, `ss14-skill-evals`
+**Процесс:** `ss14-onboarding`, `ss14-skill-changelog`, `ss14-pythagorius-workflow`, `ss14-pr-workflow`, `ss14-ecs-systems`, `ss14-bugfix-patterns`, `ss14-tests-authoring`, `ss14-yaml-prototypes`, `ss14-localization`, `ss14-prediction-system`, `ss14-cvars-system`, `ss14-databases-migrations`, `ss14-skill-evals`
 
 **Руки / бой / предметы:** `ss14-interaction-system`, `ss14-virtual-items`, `ss14-doafter-system`, `ss14-verbs`, `ss14-examine`, `ss14-weapons-guns`, `ss14-combat-damage`, `ss14-projectiles`, `ss14-wielding`, `ss14-throwing`, `ss14-explosions`, `ss14-emp`, `ss14-status-effects`, `ss14-buckle`, `ss14-stacks`, `ss14-storage`, `ss14-clothing`, `ss14-implants`, `ss14-paper`
 
-**Тело / медицина:** `ss14-medical`, `ss14-body`, `ss14-chemistry`, `ss14-fluids`, `ss14-temperature`, `ss14-species`, `ss14-ipc-borg-modules`, `ss14-cloning`, `ss14-polymorph`, `ss14-zombies`
+**Тело / медицина:** `ss14-medical`, `ss14-body`, `ss14-chemistry`, `ss14-fluids`, `ss14-temperature`, `ss14-species`, `ss14-ipc-borg-modules`, `ss14-cloning`, `ss14-polymorph`, `ss14-zombies`, `ss14-nutrition`, `ss14-forensics`
 
-**Станция:** `ss14-atmos-system`, `ss14-power-apc`, `ss14-shuttles`, `ss14-construction`, `ss14-research`, `ss14-lathe`, `ss14-cargo`, `ss14-vending`, `ss14-access`, `ss14-doors`, `ss14-device-linking`, `ss14-wires`, `ss14-mapping`, `ss14-subfloor`, `ss14-salvage`, `ss14-npc-system`, `ss14-fish-npc-brain` *(draft)*
+**Станция:** `ss14-atmos-system`, `ss14-power-apc` (APC + SMES/solar/AME/PA/singularity), `ss14-shuttles`, `ss14-construction`, `ss14-research`, `ss14-lathe`, `ss14-cargo`, `ss14-vending`, `ss14-access`, `ss14-doors`, `ss14-device-linking`, `ss14-wires`, `ss14-mapping`, `ss14-subfloor`, `ss14-salvage`, `ss14-npc-system`, `ss14-fish-npc-brain` *(draft)*, `ss14-botany`, `ss14-disposal`, `ss14-lighting`, `ss14-radiation`
 
-**Сеть / UI / звук:** `ss14-netcode-system`, `ss14-pvs-system`, `ss14-physics-system`, `ss14-audio-system`, `ss14-graphics-system`, `ss14-ui-hud`, `ss14-alerts`, `ss14-obr-nadzor`, `ss14-actions`, `ss14-announcements-system`, `ss14-speech-tts`, `ss14-jukebox`, `ss14-holopad`, `ss14-surveillance`, `ss14-gravity`
+**Сеть / UI / звук:** `ss14-netcode-system`, `ss14-pvs-system`, `ss14-physics-system`, `ss14-audio-system`, `ss14-graphics-system`, `ss14-ui-hud`, `ss14-alerts`, `ss14-obr-nadzor`, `ss14-actions`, `ss14-announcements-system`, `ss14-speech-tts`, `ss14-jukebox`, `ss14-holopad`, `ss14-surveillance`, `ss14-gravity`, `ss14-fax`, `ss14-guidebook`
 
 **Роли / админ:** `ss14-mind`, `ss14-game-rules`, `ss14-ghost-roles`, `ss14-loadouts-system`, `ss14-fish-ipc-role-modules` *(draft)*, `ss14-preferences`, `ss14-criminal-records`, `ss14-achievements`, `ss14-admin`, `ss14-performance-guardian`, `ss14-mechs`, `ss14-pai`, `ss14-nuke`, `ss14-blood-cult`, `ss14-xenoarchaeology`, `ss14-anomaly`
 
-Без отдельного скилла (только упоминания): botany, disposal, lighting, fax, guidebook, radiation, nutrition, forensics и часть антагов. Питание / SMES / solar / сингулярность / PA — в `ss14-power-apc`. Трубы — в `ss14-atmos-system` и `ss14-device-linking`.
+Отдельно без скилла: часть антагов и узких подсистем. Трубы — в `ss14-atmos-system` и `ss14-device-linking`. Генерация энергии (SMES/solar/сингулярность/PA) — секция в `ss14-power-apc`, не отдельный хаб.
 
 ---
 
@@ -103,7 +106,7 @@ Ready-made **agent instructions** for Fish Station / Space Station 14 / RobustTo
 2. Open the **`skills`** folder.
 3. Copy **all** skill folders into the path from the table.
 4. Restart / reload the agent if needed.
-5. Tell the agent: **open `ss14-skill-router`**.
+5. Tell the agent: **open `ss14-onboarding`** (then `ss14-skill-router`).
 
 Done. These are markdown instructions, not a binary.
 
@@ -113,6 +116,7 @@ This pack does **not** auto-replace skills inside `makura-games/fish-station` (t
 
 | Skill | Why |
 | --- | --- |
+| `ss14-onboarding` | First five minutes after install |
 | `ss14-skill-router` | Symptom → which skill to open |
 | `ss14-anti-hallucination` | Claims agents must not invent |
 | `ss14-pythagorius-workflow` | PR style + CodeRabbit replies |
@@ -120,11 +124,13 @@ This pack does **not** auto-replace skills inside `makura-games/fish-station` (t
 
 ## How to use
 
-1. Bug or feature → `ss14-skill-router`.
-2. Open that skill → follow **MUST** / **MUST NOT**.
-3. Follow **Related skills**.
-4. Check `ss14-anti-hallucination` before inventing “facts”.
-5. PRs → `ss14-pythagorius-workflow` + `ss14-pr-workflow`.
+1. Just installed → `ss14-onboarding` (why: [docs/simulation-proof/](docs/simulation-proof/README.md)).
+2. Bug or feature → `ss14-skill-router`.
+3. Open that skill → follow **MUST** / **MUST NOT**.
+4. Follow **Related skills**.
+5. Check `ss14-anti-hallucination` before inventing “facts”.
+6. PRs → `ss14-pythagorius-workflow` + `ss14-pr-workflow`.
+7. After fish-station merges → `ss14-skill-changelog` (+ `docs/UPSTREAM-PIN.md`).
 
 ### Longevity
 
@@ -132,10 +138,10 @@ Skills aim to stay useful **a year later**: invariants and re-verify-in-upstream
 
 ### Why use this pack (simulation)
 
-Two identical agents (with skills / without), plan-only. Average effectiveness: **~91% with skills** vs **~41% without** (**+50 pp**). Charts: [docs/simulation-proof/](docs/simulation-proof/README.md).
+Two identical agents (with skills / without), plan-only. R1/R2: **~91%** vs **~41%** (**+50 pp**). After expand mega (33 cases): **100%** vs **34.8%** (**+65.2 pp**). Charts: [docs/simulation-proof/MEGA-RESULTS.md](docs/simulation-proof/MEGA-RESULTS.md).
 
 ## Catalog
 
-Same skill names as in the Russian catalog above (workflow, hands/combat, medical, station, net/UI, rules/admin). Drafts: `ss14-fish-npc-brain` (`#681`), `ss14-fish-ipc-role-modules` (`#683`).
+Same skill names as in the Russian catalog above (workflow, hands/combat, medical, station, net/UI, rules/admin). Newer domain hubs: `ss14-botany`, `ss14-disposal`, `ss14-nutrition`, `ss14-radiation`, `ss14-forensics`, `ss14-fax`, `ss14-guidebook`, `ss14-lighting`. Power generation stays under `ss14-power-apc`. Drafts: `ss14-fish-npc-brain` (`#681`), `ss14-fish-ipc-role-modules` (`#683`).
 
 Checked against `makura-games/fish-station` `master` and the RobustToolbox commit pinned there. Fish code lives under `_Fish`; vanilla edits use `Fish-edit` / `Fish-start`–`Fish-end`.

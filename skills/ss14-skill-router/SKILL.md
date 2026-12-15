@@ -7,11 +7,13 @@ lifecycle: active
 
 # Skill router (start here)
 
+**Just installed?** Open `ss14-onboarding` first (five-minute path: copy → router → anti-hallucination → sample bug → Pythagorius PR / CodeRabbit). Why the pack helps: `docs/simulation-proof/`.
+
 Open this file when the task is a **symptom or problem class**, not a system name. Match the row by what fails for the player (or what the agent must author), then open the named skill and follow its **Related skills**.
 
 Do not invent CI jobs, APIs, or merged PRs — check `ss14-anti-hallucination` if a claim feels “too neat”.
 
-Author style for fixes and CodeRabbit: `ss14-pythagorius-workflow`. PR/CI contract: `ss14-pr-workflow`.
+Author style for fixes and CodeRabbit: `ss14-pythagorius-workflow`. PR/CI contract: `ss14-pr-workflow`. Pack refresh after upstream merges: `ss14-skill-changelog`.
 
 ## Longevity / before coding
 
@@ -70,6 +72,10 @@ Example bug titles in chat are fine as *search hints*; the row you open should b
 | Playable species / random-species / IPC body vs humanoid lungs | `ss14-species` | `ss14-preferences`, `ss14-loadouts-system`, `ss14-ipc-borg-modules` |
 | Infection / zombify / cure pipeline | `ss14-zombies` | `ss14-game-rules`, `ss14-status-effects`, `ss14-mind` |
 | Body temperature / heat / cold damage | `ss14-temperature` | `ss14-atmos-system`, `ss14-medical`, `ss14-clothing` |
+| Eating / drinking / hunger / thirst meters | `ss14-nutrition` | `ss14-chemistry`, `ss14-body`, `ss14-alerts` |
+| Hydroponics tray / harvest / plant mutation | `ss14-botany` | `ss14-chemistry`, `ss14-atmos-system` |
+| DNA / fingerprints / fibers / forensic scan or clean | `ss14-forensics` | `ss14-doafter-system`, `ss14-criminal-records`, `ss14-paper` |
+| Irradiation / geiger / rad immunity / rad collectors | `ss14-radiation` | `ss14-power-apc`, `ss14-medical`, `ss14-chemistry` |
 
 ## ObrNadzor / audio / cameras / UI
 
@@ -94,6 +100,11 @@ Example bug titles in chat are fine as *search hints*; the row you open should b
 | Under-tile hide / T-ray reveal of wires or pipes | `ss14-subfloor` | `ss14-wires`, `ss14-atmos-system`, `ss14-mapping` |
 | Wire panel / pulse / bolt UI | `ss14-wires` | `ss14-doors`, `ss14-device-linking`, `ss14-subfloor` |
 | Xeno artifact / anomaly research side path | `ss14-xenoarchaeology` | `ss14-research`, `ss14-emp`, `ss14-temperature` |
+| Disposal unit flush / tube route / mailing chute | `ss14-disposal` | `ss14-device-linking`, `ss14-construction` |
+| SMES / solar / AME / PA / singularity generation (not APC breaker alone) | `ss14-power-apc` | `ss14-radiation`, `ss14-wires` |
+| Powered light bulb / handheld lamp / emergency light color | `ss14-lighting` | `ss14-power-apc`, `ss14-construction` |
+| Fax send / receive / print / discovery | `ss14-fax` | `ss14-paper`, `ss14-device-linking`, `ss14-power-apc` |
+| In-game guidebook page / guideEntry / Fish rules XML | `ss14-guidebook` | `ss14-localization`, `ss14-yaml-prototypes` |
 
 ## NPC / salvage
 
@@ -107,13 +118,15 @@ Example bug titles in chat are fine as *search hints*; the row you open should b
 
 | Problem class | Open first | Then |
 | --- | --- | --- |
-| How to write the PR / answer CodeRabbit | `ss14-pythagorius-workflow` | `ss14-pr-workflow`, `ss14-tests-authoring` |
+| Just installed / first five minutes | `ss14-onboarding` | router (this file), `ss14-anti-hallucination` |
+| Refresh pack after fish-station merge / pin upstream SHA | `ss14-skill-changelog` | `ss14-anti-hallucination`, `ss14-cvars-system`, `ss14-pr-workflow` |
+| How to write the PR / answer CodeRabbit | `ss14-pythagorius-workflow` | `ss14-pr-workflow`, `ss14-tests-authoring`
 | WaitPost vs WaitAssertion / Fish integration test shape | `ss14-tests-authoring` | `ss14-pythagorius-workflow`, `ss14-skill-evals` |
 | New EntitySystem member order / Can/Try/Do | `ss14-ecs-systems` | `ss14-prediction-system`, `ss14-netcode-system` |
 | New CVar (`fish.*` vs `pg.*`) | `ss14-cvars-system` | `ss14-performance-guardian` if `pg.*` |
 | New entity/tile YAML id, `suffix: Fish`, FTL `ent-` keys | `ss14-yaml-prototypes` | `ss14-localization`, `ss14-pr-workflow` |
 | Agent said something false / invented CI or API | `ss14-anti-hallucination` | the skill that owns the real fact |
-| Self-check which skill + which invariant phrase | `ss14-skill-evals` | router again |
+| Self-check which skill + which invariant phrase (E1–E11 / hard H1–H12) | `ss14-skill-evals` | router again; `ss14-anti-hallucination` |
 
 ## Pack vs game-repo skills
 
@@ -124,8 +137,10 @@ Example bug titles in chat are fine as *search hints*; the row you open should b
 
 ## Related skills
 
+- `ss14-onboarding` — first five minutes after install
+- `ss14-skill-changelog` — refresh pack after fish-station merges; Timeless vs snapshot
 - `ss14-anti-hallucination` — known false claims agents must not invent
-- `ss14-skill-evals` — scenarios to verify an agent picked the right skill
+- `ss14-skill-evals` — E1–E11 + hard multi-trap H1–H12 self-check scenarios
 - `ss14-pythagorius-workflow` — PR body shape, Can* gates, CodeRabbit agree/decline templates
 - `ss14-pr-workflow` — master PRs, CI names, changelog, auto-draft label
 - `ss14-obr-nadzor` — oversight console hub (#627)

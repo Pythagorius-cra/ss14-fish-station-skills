@@ -89,7 +89,7 @@ Skills in this pack must age well. Prefer rules that survive refactors over triv
 ## Related skills
 
 - `ss14-skill-router` — symptom → skill entry map
-- `ss14-skill-evals` — scenarios to verify an agent picked the right skill
+- `ss14-skill-evals` — E1–E11 + hard multi-trap H1–H12 (must-not ↔ rows in this file)
 - `ss14-pr-workflow` — master PRs, CI names, changelog, auto-draft label
 - `ss14-pythagorius-workflow` — PR body shape, Can* gates, CodeRabbit agree/decline templates
 - `ss14-cvars-system` — FishCVars + separate FishCCVars (pg.*)

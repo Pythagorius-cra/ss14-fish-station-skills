@@ -1,0 +1,31 @@
+name: Skills lint
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "skills/**"
+      - "scripts/check-skills.py"
+      - ".github/workflows/skills-lint.yml"
+  pull_request:
+    paths:
+      - "skills/**"
+      - "scripts/check-skills.py"
+      - ".github/workflows/skills-lint.yml"
+
+jobs:
+  check-skills:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run skills pack checker
+        run: python3 scripts/check-skills.py
+        # Offline only: does not clone fish-station.
+        # Optional bridge compare is manual — see docs/PACK-MAINTENANCE.md
