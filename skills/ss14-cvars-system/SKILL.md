@@ -68,6 +68,7 @@ Pinned against upstream `master` shape (verify before citing defaults):
 3. Grep the new config string across the tree before commit (`rg 'your.cvar.name'`).
 4. If the value is copied onto a component at creation time, document that live edits do not retune old entities (casing pattern).
 5. Prefer prototype DataFields for per-entity tuning (breakout times, blackout durations) unless ops need a live server-wide knob.
+6. After edit, re-list Create calls in both CVar files so PR text does not invent defaults.
 
 ## Antipatterns
 

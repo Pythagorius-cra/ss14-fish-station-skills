@@ -60,6 +60,13 @@ Session overview: `ss14-obr-nadzor`. Takeover adds virtual items after eye/actio
 2. Before using drop success as proof an item is transferable — open `TryDrop` behavior for virtual items; assume delete-on-success until proven otherwise.
 3. Ending a session/mode that called virtual-item spawn: pair every spawn path with `DeleteInHandsMatching` (or equivalent) in teardown; make teardown idempotent.
 4. IPC tool hands vs borg module hands: different mechanisms — read module YAML / `IsBorgModuleContent` before merging checks.
+5. Integration coverage: when adding a new refusal class, extend `HandOfferTest` with a named contract method rather than relying on manual playtests alone.
+
+## Quality check
+
+1. Offer a normal item — take succeeds for the target only.
+2. Offer a virtual / unremoveable / borg-module item — verb refused; item still present after a failed attempt.
+3. End nadzor (or similar) session — no leftover virtual items in hands; relay cleared (`ss14-obr-nadzor`).
 
 ## Antipatterns
 
