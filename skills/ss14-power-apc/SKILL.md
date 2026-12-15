@@ -7,7 +7,7 @@ lifecycle: active
 
 # Power and APCs
 
-An APC is a wall battery and breaker that steps MV down to LV (`ApcSystem`). Other machines (SMES, AME, solar, PA, singularity) share the net but are separate systems — an APC bug is not a reason to edit `PowerNetSystem` unless the net itself is wrong.
+An APC is a wall battery and breaker that steps MV down to LV (`ApcSystem`). Other machines (SMES, AME, solar, PA, singularity) share the net but are separate systems — an APC bug is not a reason to edit `PowerNetSystem` unless the net itself is wrong. Generation/storage bugs belong in those machine systems (see **Power generation** below), not a second skill hub.
 
 ## Timeless rules
 
@@ -54,6 +54,22 @@ An APC is a wall battery and breaker that steps MV down to LV (`ApcSystem`). Oth
 4. **IPC adapter** — change multipliers on the module proto/system, never on `ApcComponent.MaxLoad`.
 5. **UI** — server pushes state; client BUI does not decide breaker success (`ss14-ui-hud`).
 
+## Power generation (SMES / solar / AME / PA / singularity)
+
+Prefer this section over a duplicate `ss14-power-generation` skill. Re-verify before editing:
+
+| Machine | Path / search |
+| --- | --- |
+| SMES | `Content.Server/Power/SMES/SmesSystem.cs`, `Content.Shared/SMES/` |
+| Solar | `Content.Server/Solar/EntitySystems/PowerSolarSystem.cs`, `PowerSolarControlConsoleSystem.cs` |
+| AME | `Content.Server/Ame/EntitySystems/AmeControllerSystem.cs`, `AmeNodeGroup.cs` |
+| Particle accelerator | `Content.Server/ParticleAccelerator/EntitySystems/ParticleAcceleratorSystem*.cs` (+ Wires) |
+| Singularity | `Content.Server/Singularity/EntitySystems/SingularitySystem.cs`, containment field comps |
+| Rad collectors | `RadiationCollectorSystem.cs` — `OnIrradiatedEvent` (`ss14-radiation`) |
+| Fish containment alert | `Content.Server/_Fish/Singularity/ContainmentFieldAdminAlertSystem.cs` — hysteresis at 50% `PowerBuffer` (`ContainmentFieldChargeAlertLogic`) |
+
+Timeless: fix generation in the machine system above; only touch `PowerNetSystem` when topology/net math is wrong. Fish containment admin alert is `_Fish/Singularity` — do not reinvent hysteresis in shared singularity code.
+
 ## MUST
 
 1. `ApcToggleBreaker` / cancel event for toggles.
@@ -73,7 +89,9 @@ An APC is a wall battery and breaker that steps MV down to LV (`ApcSystem`). Oth
 - `ss14-announcements-system` — oversight sound vs TTS
 - `ss14-device-linking` — signals vs pipes and power
 - `ss14-ipc-borg-modules` — APC adapter module
-- `ss14-wires` — wire modules
+- `ss14-wires` — PA / machine wires
+- `ss14-radiation` — collectors / irradiation feeding eng machinery
+- `ss14-lighting` — unpowered fixtures after APC loss
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — `#734` / blackout myths
 
@@ -83,3 +101,4 @@ An APC is a wall battery and breaker that steps MV down to LV (`ApcSystem`). Oth
 - Restoring APCs this blackout did not disable.
 - Treating `MaxLoad` as battery joules — it is a watt trip threshold; `TripTime` is the duration.
 - Memorizing blackout as “~20 seconds” — re-read console `BlackoutDuration` / `OversightDelay`.
+- Duplicating SMES/solar/PA docs in a second skill instead of re-verifying paths above.
