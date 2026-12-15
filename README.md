@@ -50,7 +50,7 @@
 
 ### Зачем это нужно (симуляция)
 
-Два одинаковых агента (со скиллами / без) на одних задачах, **без кода**. Средняя эффективность: **~91% со скиллами** vs **~41% без** (**+50 п.п.**). Графики и разбор: [docs/simulation-proof/](docs/simulation-proof/README.md).
+Два одинаковых агента (со скиллами / без) на одних задачах, **без кода**. R1/R2: **~91%** vs **~41%** (**+50 п.п.**). После expand mega (33 кейса): **100%** vs **34.8%** (**+65.2 п.п.**). Графики: [docs/simulation-proof/MEGA-RESULTS.md](docs/simulation-proof/MEGA-RESULTS.md).
 
 ---
 
@@ -138,7 +138,7 @@ Skills aim to stay useful **a year later**: invariants and re-verify-in-upstream
 
 ### Why use this pack (simulation)
 
-Two identical agents (with skills / without), plan-only. Average effectiveness: **~91% with skills** vs **~41% without** (**+50 pp**). Charts: [docs/simulation-proof/](docs/simulation-proof/README.md).
+Two identical agents (with skills / without), plan-only. R1/R2: **~91%** vs **~41%** (**+50 pp**). After expand mega (33 cases): **100%** vs **34.8%** (**+65.2 pp**). Charts: [docs/simulation-proof/MEGA-RESULTS.md](docs/simulation-proof/MEGA-RESULTS.md).
 
 ## Catalog
 
