@@ -26,6 +26,16 @@ Shared mech equipment/energy APIs live on `SharedMechSystem`. Server `MechSystem
 | Fish enter API | `Content.Server/_Fish/Mech/MechSystem.Fish.cs` — `CanEnterMech`, `TryEnterMech` |
 | Tests | `Content.IntegrationTests/Tests/_Fish/Mech/` — entry / brain / camera / mass scanner |
 
+## Source of truth
+
+| Path | Role |
+| --- | --- |
+| `SharedMechSystem.cs` | Equipment cycle/insert/remove, energy, integrity, UI |
+| `MechSystem.cs` | Server battery insert/remove, break override |
+| `MechSystem.Fish.cs` | Fish enter gate (`CanEnterMech` / `TryEnterMech`) |
+| Fish mech tests | `Content.IntegrationTests/Tests/_Fish/Mech/` |
+| Buckle / IPC | ≠ mech entry (`ss14-buckle`, `ss14-ipc-borg-modules`) |
+
 ## Public API (shape — re-read signatures)
 
 ```csharp
@@ -43,6 +53,14 @@ public void RemoveBattery(/* ... */)
 public bool TryEnterMech(Entity<MechComponent?> ent, EntityUid actor, EntityUid pilot)
 public bool CanEnterMech(Entity<MechComponent?> ent, EntityUid actor, EntityUid pilot, bool quiet = true)
 ```
+
+## Procedures
+
+1. **Enter** — `CanEnterMech` then `TryEnterMech` on the Fish partial; do not reuse buckle APIs.
+2. **Energy / battery** — `TryChangeEnergy`; insert/remove batteries through server helpers.
+3. **Equipment** — `InsertEquipment` / `RemoveEquipment` / `CycleEquipment`; refresh UI after changes.
+4. **Break** — `BreakMech` then `UpdateUserInterface`.
+5. **Tests** — extend Fish mech tests under `IntegrationTests/Tests/_Fish/Mech` rather than inventing parallel suites.
 
 ## MUST
 

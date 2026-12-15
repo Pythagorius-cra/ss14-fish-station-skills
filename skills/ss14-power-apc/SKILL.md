@@ -32,9 +32,27 @@ An APC is a wall battery and breaker that steps MV down to LV (`ApcSystem`). Oth
 | Durations | console component `BlackoutDuration` / `OversightDelay` — **not** a memorized “~20s” |
 | IPC adapter module | `rg ApcAdapter\|0\.55 Resources/Prototypes/_Fish/Ipc Content.Shared/_Fish/Ipc` |
 
+## Source of truth
+
+| Path | Role |
+| --- | --- |
+| `ApcSystem.cs` | Breaker toggle / state / UI |
+| `ApcComponent.cs` | `MaxLoad`, trip / visual defaults |
+| `PowerNetSystem.cs` | Net topology (edit only when net is wrong) |
+| `ObrNadzorSystem.Blackout.cs` | Tracked APC blackout set |
+| `ActivatableUIRequiresPowerSystem` | Close BUI on power loss |
+
 ### Current snapshot (re-read component defaults)
 
 `MaxLoad`, `TripTime`, and visual delay values live on `ApcComponent` — treat numbers in chat as stale; open the component. Blackout duration lives on the ObrNadzor console component.
+
+## Procedures
+
+1. **Toggle breaker** — `ApcToggleBreaker`; honor cancel event; then `UpdateApcState` / `UpdateUIState`.
+2. **Prototype watt change** — edit `MaxLoad` on the APC prototype; do not edit Pow3r types for a watt tweak.
+3. **Blackout** — use ObrNadzor begin/restore; restore **only** the tracked set (`ss14-obr-nadzor`).
+4. **IPC adapter** — change multipliers on the module proto/system, never on `ApcComponent.MaxLoad`.
+5. **UI** — server pushes state; client BUI does not decide breaker success (`ss14-ui-hud`).
 
 ## MUST
 
@@ -64,3 +82,4 @@ An APC is a wall battery and breaker that steps MV down to LV (`ApcSystem`). Oth
 - Setting `MainBreakerEnabled` without updating APC state.
 - Restoring APCs this blackout did not disable.
 - Treating `MaxLoad` as battery joules — it is a watt trip threshold; `TripTime` is the duration.
+- Memorizing blackout as “~20 seconds” — re-read console `BlackoutDuration` / `OversightDelay`.

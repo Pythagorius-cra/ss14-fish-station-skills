@@ -9,6 +9,24 @@ lifecycle: active
 
 Shared inventory helpers live on `SharedVendingMachineSystem`. Server `VendingMachineSystem` handles eject/shooting/contraband flags. Restock from prototypes — do not invent a parallel vendor inventory dictionary in a Fish partial unless extending the system.
 
+## Timeless rules
+
+1. Restock via `RestockInventoryFromPrototype` / `TryRestockInventory` — not by editing component lists by hand.
+2. Read stock via `GetAvailableInventory` / `GetAllInventory` (available may differ when locked/contraband).
+3. Toggle dangerous eject with `SetShooting` / `SetContraband` intentionally — do not hardcode projectile spam beside the eject path.
+4. Access still goes through `AccessReaderSystem` (`ss14-access`); prefer `PopupEntity` for out-of-stock.
+5. Do not spawn vendor items with `Spawn` while skipping inventory decrement.
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Inventory helpers | `Content.Shared/VendingMachines/SharedVendingMachineSystem.cs` |
+| Restock | `SharedVendingMachineSystem.Restock.cs` — `TryRestockInventory` |
+| Server eject / flags | `Content.Server/VendingMachines/VendingMachineSystem.cs` — `SetShooting`, `SetContraband`, `EjectRandom` |
+| Restock box data | `VendingMachineRestockComponent` |
+| Access / emag | `ss14-access`; contraband wire action callers |
+
 ## Source of truth
 
 | Path | Role |

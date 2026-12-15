@@ -30,11 +30,30 @@ The solver is engine `SharedPhysicsSystem` in RobustToolbox at the submodule com
 | Pulls | `Content.Shared/Movement/Pulling/Systems/PullingSystem.cs` |
 | Shove / cuff | `rg DisarmedEvent Content.Shared` (stamina then Fish cuff) |
 
+## Source of truth
+
+| Path | Role |
+| --- | --- |
+| RobustToolbox `SharedPhysicsSystem` | Engine solver (pin via `.gitmodules`) |
+| `Content.Shared/_Fish/Maps/GridTileCollisionSystem.cs` | Transparent tile grid-grid filter |
+| `ContentTileDefinition.EnableGridCollision` | Tile stays on map; collision filtered |
+| `ThrowingSystem.TryThrow` | Content throw API |
+| `PullingSystem` | Pull / stop-pull |
+| Stamina / Fish cuff | Handled `DisarmedEvent` chain |
+
 ## Content-facing patterns
 
 - Subscribe to `PreventCollideEvent` (Fish grid-tile filter; dense blockers use `CollisionGroup.FullTileMask`).
 - Gun path may `Physics.SetLinearVelocity` when inheriting shooter velocity — follow gun system structure to avoid prediction jitter (`ss14-projectiles`).
 - Do not edit `SharedPhysicsSystem.Solver.cs` for a Content rule.
+
+## Procedures
+
+1. **Gameplay collide rule** — subscribe `PreventCollideEvent` or adjust fixtures; do not regenerate whole grid fixtures for one tile type.
+2. **Transparent tiles** — set `EnableGridCollision: false` on the tile proto; filter stays in `GridTileCollisionSystem`; tile physics remain.
+3. **Throw / pull** — `TryThrow` / `PullingSystem` only; re-verify signatures before documenting parameter names.
+4. **Shove → cuff** — only **handled** server `DisarmedEvent` interrupts cuff breakout (`ss14-combat-damage`, `ss14-doafter-system`).
+5. **Engine questions** — open the Robust commit pinned in `.gitmodules`; never invent engine method names from memory.
 
 ## MUST
 
@@ -63,3 +82,4 @@ The solver is engine `SharedPhysicsSystem` in RobustToolbox at the submodule com
 
 - Cancelling cuff logic on every collision — only handled disarm on the server.
 - Editing engine solver files for a Content rule.
+- Treating `EnableGridCollision: false` as “delete this tile from physics” — the Fish filter keeps the tile on the map.

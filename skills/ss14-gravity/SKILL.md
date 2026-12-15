@@ -31,6 +31,17 @@ Weightlessness is shared. Do-afters that set `BreakOnWeightlessMove` care about 
 | Fish cuff args | `rg BreakOnWeightlessMove Content.Shared` (Fish cuff partial) |
 | Alert id | `WeightlessAlert` constant on `SharedGravitySystem` |
 
+## Source of truth
+
+| Path | Role |
+| --- | --- |
+| `SharedGravitySystem.cs` | `IsWeightless`, `RefreshWeightless`, grid/map helpers |
+| `GravityAffectedComponent` | Per-entity weightless state |
+| `GravityComponent` | Grid/map gravity flag |
+| Generator systems | Station gravity machines |
+| `AntiGravityClothingSystem` | Clothing override → refresh |
+| Fish cuff do-after args | `BreakOnWeightlessMove = false` |
+
 ## Public API (shape — re-read signatures)
 
 ```csharp
@@ -43,6 +54,14 @@ public bool EntityGridOrMapHaveGravity(Entity<TransformComponent?> entity)
 ```
 
 Events: `IsWeightlessEvent`, `WeightlessnessChangedEvent`, `GravityChangedEvent`.
+
+## Procedures
+
+1. **Query** — `IsWeightless` / `IsWeightlessStatusFromGrid`; do not read grid comps ad hoc from gameplay.
+2. **Mutate** — after reparent / clothing / generator change, call `RefreshWeightless`.
+3. **Subscribe** — tools that care about zero-g listen for `WeightlessnessChangedEvent`.
+4. **Cuff breakout** — keep `BreakOnWeightlessMove = false` on Fish self-breakout args; do not “fix” floating cancel via gravity (`ss14-doafter-system`).
+5. **Alerts** — use `WeightlessAlert` constant; re-read before documenting alert ids.
 
 ## MUST
 

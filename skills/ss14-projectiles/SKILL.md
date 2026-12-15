@@ -30,6 +30,16 @@ lifecycle: active
 | Events | `ProjectileHitEvent`, `BeforeProjectileHitEvent`, `ProjectileReflectAttemptEvent`, `ProjectileShotEvent` |
 | Artillery tests | `rg BluespaceArtillery Content.IntegrationTests/Tests/_Fish` |
 
+## Source of truth
+
+| Path | Role |
+| --- | --- |
+| `SharedProjectileSystem.cs` | Shooter / embed / detach |
+| `SharedGunSystem` shot path | Spawn, `Weapon`, `SetShooter`, `ProjectileShotEvent` |
+| Hitscan cartridge systems | May never create `ProjectileComponent` |
+| `BluespaceArtillerySystem` | Fish artillery ≠ gun projectiles |
+| Physics velocity inherit | gun system helpers (`ss14-physics-system`) |
+
 ## Public API (shape — re-read signatures)
 
 ```csharp
@@ -39,6 +49,14 @@ public void SetShooter(EntityUid id, ProjectileComponent component, EntityUid sh
 ```
 
 Gun path after spawn (re-read current code): ensure projectile comp, set `Weapon`, `SetShooter`, raise `ProjectileShotEvent`, inherit velocity via physics helpers as the gun system does.
+
+## Procedures
+
+1. **Spawned projectile** — after spawn: set `Weapon`, `SetShooter(user preferred)`, raise `ProjectileShotEvent`, inherit velocity as gun system does.
+2. **Hitscan** — do **not** raise `ProjectileShotEvent` when no projectile entity exists.
+3. **Embed** — detach with `EmbedDetach` / `DetachAllEmbedded`; honor embed events.
+4. **Artillery** — keep on Fish/Sunrise artillery systems; extend their tests (`ss14-tests-authoring`).
+5. **Deletes** — server-authoritative; do not predict `Del` of projectiles/casings when server already gates deletion.
 
 ## MUST
 

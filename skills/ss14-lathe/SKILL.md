@@ -31,10 +31,21 @@ Shared checks live on `SharedLatheSystem`. Server production/queue is `LatheSyst
 
 `MaxItemsPerRequest` and `InverseRecipes` live on the shared system — re-read constants if changed.
 
+## Source of truth
+
+| Path | Role |
+| --- | --- |
+| `SharedLatheSystem.cs` | `CanProduce`, packs, recipe name/desc helpers |
+| `LatheSystem.cs` | Queue / start / finish / abort |
+| `LatheProducingSystem.cs` | In-progress production |
+| Material storage systems | Recipe material spend |
+| `AddLatheRecipe` | Research → database unlock |
+
 ## Public API (shape — re-read signatures)
 
 ```csharp
 public bool CanProduce(EntityUid uid, LatheRecipePrototype recipe, int amount = 1, LatheComponent? component = null)
+public bool CanProduce(EntityUid uid, string recipe, int amount = 1, LatheComponent? component = null)
 public HashSet<ProtoId<LatheRecipePrototype>> GetAllPossibleRecipes(LatheComponent component)
 public void AddRecipesFromPacks(/* ... */)
 public bool TryAddToQueue(EntityUid uid, LatheRecipePrototype recipe, int quantity, LatheComponent? component = null)
@@ -42,6 +53,14 @@ public bool TryStartProducing(EntityUid uid, LatheComponent? component = null)
 public void FinishProducing(/* ... */)
 public void AbortProduction(EntityUid uid, LatheComponent? component = null)
 ```
+
+## Procedures
+
+1. **Unlock** — research calls `AddLatheRecipe`; confirm with `IsTechnologyAvailable` / unlocked state (`ss14-research`).
+2. **Gate** — `CanProduce` checks pack membership + materials + amount before queueing.
+3. **Produce** — `TryAddToQueue` → `TryStartProducing` → `FinishProducing`; abort with `AbortProduction` (clears producing comps).
+4. **Materials** — spend through material storage / stacks (`ss14-stacks`) — never `Spawn` the result while skipping cost.
+5. **UI** — missing-materials / queue fails use `PopupEntity`; BUI messages stay server-authoritative (`ss14-ui-hud`).
 
 ## MUST
 

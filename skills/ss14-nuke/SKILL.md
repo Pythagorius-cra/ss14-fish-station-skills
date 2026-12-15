@@ -30,6 +30,17 @@ Station nuke arming/disarming is server `NukeSystem`. Codes often come from pape
 | Sunrise telecrystal/uplink partials | `Content.Server/_Sunrise/GameTicking/Rules/NukeopsRuleSystem.Sunrise*.cs` |
 | Events | `rg NukeExplodedEvent\|NukeDisarmSuccessEvent\|SunriseNukeArmedEvent Content` |
 
+## Source of truth
+
+| Path | Role |
+| --- | --- |
+| `NukeSystem.cs` | Arm / disarm / activate / timer / code gen |
+| `NukeComponent.cs` | Bomb entity state |
+| `NukeCodePaperSystem.cs` / `NukeLabelSystem.cs` | Paper/label code surfaces |
+| `Content.Shared/Nuke/` | Shared messages / disk types |
+| `NukeopsRuleSystem.cs` | Round win/lose / ops rule |
+| Explosion path | `ss14-explosions` after `ActivateBomb` |
+
 ## Public API (shape — re-read signatures)
 
 ```csharp
@@ -40,6 +51,14 @@ public void ToggleBomb(EntityUid uid, NukeComponent? component = null)
 public void ActivateBomb(EntityUid uid, NukeComponent? component = null, TransformComponent? transform = null)
 public void SetRemainingTime(EntityUid uid, float timer, NukeComponent? component = null)
 ```
+
+## Procedures
+
+1. **Code** — `GenerateRandomNumberString`; push onto paper/disk via paper systems (`ss14-paper`).
+2. **Arm / disarm** — `ArmBomb` / `DisarmBomb` / `ToggleBomb` on the server; BUI only sends messages.
+3. **Detonate** — `ActivateBomb` queues explosion then deletes the entity — callers must not assume the uid survives.
+4. **Timer** — `SetRemainingTime` rather than writing timer fields by hand.
+5. **Round outcome** — listen to nuke events from `NukeopsRuleSystem`; do not `QueueExplosion` as a fake win condition.
 
 ## MUST
 

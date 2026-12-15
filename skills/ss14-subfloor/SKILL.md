@@ -9,6 +9,14 @@ lifecycle: active
 
 Entities under floor tiles use `SubFloorHideComponent` driven by `SharedSubFloorHideSystem`. T-ray scanners use `SharedTrayScannerSystem` / `TrayScannerComponent` to reveal them. Tile flag `isSubfloor` on `ContentTileDefinition` decides whether a cell counts as cover.
 
+## Timeless rules
+
+1. Cover comes from tile `isSubfloor` / `HasFloorCover` — not from deleting sprites or inventing a second cover flag.
+2. Visibility updates go through `UpdateAppearance` / hide system; restore `OriginalDrawDepth` across hide/reveal.
+3. Reveal via tray scanner systems/components — do not client-only unhide while leaving server `BlockInteractions` stuck.
+4. Subfloor hide is not PVS invisibility and not admin ghost sight (`ss14-pvs-system`).
+5. Prefer `PopupEntity` for player-facing tray/tool fails.
+
 ## Source of truth
 
 | Path | Role |

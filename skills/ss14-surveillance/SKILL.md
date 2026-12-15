@@ -9,6 +9,14 @@ lifecycle: active
 
 Station cameras/monitors are `SurveillanceCameraSystem` (extends shared). ObrNadzor eyes are a different path — mover relay / eye entity, **not** `AddActiveViewer` on cameras (`ss14-obr-nadzor`, `ss14-pvs-system`). Holopad remote viewers are also separate (`ss14-holopad`).
 
+## Timeless rules
+
+1. Register/unregister viewers only through `AddActiveViewer(s)` / `RemoveActiveViewer(s)` / `SwitchActiveViewers`.
+2. Activate with `SetActive` and honor `SurveillanceCameraSetActiveAttemptEvent` cancellation.
+3. Enforce `CameraNameLimit` (32) before applying names.
+4. Never reuse surveillance viewer APIs for ObrNadzor eyes or holopad remote view.
+5. Prefer `PopupEntity` for monitor access fails (obsolete `PopupClient` forbidden).
+
 ## Source of truth
 
 | Path | Role |

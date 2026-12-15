@@ -9,6 +9,14 @@ lifecycle: active
 
 `ThrowingSystem.TryThrow` launches entities. Gun casing ejection and spent casing despawn interact with throwing/physics but have dedicated gun/casing systems (`ss14-weapons-guns`). Gravity/weightless affects throw impulses (`ss14-gravity`).
 
+## Timeless rules
+
+1. Launch items with `TryThrow` overloads — do not set `LinearVelocity` and call it a throw when `TryThrow` exists.
+2. Keep casing eject throw math on gun/casing systems (`SharedGunSystem.EjectCartridge`) — do not duplicate outside.
+3. Casing despawn CVar (`fish.casing_despawn_seconds` on `FishCVars`) is **not** a throw knob (`ss14-cvars-system`, `ss14-weapons-guns`).
+4. Respect Sunrise size/biocode modifiers inside the throw path; land/slip damage belongs on land / `StopThrowEvent` subscribers.
+5. Prefer `PopupEntity` for throw fails (obsolete `PopupClient` forbidden).
+
 ## Source of truth
 
 | Path | Role |

@@ -9,6 +9,27 @@ lifecycle: active
 
 Machine windows are bound user interfaces (BUI). Full-screen admin/ghost flows use EUI. Popups (`PopupEntity`) are floating text — not windows. Server owns success of actions; client sends messages and renders state.
 
+## Timeless rules
+
+1. Mutate server state from BUI **messages**, then push UI state — never mutate the server from XAML click code alone.
+2. Pair Open/Close for EUIs; close on session end (`ss14-ghost-roles` for ghost-role EUIs).
+3. Use `PopupEntity` for simple deny text; windows for editable state (obsolete `PopupClient` forbidden).
+4. CRT theme CVars are `fish.crt_*` on `FishCVars` (`CLIENTONLY | ARCHIVE`) — not world bloom overlays (`ss14-graphics-system`).
+5. Performance Guardian CVars are `pg.*` on `FishCCVars` — not `fish.pg_*` (`ss14-cvars-system`, `ss14-performance-guardian`).
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Example BUIs | APC, ObrNadzor, ObrCall, Fish research/surgery/analyzer client BUI/XAML |
+| UI push helpers | `UpdateUIState` / `UpdateUserInterfaceState` call sites |
+| Power-required UI | `ActivatableUIRequiresPowerSystem` |
+| CRT widgets | `Content.Client/_Fish/UserInterface/Crt/` |
+| Hotbar | `Content.Client/_Fish/UserInterface/Systems/Hotbar/` |
+| EUI | `Content.Server/EUI/EuiManager.cs`, client EuiManager; `GhostRoleSystem` Open/Close |
+| CRT CVars | `FishCVars` — `fish.crt_theme_enabled`, `fish.crt_effects_enabled` |
+| PG CVars | `FishCCVars` — `pg.*` |
+
 ## Source of truth
 
 | Path | Role |

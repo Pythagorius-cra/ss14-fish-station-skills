@@ -30,6 +30,16 @@ lifecycle: active
 | Fish UI test | `Content.IntegrationTests/Tests/_Fish/Research/FishResearchWindowTest.cs` |
 | Lathe link | `AddLatheRecipe` → `SharedLatheSystem.CanProduce` |
 
+## Source of truth
+
+| Path | Role |
+| --- | --- |
+| `SharedResearchSystem.cs` | Availability, unlock, discipline, lathe grant |
+| `TechnologyDatabaseComponent.cs` | Networked tech state (access-limited) |
+| `ResearchSystem*.cs` | Server runtime partials |
+| Fish research window | Client BUI under `_Fish/Research/UI/` |
+| Artifact points | `ss14-xenoarchaeology` — not closed `#350` |
+
 ## Public API (shape — re-read signatures)
 
 ```csharp
@@ -41,6 +51,14 @@ public void TrySetMainDiscipline(TechnologyPrototype prototype, EntityUid uid, T
 public void AddLatheRecipe(EntityUid uid, string recipe, TechnologyDatabaseComponent? component = null)
 public void ClearTechs(EntityUid uid, TechnologyDatabaseComponent? comp = null)
 ```
+
+## Procedures
+
+1. **List / gate** — `GetAvailableTechnologies` / `IsTechnologyAvailable` with discipline tiers from `GetDisciplineTiers`.
+2. **Unlock** — server research paths only; then `IsTechnologyUnlocked` for checks.
+3. **Discipline** — `TrySetMainDiscipline` when locking a main path; never assign `MainDiscipline` from raw UI.
+4. **Lathe** — `AddLatheRecipe` then lathe `CanProduce` (`ss14-lathe`).
+5. **UI** — Fish window sends verified messages; assert UI in `WaitAssertion` after ticks (`ss14-tests-authoring`, `ss14-ui-hud`).
 
 ## MUST
 

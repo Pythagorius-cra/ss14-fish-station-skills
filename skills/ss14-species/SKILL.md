@@ -9,6 +9,26 @@ lifecycle: active
 
 `SpeciesPrototype` defines playable species. `roundStart` controls character editor visibility; `ExcludeFromRandomSpecies` (Fish) blocks random/ghost/antag humanoid picks. Doll prototype ≠ mob prototype. Kitsune transform is a Fish ability system, not `PolymorphSystem`.
 
+## Timeless rules
+
+1. Distinguish `roundStart` (character editor) from Fish `ExcludeFromRandomSpecies` (random/ghost/antag picks) — never treat them as the same flag.
+2. Spawn the mob via species `prototype`; appearance via doll / `HumanoidCharacterProfile` (`ss14-preferences`).
+3. Keep IPC asphyxiation zeroed via respirator immunity — do not “fix” IPC by adding lungs (`ss14-ipc-borg-modules`).
+4. Do not document kitsune as `PolymorphSystem` (`ss14-polymorph`).
+5. Do not claim open drafts `#681` / `#683` as merged species/loadout work.
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Base species proto | `Content.Shared/Humanoid/Prototypes/SpeciesPrototype.cs` |
+| Fish random exclude | `Content.Shared/_Fish/Ipc/SpeciesPrototype.Fish.cs` — `ExcludeFromRandomSpecies` |
+| Sunrise last-name partial | `Content.Shared/_Sunrise/Humanoid/SpeciesPrototype.Sunrise.cs` |
+| IPC body | `Resources/Prototypes/_Fish/Ipc/ipc.yml` |
+| Random / antag gates | `FishRandomHumanoidRestrictions.cs`, `SharedFishAntagRulesSystem.cs` |
+| Kitsune (≠ polymorph) | `Content.Server/_Fish/Kitsune/KitsuneTransformSystem.cs` |
+| Loadout / job gates | `SpeciesLoadoutEffect`, `SpeciesRequirement` (+ server system) |
+
 ## Source of truth
 
 | Path | Role |

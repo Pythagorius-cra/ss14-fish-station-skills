@@ -22,10 +22,21 @@ Puddles and spills are `SharedPuddleSystem`. Chemistry overflow (`TryMixAndOverf
 | Piece | Path / search |
 | --- | --- |
 | Spill / puddle API | `Content.Shared/Fluids/SharedPuddleSystem.cs` — `TrySpillAt`, `TrySplashSpillAt`, `DoTileReactions` |
-| Spillable comps | `Content.Shared/Fluids/` |
+| Evaporation helpers | `SharedPuddleSystem.Evaporation.cs` — `GetEvaporatingReagents`, `CanFullyEvaporate` |
+| Spillable comps | `Content.Shared/Fluids/` (+ `.Spillable` partial) |
 | Server puddle impl | `Content.Server/Fluids/EntitySystems/PuddleSystem*.cs` |
 | Absorbent / spray / smoke | sibling systems under `Content.Server/Fluids/EntitySystems/` |
 | Chemistry overflow source | `TryMixAndOverflow` callers → spill (`ss14-chemistry`) |
+
+## Source of truth
+
+| Path | Role |
+| --- | --- |
+| `Content.Shared/Fluids/SharedPuddleSystem.cs` | Spill / splash / tile reactions |
+| `SharedPuddleSystem.Evaporation.cs` | Evaporating / absorbent reagent queries |
+| `SharedPuddleSystem.Spillable.cs` | Spillable interaction paths |
+| `Content.Server/Fluids/EntitySystems/PuddleSystem.cs` | Server puddle lifecycle |
+| `AbsorbentSystem` / `SpraySystem` / `SmokeSystem` | Cleanup / spray / smoke siblings |
 
 ## Public API (shape — re-read signatures)
 
@@ -35,7 +46,17 @@ public abstract bool TrySplashSpillAt(/* Spillable / EntityUid overloads */)
 public abstract bool TrySpillAt(EntityCoordinates coordinates, Solution solution, out EntityUid puddleUid, bool sound = true)
 public abstract bool TrySpillAt(EntityUid uid, Solution solution, out EntityUid puddleUid, bool sound = true, /* ... */)
 public abstract bool TrySpillAt(TileRef tileRef, Solution solution, out EntityUid puddleUid, bool sound = true, /* ... */)
+public ProtoId<ReagentPrototype>[] GetEvaporatingReagents(Solution solution)
+public bool CanFullyEvaporate(Solution solution)
 ```
+
+## Procedures
+
+1. **Spill** — call `TrySpillAt` / `TrySplashSpillAt`; handle `puddleUid` out; play sound only when the API says so.
+2. **Chemistry overflow** — keep overflow `Solution` and feed it into spill; never `QueueDel` the overflow as “cleanup”.
+3. **Tile contact** — when a solution touches a tile, run `DoTileReactions` instead of editing atmos moles.
+4. **Evaporation / absorb** — query evaporating/absorbent reagents through evaporation helpers; do not invent a second dry-floor system.
+5. **Fail feedback** — `PopupEntity` on spill/absorb fails.
 
 ## MUST
 

@@ -30,6 +30,17 @@ Sprites are YAML `Sprite` data. Runtime visuals often use `Appearance.SetData` +
 | RSI validation | `.github/workflows/validate-rsis.yml` (re-`rg name:` if renamed) |
 | Option tests | `rg FishBloom Content.IntegrationTests/Tests/_Fish` |
 
+## Source of truth
+
+| Path | Role |
+| --- | --- |
+| YAML `Sprite` / RSI | Prototype visuals |
+| `Appearance.SetData` + visualizers | Runtime keyed visuals |
+| `Content.Client/_Fish/Graphics/Bloom/` | Fish bloom overlay (client-only) |
+| `Content.Client/_Fish/Graphics/Vision/` | Vision overlays (client-only) |
+| `FishCVars` `fish.crt_*` | CRT UI theme — not world bloom |
+| `FishCCVars` `pg.*` | Performance Guardian — not graphics overlays |
+
 ## Public API (pattern)
 
 ```csharp
@@ -37,6 +48,14 @@ Appearance.SetData(uid, AmmoVisuals.Spent, spent); // example — re-read enum/k
 ```
 
 Gun spent also raises `SpentAmmoChangedEvent` for despawn subscribers — visual and despawn are different listeners (`ss14-weapons-guns`).
+
+## Procedures
+
+1. **Prototype sprite** — set RSI/state in YAML; Fish-only art under `Textures/_Fish/` with attribution when required.
+2. **Runtime visual** — server/shared `Appearance.SetData(key, value)`; client visualizer reads the same key.
+3. **World overlay** — implement under `Content.Client/_Fish/Graphics/`; never import overlay types into Shared.
+4. **CRT vs bloom** — CRT CVars/widgets for UI chrome; bloom for world post-process — keep them separate (`ss14-ui-hud`).
+5. **Tests** — assert CVar/component state after option changes; never screenshot-assert bloom pixels.
 
 ## MUST
 

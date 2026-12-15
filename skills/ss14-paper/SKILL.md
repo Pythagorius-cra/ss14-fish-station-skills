@@ -29,6 +29,18 @@ lifecycle: active
 | Events | `PaperWriteEvent`, `PaperWriteAttemptEvent`, `PaperAfterWriteEvent` |
 | Locale | `rg StationGoal\|paper Resources/Locale -g '*.ftl'` |
 
+## Source of truth
+
+| Path | Role |
+| --- | --- |
+| `Content.Shared/Paper/PaperSystem.cs` | `SetContent`, stamps, write events |
+| `PaperComponent.cs` / `StampComponent.cs` | Content + stamp data |
+| `BlockWritingSystem.cs` | Cancels `PaperWriteAttemptEvent` |
+| `EnvelopeSystem.cs` | Envelope open/seal flows |
+| `NukeCodePaperSystem.cs` | Round nuke code → paper |
+| `TraitorCodePaperSystem.cs` | Traitor code paper |
+| `StationGoalPaperSystem.cs` | Sunrise station goals |
+
 ## Public API (shape — re-read signatures)
 
 ```csharp
@@ -37,6 +49,16 @@ public void CopyStamps(Entity<PaperComponent?> source, Entity<PaperComponent?> t
 public void SetContent(EntityUid entity, string content)
 public void SetContent(Entity<PaperComponent> entity, string content)
 ```
+
+Events: `PaperWriteEvent`, `PaperWriteAttemptEvent` (cancellable + `FailReason`), `PaperAfterWriteEvent`.
+
+## Procedures
+
+1. **Write** — raise/honor `PaperWriteAttemptEvent`; on success `SetContent`; then `PaperAfterWriteEvent` subscribers may activate.
+2. **Stamp** — `TryStamp` with both `StampDisplayInfo` and `spriteStampState`; copy with `CopyStamps` when duplicating.
+3. **Nuke / traitor / goals** — generate text in those systems, then push into paper via `SetContent` — never bake live codes into YAML.
+4. **Blocked writing** — `BlockWritingComponent` cancels attempts; surface `FailReason` with `PopupEntity`.
+5. **UI** — paper BUI messages mutate through server handlers, not client-authoritative content writes (`ss14-ui-hud`).
 
 ## MUST
 

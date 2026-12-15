@@ -27,6 +27,16 @@ Subdermal implants are not body organs (`ss14-body`). `SharedSubdermalImplantSys
 | Events | `rg AddImplantAttemptEvent\|Deimplant Content.Shared/Implants` |
 | IPC modules ≠ implants | `ss14-ipc-borg-modules` — `FishIpcModuleHost` |
 
+## Source of truth
+
+| Path | Role |
+| --- | --- |
+| `SharedSubdermalImplantSystem.cs` | `AddImplant`, `ForceImplant`, `ForceRemove`, `WipeImplants` |
+| `SharedImplanterSystem.cs` | `CanImplant`, `TryImplant`, `TryDraw`, deimplant select |
+| Mindshield / storage implant systems | Specialized implant behavior |
+| Body organ APIs | ≠ implants (`ss14-body`) |
+| IPC module host | ≠ implants (`ss14-ipc-borg-modules`) |
+
 ## Public API (shape — re-read signatures)
 
 ```csharp
@@ -41,6 +51,14 @@ public void TryDraw(Entity<ImplanterComponent> ent, EntityUid user, EntityUid ta
 public bool CanImplant(/* ... */)
 public void SetSelectedDeimplant(Entity<ImplanterComponent?> ent, string? implant)
 ```
+
+## Procedures
+
+1. **Grant** — `AddImplant` / `AddImplants` / `ForceImplant` depending on spawn vs force paths.
+2. **Player tool** — `CanImplant` then `TryImplant`; draw with `TryDraw`; select deimplant target via `SetSelectedDeimplant`.
+3. **Duplicates** — `CheckSameImplant` when `AllowMultipleImplants` is false.
+4. **Wipe / remove** — `ForceRemove` / `WipeImplants`; never delete random children hoping they were implants.
+5. **Do-after** — if present, keep implant timing on `ss14-doafter-system`; fail with `PopupEntity`.
 
 ## MUST
 

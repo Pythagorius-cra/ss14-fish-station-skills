@@ -27,6 +27,17 @@ Server `PolymorphSystem` owns entity swaps driven by `PolymorphPrototype` / `Pol
 | Chemistry / trigger / artifact | `PolymorphEntityEffect*`, `PolymorphOnTriggerSystem`, `XAEPolymorphSystem` |
 | Admin | `PolymorphCommand`, `AddPolymorphActionCommand` |
 
+## Source of truth
+
+| Path | Role |
+| --- | --- |
+| `Content.Server/Polymorph/Systems/PolymorphSystem.cs` | `PolymorphEntity`, `Revert`, actions |
+| `PolymorphedEntityComponent` | Active polymorph state (`Reverted` flag) |
+| `PolymorphableComponent` | Can receive polymorph actions |
+| `Content.Shared/Polymorph/` | Prototypes, configuration, shared events |
+| `XAEPolymorphSystem` | Artifact effect → polymorph (`ss14-xenoarchaeology`) |
+| Kitsune (≠ this) | `Content.Server/_Fish/Kitsune/KitsuneTransformSystem.cs` |
+
 ## Public API (shape — re-read signatures)
 
 ```csharp
@@ -36,6 +47,14 @@ public EntityUid? Revert(Entity<PolymorphedEntityComponent?> ent)
 public void CreatePolymorphAction(ProtoId<PolymorphPrototype> id, Entity<PolymorphableComponent> target)
 public void RemovePolymorphAction(ProtoId<PolymorphPrototype> id, Entity<PolymorphableComponent> target)
 ```
+
+## Procedures
+
+1. **Enter** — resolve prototype / configuration, call `PolymorphEntity`; check nullable result.
+2. **Leave** — `Revert` on the polymorphed entity; do not `Spawn` + manual component copy.
+3. **Actions** — grant with `CreatePolymorphAction`, remove with `RemovePolymorphAction` (pairs with `ss14-actions`).
+4. **Config** — re-read `PolymorphConfiguration` for inventory/gear/mind transfer before changing behavior.
+5. **Artifact / chem / trigger** — keep those entry points calling into `PolymorphSystem`; do not fork a second swap path.
 
 ## MUST
 
@@ -63,3 +82,4 @@ public void RemovePolymorphAction(ProtoId<PolymorphPrototype> id, Entity<Polymor
 
 - Dropping mind/session on revert.
 - Spawning a new mob with `Spawn` and manually copying components instead of `PolymorphEntity`.
+- Folding kitsune / Sunrise ability transforms into `PolymorphEntity` without reading those systems first.

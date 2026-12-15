@@ -9,6 +9,14 @@ lifecycle: active
 
 Bags and storage containers use `SharedStorageSystem` insert/UI helpers. This is **not** hands, **not** borg module slots, and **not** `FishIpcModuleHost` (`ss14-ipc-borg-modules`). Implant storage may wrap storage comps (`ss14-implants`).
 
+## Timeless rules
+
+1. Insert through `CanInsert` then `Insert` / `InsertAt` / player helpers — honor whitelist, blacklist, max size, grid fit.
+2. Open/update UI via `OpenStorageUI` / `UpdateUI`; appearance via `UpdateAppearance`.
+3. Transfer between bags with `TransferEntities` — do not raw-parent entities into storage containers.
+4. Never “fix” borg/IPC module install by stuffing entities into bag storage (`ss14-ipc-borg-modules`).
+5. Prefer `PopupEntity` on insert fail (obsolete `PopupClient` forbidden).
+
 ## Source of truth
 
 | Path | Role |
