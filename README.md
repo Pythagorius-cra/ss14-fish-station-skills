@@ -3,6 +3,22 @@
 > **RU:** Набор скиллов для ИИ-агентов по Fish Station / SS14 / RobustToolbox.  
 > **EN:** Agent skill pack for Fish Station / SS14 / RobustToolbox.
 
+### Описание репозитория на GitHub (About) / GitHub About blurb
+
+Поле **Description** в настройках репы сейчас выглядит как `ss14-fish-station-skills all system`. Агент **не может** его поменять (нет прав на Settings). Вставь вручную:
+
+**Settings → General → Description** (до 350 символов), один из вариантов:
+
+```
+Fish Station / SS14 agent skills. Copy skills/ into .cursor/skills, .claude/skills, or .agents/skills. Start with ss14-skill-router.
+```
+
+```
+Скиллы для агентов по Fish Station / SS14. Скопируй skills/ в .cursor/skills, .claude/skills или .agents/skills. Начни с ss14-skill-router.
+```
+
+Topics (по желанию): `ss14`, `space-station-14`, `fish-station`, `agent-skills`, `cursor`
+
 ---
 
 ## 1. Установка / Installation
