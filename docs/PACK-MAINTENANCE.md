@@ -2,6 +2,8 @@
 
 EN below. **RU (кратко):** линт `scripts/check-skills.py` ломает CI при битых скиллах (нет `SKILL.md`, нет `## Related skills`, висячие `ss14-*` ссылки, битый frontmatter, слишком короткий файл). Сравнение с игрой — вручную через `scripts/compare-fish-station-skills.py` на локальный клон `fish-station`; в CI по умолчанию **нет** сети/clone.
 
+**Кто обновляет:** после мержей в `fish-station` `master` (в том числе когда туда приехал апстрим Sunrise) мейнтейнер проходит чеклист `ss14-skill-changelog` и в том же PR двигает пин в `docs/UPSTREAM-PIN.md` (SHA игры и gitlink RobustToolbox). CI репозиторий игры не клонирует. Зелёный линт не значит, что факты свежие — это дисциплина человека или назначенного агента, не проверка линтера. Язык: `docs/LANGUAGE.md`. Лицензия пакета не распространяется на дерево игры: `NOTICE.md`.
+
 ---
 
 ## Skills lint
@@ -87,8 +89,23 @@ python3 /path/to/ss14-fish-station-skills/scripts/compare-fish-station-skills.py
 
 ---
 
+## Who refreshes / Кто обновляет
+
+After merges land on `makura-games/fish-station` `master` — including Sunrise upstream that has **already** arrived there — a maintainer refreshes this pack. That maintainer is a person, or an agent that person assigned. CI will not do it.
+
+1. Run the `ss14-skill-changelog` checklist against the new fish-station SHA (CVars, open PRs `#681` / `#683`, CI workflow names, popup APIs, draft flip). Mark which rows changed in the pack PR body.
+2. In that **same** PR, bump `docs/UPSTREAM-PIN.md`: fish-station SHA, UTC date, commit note, and the RobustToolbox gitlink at that SHA (`git ls-tree <fish-sha> RobustToolbox`, or the contents API in the pin doc).
+3. Do not pin Sunrise (`makura-games/sunrise-station`, historically `space-sunrise/…`) on its own. It is soft-upstream. Wait until fish-station `master` contains the change.
+
+`.github/workflows/skills-lint.yml` runs `scripts/check-skills.py` only. It does not clone fish-station, does not read RobustToolbox, and does not diff Current snapshots against the game. Fact freshness is human/agent discipline, not lint. A green check means the pack's markdown structure is intact, not that the facts still match upstream.
+
+License boundary for anything copied out of the game tree: [`NOTICE.md`](../NOTICE.md). Skill prose stays English: [`LANGUAGE.md`](LANGUAGE.md).
+
+---
+
 ## English summary
 
 1. Run `python3 scripts/check-skills.py` before opening a skills PR.
-2. CI enforces the same checker on Ubuntu.
+2. CI enforces the same checker on Ubuntu. It does not clone fish-station.
 3. Use `compare-fish-station-skills.py` against a **local** fish-station `.agents/skills` to see drift; clone only manually when needed.
+4. After fish-station merges (including Sunrise upstream that landed there), a maintainer runs the `ss14-skill-changelog` checklist and bumps `docs/UPSTREAM-PIN.md` in the same PR.
