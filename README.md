@@ -76,15 +76,15 @@
 
 **Руки / бой / предметы:** `ss14-interaction-system`, `ss14-virtual-items`, `ss14-doafter-system`, `ss14-verbs`, `ss14-examine`, `ss14-weapons-guns`, `ss14-combat-damage`, `ss14-projectiles`, `ss14-wielding`, `ss14-throwing`, `ss14-explosions`, `ss14-emp`, `ss14-status-effects`, `ss14-buckle`, `ss14-stacks`, `ss14-storage`, `ss14-clothing`, `ss14-implants`, `ss14-paper`
 
-**Тело / медицина:** `ss14-medical`, `ss14-body`, `ss14-chemistry`, `ss14-fluids`, `ss14-temperature`, `ss14-species`, `ss14-ipc-borg-modules`, `ss14-cloning`, `ss14-polymorph`, `ss14-zombies`
+**Тело / медицина:** `ss14-medical`, `ss14-body`, `ss14-chemistry`, `ss14-fluids`, `ss14-temperature`, `ss14-species`, `ss14-ipc-borg-modules`, `ss14-cloning`, `ss14-polymorph`, `ss14-zombies`, `ss14-nutrition`, `ss14-forensics`
 
-**Станция:** `ss14-atmos-system`, `ss14-power-apc`, `ss14-shuttles`, `ss14-construction`, `ss14-research`, `ss14-lathe`, `ss14-cargo`, `ss14-vending`, `ss14-access`, `ss14-doors`, `ss14-device-linking`, `ss14-wires`, `ss14-mapping`, `ss14-subfloor`, `ss14-salvage`, `ss14-npc-system`, `ss14-fish-npc-brain` *(draft)*
+**Станция:** `ss14-atmos-system`, `ss14-power-apc` (APC + SMES/solar/AME/PA/singularity), `ss14-shuttles`, `ss14-construction`, `ss14-research`, `ss14-lathe`, `ss14-cargo`, `ss14-vending`, `ss14-access`, `ss14-doors`, `ss14-device-linking`, `ss14-wires`, `ss14-mapping`, `ss14-subfloor`, `ss14-salvage`, `ss14-npc-system`, `ss14-fish-npc-brain` *(draft)*, `ss14-botany`, `ss14-disposal`, `ss14-lighting`, `ss14-radiation`
 
-**Сеть / UI / звук:** `ss14-netcode-system`, `ss14-pvs-system`, `ss14-physics-system`, `ss14-audio-system`, `ss14-graphics-system`, `ss14-ui-hud`, `ss14-alerts`, `ss14-obr-nadzor`, `ss14-actions`, `ss14-announcements-system`, `ss14-speech-tts`, `ss14-jukebox`, `ss14-holopad`, `ss14-surveillance`, `ss14-gravity`
+**Сеть / UI / звук:** `ss14-netcode-system`, `ss14-pvs-system`, `ss14-physics-system`, `ss14-audio-system`, `ss14-graphics-system`, `ss14-ui-hud`, `ss14-alerts`, `ss14-obr-nadzor`, `ss14-actions`, `ss14-announcements-system`, `ss14-speech-tts`, `ss14-jukebox`, `ss14-holopad`, `ss14-surveillance`, `ss14-gravity`, `ss14-fax`, `ss14-guidebook`
 
 **Роли / админ:** `ss14-mind`, `ss14-game-rules`, `ss14-ghost-roles`, `ss14-loadouts-system`, `ss14-fish-ipc-role-modules` *(draft)*, `ss14-preferences`, `ss14-criminal-records`, `ss14-achievements`, `ss14-admin`, `ss14-performance-guardian`, `ss14-mechs`, `ss14-pai`, `ss14-nuke`, `ss14-blood-cult`, `ss14-xenoarchaeology`, `ss14-anomaly`
 
-Без отдельного скилла (только упоминания): botany, disposal, lighting, fax, guidebook, radiation, nutrition, forensics и часть антагов. Питание / SMES / solar / сингулярность / PA — в `ss14-power-apc`. Трубы — в `ss14-atmos-system` и `ss14-device-linking`.
+Отдельно без скилла: часть антагов и узких подсистем. Трубы — в `ss14-atmos-system` и `ss14-device-linking`. Генерация энергии (SMES/solar/сингулярность/PA) — секция в `ss14-power-apc`, не отдельный хаб.
 
 ---
 
@@ -142,6 +142,6 @@ Two identical agents (with skills / without), plan-only. Average effectiveness: 
 
 ## Catalog
 
-Same skill names as in the Russian catalog above (workflow, hands/combat, medical, station, net/UI, rules/admin). Drafts: `ss14-fish-npc-brain` (`#681`), `ss14-fish-ipc-role-modules` (`#683`).
+Same skill names as in the Russian catalog above (workflow, hands/combat, medical, station, net/UI, rules/admin). Newer domain hubs: `ss14-botany`, `ss14-disposal`, `ss14-nutrition`, `ss14-radiation`, `ss14-forensics`, `ss14-fax`, `ss14-guidebook`, `ss14-lighting`. Power generation stays under `ss14-power-apc`. Drafts: `ss14-fish-npc-brain` (`#681`), `ss14-fish-ipc-role-modules` (`#683`).
 
 Checked against `makura-games/fish-station` `master` and the RobustToolbox commit pinned there. Fish code lives under `_Fish`; vanilla edits use `Fish-edit` / `Fish-start`–`Fish-end`.

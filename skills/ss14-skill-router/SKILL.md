@@ -72,6 +72,10 @@ Example bug titles in chat are fine as *search hints*; the row you open should b
 | Playable species / random-species / IPC body vs humanoid lungs | `ss14-species` | `ss14-preferences`, `ss14-loadouts-system`, `ss14-ipc-borg-modules` |
 | Infection / zombify / cure pipeline | `ss14-zombies` | `ss14-game-rules`, `ss14-status-effects`, `ss14-mind` |
 | Body temperature / heat / cold damage | `ss14-temperature` | `ss14-atmos-system`, `ss14-medical`, `ss14-clothing` |
+| Eating / drinking / hunger / thirst meters | `ss14-nutrition` | `ss14-chemistry`, `ss14-body`, `ss14-alerts` |
+| Hydroponics tray / harvest / plant mutation | `ss14-botany` | `ss14-chemistry`, `ss14-atmos-system` |
+| DNA / fingerprints / fibers / forensic scan or clean | `ss14-forensics` | `ss14-doafter-system`, `ss14-criminal-records`, `ss14-paper` |
+| Irradiation / geiger / rad immunity / rad collectors | `ss14-radiation` | `ss14-power-apc`, `ss14-medical`, `ss14-chemistry` |
 
 ## ObrNadzor / audio / cameras / UI
 
@@ -96,6 +100,11 @@ Example bug titles in chat are fine as *search hints*; the row you open should b
 | Under-tile hide / T-ray reveal of wires or pipes | `ss14-subfloor` | `ss14-wires`, `ss14-atmos-system`, `ss14-mapping` |
 | Wire panel / pulse / bolt UI | `ss14-wires` | `ss14-doors`, `ss14-device-linking`, `ss14-subfloor` |
 | Xeno artifact / anomaly research side path | `ss14-xenoarchaeology` | `ss14-research`, `ss14-emp`, `ss14-temperature` |
+| Disposal unit flush / tube route / mailing chute | `ss14-disposal` | `ss14-device-linking`, `ss14-construction` |
+| SMES / solar / AME / PA / singularity generation (not APC breaker alone) | `ss14-power-apc` | `ss14-radiation`, `ss14-wires` |
+| Powered light bulb / handheld lamp / emergency light color | `ss14-lighting` | `ss14-power-apc`, `ss14-construction` |
+| Fax send / receive / print / discovery | `ss14-fax` | `ss14-paper`, `ss14-device-linking`, `ss14-power-apc` |
+| In-game guidebook page / guideEntry / Fish rules XML | `ss14-guidebook` | `ss14-localization`, `ss14-yaml-prototypes` |
 
 ## NPC / salvage
 
