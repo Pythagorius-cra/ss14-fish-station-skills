@@ -1,0 +1,45 @@
+---
+name: ss14-mapping
+description: "MappingSystem autosave, tile definitions, transparent grid collision, and map validation. Use when a map, tile, or grid fixture changes."
+type: knowledge
+lifecycle: active
+---
+
+# Mapping
+
+`Content.Server/Mapping/MappingSystem.cs` autosaves maps. It uses `IConsoleHost`, `IGameTiming`, `IConfigurationManager`, `SharedMapSystem`, and `IResourceManager`. The client counterpart is `Content.Client/Mapping/MappingSystem.cs`. Map migration on load is `Content.Server/Maps/MapMigrationSystem.cs`.
+
+CI for map files is `.github/workflows/validate_mapfiles.yml`. The map renderer workflow is `.github/workflows/build-map-renderer.yml`. The project `Content.MapRenderer` is the renderer. Do not hand-edit a generated render and expect that workflow to accept it as source.
+
+## Tiles
+
+`ContentTileDefinition` in `Content.Shared/Maps/ContentTileDefinition.cs` has Fish field `enableGridCollision`, default `true`. `FloorTransparent` sets it false:
+
+`Resources/Prototypes/_Fish/Tiles/transparent.yml`
+
+```yaml
+- type: tile
+  id: FloorTransparent
+  name: tiles-transparent-floor
+  sprite: /Textures/_Fish/Tiles/transparent.png
+  baseTurf: Space
+  enableGridCollision: false
+  sturdy: true
+```
+
+`deconstructTools` is `[ Prying ]`. `itemDrop` is `SheetGlass1`. The locale key `tiles-transparent-floor` is a loc id, unlike entity prototypes that store English in `name`.
+
+`Content.Shared/_Fish/Maps/GridTileCollisionSystem.cs` cancels grid-grid `PreventCollideEvent` on those tiles unless a fixture in `CollisionGroup.FullTileMask` occupies the cell. The test is `Content.IntegrationTests/Tests/_Fish/TransparentTileGridCollisionTest.cs`. PR #318 added this.
+
+Placing the tile on a map does not remove the grid. Two grids can occupy the same cells until a wall or a closed airlock is there. Mappers who want a window to still block shuttles need a dense blocker, not only the transparent turf.
+
+## Grid welding
+
+Welding two grids is not a tile flag. It is `Content.Server/_Fish/GridWelding/GridWeldingSystem.cs` and `GridWeldingSystem.Merge.cs`, with atmos in `AtmosphereSystem.GridWelding.cs`. Tests live in `Content.IntegrationTests/Tests/_Fish/GridWelding/`. A map that depends on a welded result should be saved after the weld, not left as two grids plus a note.
+
+## Antipatterns
+
+- Setting `enableGridCollision: false` on a wall tile. Walls are the dense blocker the system looks for.
+- Renaming `FloorTransparent` to `FishFloorTransparent` without a map migration. Existing maps store the tile id. `MapMigrationSystem` is how an id change ships.
+- Expecting the client `MappingSystem` to save the authoritative map. Autosave is the server system.
+- Using transparent tiles as a substitute for `PreventFTLComponent`. FTL checks mass and components, not this collision flag.
