@@ -1,29 +1,100 @@
 ---
 name: ss14-atmos-system
-description: "Atmospherics system in SS14: gas mixtures, pipes, vents, air alarms, and how to extend them in _Fish. Use when working with atmos, gas, or environmental systems."
+description: "AtmosphereSystem partials, vents, air alarms, and the Fish grid-welding atmos hook. Use when changing gas simulation or a pipe device."
 type: knowledge
 lifecycle: active
 ---
 
-# Atmos System
+# Atmos
 
-## Core Concepts
+The class comment on `AtmosphereSystem` says this is the SSAir equivalent and that queries go through it. It extends `SharedAtmosphereSystem` and is `sealed partial`. Simulation is server-side; the client overlay reads networked appearance.
 
-- Gas mixtures stored on entities via components.
-- Pipes, vents, scrubbers, air alarms are entities with specific components.
-- Shared logic in Content.Shared, server simulation in Content.Server.
+## Source of truth
 
-## Extending in _Fish
+| Path | Role |
+| --- | --- |
+| `Content.Server/Atmos/EntitySystems/AtmosphereSystem.cs` | Root partial |
+| `AtmosphereSystem.API.cs` | Query/mutation API for tiles/mixtures |
+| `AtmosphereSystem.BenchmarkHelpers.cs` | `RunProcessingStage`, `RunProcessingFull`, `SetAtmosphereSimulation` |
+| `AtmosphereSystem.CVars.cs` | Atmos CVars |
+| `AtmosphereSystem.Commands.cs` | Admin commands |
+| `AtmosphereSystem.DeltaPressure.cs` | Delta pressure |
+| `AtmosphereSystem.ExcitedGroup.cs` | Excited groups |
+| `AtmosphereSystem.Gases.cs` | Gas helpers |
+| `AtmosphereSystem.GridAtmosphere.cs` | Grid atmosphere |
+| `AtmosphereSystem.HighPressureDelta.cs` | High pressure |
+| `AtmosphereSystem.Hotspot.cs` | Hotspots / fire |
+| `AtmosphereSystem.LINDA.cs` | LINDA solver |
+| `AtmosphereSystem.Map.cs` | Map atmosphere |
+| `AtmosphereSystem.Monstermos.cs` | Monstermos |
+| `AtmosphereSystem.Processing.cs` | Tick processing |
+| `AtmosphereSystem.Superconductivity.cs` | Superconductivity |
+| `AtmosphereSystem.Utils.cs` | Utilities |
+| `Content.Server/_Fish/Atmos/AtmosphereSystem.GridWelding.cs` | Fish welding air |
+| `Content.Client/_Fish/Atmos/FireVisualizerSystem.Fish.cs` | Fish fire visuals |
+| `Content.Server/Atmos/Piping/Unary/EntitySystems/GasVentPumpSystem.cs` | Vents |
+| `Content.Server/Atmos/Monitor/Systems/AirAlarmSystem.cs` | Air alarms |
+| `Content.Shared/Atmos/` | Shared gas enums / reactions |
 
-Prefer new systems or partials in `Content.Shared/_Fish/` and `Content.Server/_Fish/`.
-Do not edit vanilla atmos files without markers.
+## Public API
 
-## Common Patterns
+Selected methods from `AtmosphereSystem.API.cs`:
 
-- Subscribe to atmos events (pressure, temperature changes).
-- Use CVars for tunable thresholds.
-- Always test with integration tests that spawn pipes/vents and check gas state after ticks.
+```csharp
+public bool HasAtmosphere(EntityUid gridUid)
+public bool SetSimulatedGrid(EntityUid gridUid, bool simulated)
+public bool IsSimulatedGrid(EntityUid gridUid)
+public IEnumerable<GasMixture> GetAllMixtures(EntityUid gridUid, bool excite = false)
+public void InvalidateTile(Entity<GridAtmosphereComponent?> entity, Vector2i tile)
+public GasMixture? GetTileMixture(/* overloads */)
+public GasMixture? GetContainingMixture(Entity<TransformComponent?> ent, bool ignoreExposed = false, bool excite = false)
+public void HotspotExpose(/* grid/tile overloads */)
+public void HotspotExtinguish(EntityUid gridUid, Vector2i tile)
+public bool IsHotspotActive(EntityUid gridUid, Vector2i tile)
+public bool AddPipeNet / RemovePipeNet
+public bool AddAtmosDevice / RemoveAtmosDevice
+public ReactionResult ReactTile(EntityUid gridId, Vector2i tile)
+```
 
-## From Existing Skills
+Benchmark helpers (`AtmosphereSystem.BenchmarkHelpers.cs`):
 
-See also ss14-atmos-system-core and ss14-atmos-system-api in the original fork for API details.
+```csharp
+public bool RunProcessingStage(/* grid ent + stage args */)
+public void RunProcessingFull(Entity<GridAtmosphereComponent, GasTileOverlayComponent, MapGridComponent, TransformComponent> ent, /* ... */)
+public void SetAtmosphereSimulation(Entity<GridAtmosphereComponent> ent, bool simulate)
+```
+
+Call the API partial for tile moles instead of iterating `GridAtmosphere` from a second system. Devices (not the solver): `GasVentPumpSystem`, `AirAlarmSystem`, `GasMixtureHolderComponent`. `GasReactionPrototype` ≠ chemistry `ReactionPrototype`.
+
+## Fish-specific notes
+
+Grid welding air lives in `AtmosphereSystem.GridWelding.cs`. Tests: `Content.IntegrationTests/Tests/_Fish/GridWelding/GridWeldingAtmosphereTest.cs` (plus split/interaction/regression tests in that folder). Do not “fix” welding air by editing `AtmosphereSystem.LINDA.cs` if `GridWelding` owns the behavior. Fish gas temperature filter is under `_Fish/Atmos/Filter` (`ss14-temperature`). Performance Guardian atmos spikes use `pg.incident_atmos_spike` on `FishCCVars` (`pg.*`, not `fish.pg_*`).
+
+## MUST
+
+1. Query/mutate tile air through `AtmosphereSystem` API partials.
+2. Put Fish-only atmos behavior in `_Fish` partials (e.g. GridWelding), not core LINDA/Processing edits for one machine.
+3. Keep gas reactions on `GasReactionPrototype`, not chemistry `ReactionPrototype`.
+
+## MUST NOT
+
+1. Editing `AtmosphereSystem.Processing.cs` to change one Fish machine.
+2. Mixing chemistry `minTemp` with atmos hotspot temperature.
+3. Asserting mixture contents on the same tick as `SpawnEntity` without running atmos processing (`RunProcessingFull` / wait ticks).
+
+## Related skills
+
+- `ss14-temperature` — mob `TemperatureSystem` vs hotspots
+- `ss14-fluids` — puddles / spills
+- `ss14-device-linking` — signals vs pipes
+- `ss14-power-apc` — powered atmos devices
+- `ss14-mapping` — grid welding / collision
+- `ss14-cvars-system` — `FishCCVars` `pg.*`
+- `ss14-skill-router` — symptom → skill map
+- `ss14-anti-hallucination` — CVar naming / partial ownership
+
+## Antipatterns
+
+- Assuming the client simulates the tile mixture.
+- Spawning a vent in a test and reading moles before the atmos tick.
+- Hardcoding `fish.pg_*` when the CVar is `pg.incident_atmos_spike`.
