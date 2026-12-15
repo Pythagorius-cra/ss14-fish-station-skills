@@ -7,13 +7,13 @@ lifecycle: active
 
 # Skill router (start here)
 
-**Just installed?** Open `ss14-onboarding` first (five-minute path: copy → router → anti-hallucination → sample bug → Pythagorius PR / CodeRabbit). Why the pack helps: `docs/simulation-proof/`.
+**Just installed?** Open `ss14-onboarding` first (five-minute path: copy without overwriting game bridges → router → anti-hallucination → sample bug → official PR template; Pythagorius author style is optional). Why the pack helps, with methodology caveats: `docs/simulation-proof/MEGA-RESULTS.md`.
 
 Open this file when the task is a **symptom or problem class**, not a system name. Match the row by what fails for the player (or what the agent must author), then open the named skill and follow its **Related skills**.
 
 Do not invent CI jobs, APIs, or merged PRs — check `ss14-anti-hallucination` if a claim feels “too neat”.
 
-Author style for fixes and CodeRabbit: `ss14-pythagorius-workflow`. PR/CI contract: `ss14-pr-workflow`. Pack refresh after upstream merges: `ss14-skill-changelog`.
+`ss14-pythagorius-workflow` is an **optional** author PR/CodeRabbit style, not the official fish/sunrise template. Official CI, changelog, and `master`: `ss14-pr-workflow`. Pack refresh after upstream merges: `ss14-skill-changelog`.
 
 ## Longevity / before coding
 
@@ -120,7 +120,7 @@ Example bug titles in chat are fine as *search hints*; the row you open should b
 | --- | --- | --- |
 | Just installed / first five minutes | `ss14-onboarding` | router (this file), `ss14-anti-hallucination` |
 | Refresh pack after fish-station merge / pin upstream SHA | `ss14-skill-changelog` | `ss14-anti-hallucination`, `ss14-cvars-system`, `ss14-pr-workflow` |
-| How to write the PR / answer CodeRabbit | `ss14-pythagorius-workflow` | `ss14-pr-workflow`, `ss14-tests-authoring`
+| How to write the PR / answer CodeRabbit | `ss14-pr-workflow` | `ss14-pythagorius-workflow` (optional author style), `ss14-tests-authoring` |
 | WaitPost vs WaitAssertion / Fish integration test shape | `ss14-tests-authoring` | `ss14-pythagorius-workflow`, `ss14-skill-evals` |
 | New EntitySystem member order / Can/Try/Do | `ss14-ecs-systems` | `ss14-prediction-system`, `ss14-netcode-system` |
 | New CVar (`fish.*` vs `pg.*`) | `ss14-cvars-system` | `ss14-performance-guardian` if `pg.*` |
@@ -132,7 +132,7 @@ Example bug titles in chat are fine as *search hints*; the row you open should b
 
 - This repository is the **standalone agent pack**.
 - Inside `makura-games/fish-station`, `.agents/skills` is source of truth; bridges (`.agent`, `.claude`, `.cursor`, `.github`) must match (`check-skill-bridges.ps1`).
-- Engine-oriented skills **in the game repo** (not folders in this pack) complement routing here — e.g. `ss14-pvs`, `ss14-prediction`, `ss14-tests-poolmanager`, `ss14-virtual-controller-core`. Prefer **this pack** for Fish forks, Pythagorius PR patterns, and ObrNadzor. Prefer **in-repo** skills for Robust/engine authoring depth when both exist.
+- Engine-oriented skills **in the game repo** (not folders in this pack) complement routing here — e.g. `ss14-pvs`, `ss14-prediction`, `ss14-tests-poolmanager`, `ss14-virtual-controller-core`. Prefer **this pack** for Fish gameplay/process, optional Pythagorius author-style PR notes, and ObrNadzor. Prefer **in-repo** skills for Robust/engine authoring depth when both exist (`ss14-pvs` vs this pack’s `ss14-pvs-system`). Do not copy this pack over those bridges.
 - Open-PR drafts here (`ss14-fish-npc-brain`, `ss14-fish-ipc-role-modules`) must not be copied into game-repo bridges as shipped until those PRs merge.
 
 ## Related skills
@@ -141,7 +141,7 @@ Example bug titles in chat are fine as *search hints*; the row you open should b
 - `ss14-skill-changelog` — refresh pack after fish-station merges; Timeless vs snapshot
 - `ss14-anti-hallucination` — known false claims agents must not invent
 - `ss14-skill-evals` — E1–E11 + hard multi-trap H1–H12 self-check scenarios
-- `ss14-pythagorius-workflow` — PR body shape, Can* gates, CodeRabbit agree/decline templates
+- `ss14-pythagorius-workflow` — optional author PR/CodeRabbit style, not the official fish/sunrise template
 - `ss14-pr-workflow` — master PRs, CI names, changelog, auto-draft label
 - `ss14-obr-nadzor` — oversight console hub (#627)
 - `ss14-bugfix-patterns` — merged #687/#686/#654/#694 fix shapes
