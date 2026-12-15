@@ -11,6 +11,10 @@ Open this file when the task is a symptom, not a system name. Then open the name
 
 Author style for fixes and CodeRabbit: `ss14-pythagorius-workflow`. PR/CI contract: `ss14-pr-workflow`.
 
+### Longevity
+
+Route by **durable problem class** (hands transfer, spent ammo lifetime, pause-safe time, CVar namespace, draft vs shipped), not by a single bug title that will be forgotten. After you open a skill, **re-verify** any named type/CVar in upstream before you edit — skills must stay usable months later when symbols move. See `ss14-anti-hallucination` → Longevity.
+
 ## Interaction and items
 
 | Symptom | Open first | Then |

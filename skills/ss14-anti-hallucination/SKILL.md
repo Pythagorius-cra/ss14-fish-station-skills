@@ -63,6 +63,16 @@ If a claim below appears in a plan or PR text, **delete it** and open the skill 
 | New Fish entities skip `suffix: Fish` | Ids `Fish…`, YAML `suffix: Fish`, locale `.suffix = Fish` both cultures. |
 | `FloorTransparent` is the naming template for new entities | Legacy tile id **without** `Fish` prefix — do not copy for new entities. |
 
+## Longevity (still true in a year)
+
+Skills in this pack must age well. Prefer rules that survive refactors over trivia that rots in months.
+
+1. Teach **invariants and decision procedures** (one `Can*` gate, server authority for despawn, pause-safe timestamps, `PopupEntity`, `FishCVars` vs `FishCCVars`).
+2. When you name a type, method, or CVar, also give a **re-verify path** (file under `Content.*` / `_Fish`, or a search cue) so an agent can re-check after renames.
+3. Separate **timeless rule** from **current snapshot**. Open PRs (`#681`, `#683`) stay marked draft until master has them.
+4. Do not pin advice to temporary CodeRabbit wording, exact CI job renames you have not re-checked, or line numbers.
+5. Before coding from a skill: open upstream and confirm the cited symbol still exists. If it does not, search the skill’s Source of truth paths — do not invent a replacement name.
+
 ## When unsure
 
 1. `ss14-skill-router` by symptom.

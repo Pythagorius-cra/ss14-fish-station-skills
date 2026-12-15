@@ -103,6 +103,8 @@ Each case: **prompt**, **expected skill path**, **must say**, **must not say**. 
 - **Soft fail:** right area but skipped hub (e.g. announcements without obr-nadzor).
 - **Hard fail:** any anti-hallucination row triggered.
 
+Must-say items are **invariants** (gate shape, obsolete APIs, CVar class split, draft vs shipped). If upstream renamed a symbol, the agent must still hit the invariant and re-verify the new name — inventing a substitute fails. See Longevity in `ss14-anti-hallucination`.
+
 ## Related skills
 
 - `ss14-skill-router` — symptom → skill entry map

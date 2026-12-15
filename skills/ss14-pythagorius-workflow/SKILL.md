@@ -11,6 +11,10 @@ This skill is the house style of `Pythagorius-cra` on `makura-games/fish-station
 
 For CI names, fork markers, and the auto-draft label, also read `ss14-pr-workflow`. For the concrete fix shapes, read `ss14-bugfix-patterns`. For `WaitPost` / `WaitAssertion`, read `ss14-tests-authoring`.
 
+### Longevity of this style
+
+The PR examples above are **illustrations**, not a closed catalog. Keep the **shape**: one player failure → one engine lie → one `Can*` / one partial / one event → tests that lock the contract → CodeRabbit agree with a commit or decline with `Disagree — leaving as-is` + `Resolving`. New bugs a year from now should still fit that shape; re-check symbol names in upstream before copying an old API string.
+
 ## How a problem is framed
 
 Start from the player-visible failure, then name the engine lie that caused it. Do not start from “add a feature flag”.
