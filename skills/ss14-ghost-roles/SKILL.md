@@ -9,20 +9,27 @@ lifecycle: active
 
 `GhostRoleSystem` is the server registry for ghost roles, raffles, EUIs, and takeover. Fish adds force-make-role admin tools and Fish rule partials. Mind transfer after takeover follows `ss14-mind`.
 
-## Source of truth
+## Timeless rules
 
-| Path | Role |
+1. Register/unregister roles through `RegisterGhostRole` / `UnregisterGhostRole`.
+2. Complete takeover on the server via `Takeover` / `GhostRoleInternalCreateMindAndTransfer` — do not spawn the mob in the EUI alone.
+3. Admin force-make attaches a role to an existing uid; gameplay still uses `GhostRoleComponent` registration.
+4. Pair make-role EUI open/close; call `Reset` on round restart paths tests rely on.
+5. Prefer `PopupEntity` for player-facing role fails.
+
+## How to re-verify
+
+| Piece | Path / search |
 | --- | --- |
-| `Content.Server/Ghost/Roles/GhostRoleSystem.cs` | Register, raffle, takeover |
-| Shared ghost role messages under `Content.Shared/Ghost/Roles/` | EUI messages, raffle settings |
-| `Content.Server/_Fish/Ghost/GhostRoleSystem.FishRules.cs` | Fish registration rules |
-| `Content.Server/_Fish/GhostRoles/ForceMakeGhostRoleCommand.cs` | `forceghostrole` |
-| ForceMakeGhostRole system/verbs in same Fish folder | Admin attach role to uid |
-| `GhostRoleProfileSpawnerSystem` (Fish folder) | Profile-aware spawner |
+| Registry / raffle / takeover | `Content.Server/Ghost/Roles/GhostRoleSystem.cs` |
+| Shared messages | `Content.Shared/Ghost/Roles/` |
+| Fish registration rules | `Content.Server/_Fish/Ghost/GhostRoleSystem.FishRules.cs` |
+| Force-make command | `Content.Server/_Fish/GhostRoles/ForceMakeGhostRoleCommand.cs` — command `forceghostrole` |
+| Force-make system / verbs | `ForceMakeGhostRoleSystem.cs`, `ForceMakeGhostRoleVerbSystem.cs` (same folder) |
+| Profile-aware spawner | `Content.Server/_Fish/GhostRoles/GhostRoleProfileSpawnerSystem.cs` |
+| Admin flag | `rg AdminFlags ForceMakeGhostRole` |
 
-## Public API
-
-From `GhostRoleSystem`:
+## Public API (shape — re-read signatures)
 
 ```csharp
 public void OpenEui(ICommonSession session)
@@ -42,32 +49,25 @@ public int GetGhostRoleCount()
 public GhostRoleInfo[] GetGhostRolesInfo(ICommonSession? player)
 public void Reset(RoundRestartCleanupEvent ev)
 public void SetMode(EntityUid uid, GhostRolePrototype prototype, string verbText, GhostRoleMobSpawnerComponent? component, EntityUid? userUid = null)
-public void OnGhostRoleRadioMessage(Entity<GhostRoleMobSpawnerComponent> entity, ref GhostRoleRadioMessage args)
 ```
 
-`Takeover` is `bool` and takes the session plus a raffle identifier. Do not spawn the mob in the EUI — call `Takeover` or `GhostRoleInternalCreateMindAndTransfer`.
-
-## Fish-specific notes
-
-PR #309 added `forceghostrole`. Requires `AdminFlags.Admin`. Usage from the command comment:
+`forceghostrole` usage (re-read command help if args change):
 
 ```
 forceghostrole <uid> <name> <description> [rules]
 forceghostrole <uid> <name> <description> <raffle proto|initial extend max> [rules]
 ```
 
-`args.Length` must be from 3 to 7. System: `ForceMakeGhostRoleSystem`. Verbs: `ForceMakeGhostRoleVerbSystem`. This attaches a role to an existing entity uid; it does not replace `RegisterGhostRole` for prototype roles. PAI empty devices still use these APIs (`ss14-pai`).
-
 ## MUST
 
-1. Register/unregister roles through `RegisterGhostRole` / `UnregisterGhostRole`.
-2. Complete takeover on the server via `Takeover` / `GhostRoleInternalCreateMindAndTransfer`.
-3. Pair `OpenMakeGhostRoleEui` with `CloseMakeGhostRoleEui`; call `Reset` on round restart paths tests rely on.
+1. Register/unregister through the registry APIs.
+2. Complete takeover via `Takeover` / `GhostRoleInternalCreateMindAndTransfer`.
+3. Pair `OpenMakeGhostRoleEui` with `CloseMakeGhostRoleEui`; `Reset` on round restart test paths.
 
 ## MUST NOT
 
 1. Taking over from the client by raising a local event only.
-2. Using `forceghostrole` from gameplay code — it is an admin command; gameplay uses `GhostRoleComponent`.
+2. Using `forceghostrole` from gameplay code — admin command; gameplay uses `GhostRoleComponent`.
 3. Leaving make-role EUIs open across round restarts.
 
 ## Related skills
@@ -81,6 +81,5 @@ forceghostrole <uid> <name> <description> <raffle proto|initial extend max> [rul
 
 ## Antipatterns
 
-- Taking over a role from the client by raising a local event only.
-- Forgetting `Reset` when a test starts a second round in one pair (`Dirty = true` still needs `CleanReturnAsync`).
 - Spawning the mob in the EUI instead of `Takeover`.
+- Forgetting `Reset` when a test starts a second round in one pair.

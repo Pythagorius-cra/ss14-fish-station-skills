@@ -9,6 +9,14 @@ lifecycle: active
 
 Master combat AI is the HTN planner in `HTNSystem` (server-only). Fish expedition maps scale HTN blackboard vision via `ExpeditionMobSystem`. Open PR `#681` (`FishNpcBrain`) is **not** on master — do not document Hunt/Engage/Flee modes as shipped. Draft skill: `ss14-fish-npc-brain`.
 
+## Timeless rules
+
+1. Plan asynchronously via the HTN job queue — never synchronously inside another entity’s `Update`.
+2. Keep operators free of `[Dependency] EntityQuery<T>` — use blackboard / `IEntityManager` outside `EntitySystem`.
+3. Call `BoostMobVision` once after expedition mobs exist — not every tick.
+4. Do not disable `HTNComponent` to “hand off” to an unmerged brain.
+5. Confirm `#681` still open before documenting FishNpcBrain as master.
+
 ## Source of truth
 
 | Path | Role |

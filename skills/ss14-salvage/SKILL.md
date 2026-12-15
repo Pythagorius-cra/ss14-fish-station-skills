@@ -9,6 +9,14 @@ lifecycle: active
 
 Salvage magnets/expeditions are server `SalvageSystem` partials. Fish `ExpeditionMobSystem` scales HTN vision radii on expedition maps after mobs exist. Do **not** force-send every mob into PVS (`ss14-pvs-system`, `ss14-npc-system`).
 
+## Timeless rules
+
+1. Boost expedition vision through `BoostMobVision` after spawn — once, not every tick.
+2. Keep mob AI on HTN until a merged replacement exists (`#681` is draft).
+3. Magnet/console logic stays in `SalvageSystem` partials — do not invent `StartExpedition` without reading them.
+4. Prefer `AllEntityQuery` patterns on paused expedition maps over concluding “no AI” from a paused enumerator.
+5. Expedition temperature modifiers are salvage mods — not mob `TemperatureSystem` shortcuts.
+
 ## Source of truth
 
 | Path | Role |
