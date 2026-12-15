@@ -15,6 +15,12 @@ Cult cuffs in `Resources/Prototypes/_Sunrise/BloodCult/Entities/Items/cuff.yml` 
 
 PR #582 (flesh cult heart throwing combat mode) was closed without merge. Flesh cult tests that do exist are `Content.IntegrationTests/Tests/_Fish/FleshCult/FleshCultTests.cs`. Read that test before describing heart behavior.
 
+## Related skills
+
+- `ss14-game-rules` — GameTicker, antag selection
+- `ss14-mind` — SharedMindSystem, objectives
+- `ss14-doafter-system` — TryStartDoAfter, Cancel, cuff breakout id
+
 ## Antipatterns
 
 - Setting cult cuff `breakoutTime` back to 60 because the component default changed. The YAML value is intentional.

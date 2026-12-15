@@ -38,6 +38,13 @@ CRT is not a world shader. `fish.crt_theme_enabled` and `fish.crt_effects_enable
 - Integration tests can assert component data and CVars. They do not assert pixels. `FishBloomOptionsTest` is the pattern for a graphics option, not a screenshot test.
 - New RSI files need an attribution yaml next to them when the folder already uses one, as `_Fish/Tiles/attributions.yml` does.
 
+## Related skills
+
+- `ss14-ui-hud` — BUI, XAML, EUI
+- `ss14-surveillance` — SurveillanceCameraSystem vs nadzor eye
+- `ss14-ipc-borg-modules` — FishIpcModuleHost maxModules:4 vs BorgModule
+- `ss14-alerts` — mob alerts vs station alert levels
+
 ## Antipatterns
 
 - Editing `LightingOverlaySystem` in place. Fish already has `LightingOverlaySystem.Disabled.cs`.

@@ -13,6 +13,12 @@ A polymorph that swaps species must land on a `SpeciesPrototype` body. IPC desti
 
 The mind stays with `SharedMindSystem` unless the polymorph system already moves it. Do not call `WipeMind` as part of a reversible polymorph.
 
+## Related skills
+
+- `ss14-species` — SpeciesPrototype, IPC respirator
+- `ss14-mind` — SharedMindSystem, objectives
+- `ss14-body` — BodySystem, surgery organs
+
 ## Antipatterns
 
 - Sending kitsune through `PolymorphSystem` and the kitsune transform system. Two timers will fight. The changelog described a four-minute fox form on the kitsune system.

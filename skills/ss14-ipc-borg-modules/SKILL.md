@@ -7,7 +7,7 @@ lifecycle: active
 
 # IPC and borg modules
 
-These are two different containers. IPC modules are `FishIpcModule` on a species mob. Cyborg modules are `BorgModuleComponent` on a chassis. `HandOfferSystem` blocks the borg path through `IsBorgModuleContent`. It does not special-case `FishIpcModule`.
+These are two different containers. IPC modules are `FishIpcModule` on a species mob. Cyborg modules are `BorgModuleComponent` on a chassis. `HandOfferSystem` blocks the borg path through `IsBorgModuleContent` (`ss14-interaction-system`, `ss14-virtual-items`). It does not special-case `FishIpcModule`. Cap/omnitool PR shape: `ss14-bugfix-patterns` / `#694`.
 
 ## IPC body
 
@@ -47,6 +47,19 @@ Vision modules in `modules.yml` share `exclusionGroup: vision`: `FishIpcModuleMe
 `Content.Shared/Silicons/Borgs/SharedBorgSystem.cs` is the chassis system. The Fish partial `SharedBorgSystem.HandOffer.cs` adds `IsBorgModuleContent`. Client extras that did land include `Content.Client/_Fish/Silicons/Borgs/BorgSystem.Wreck.cs`, `BorgSystem.Rest.cs`, `BorgSwitchableTypeSystem.Mk2Visuals.cs`, and `Content.Server/_Fish/BorgRest/BorgRestSystem.cs`.
 
 Tests: `BorgMk2UpgradeTest`, `BorgMk2VisualsTest`, `BorgNoFallComponentReplicationTest` under `Content.IntegrationTests/Tests/_Fish/Silicons/Borgs/`. IPC tests are the separate `Tests/_Fish/Ipc/` folder (`FishIpcModuleSystemTest`, `FishIpcMechanicsTest`, `FishIpcConnectedTest`, and the other `FishIpc*` files).
+
+## Related skills
+
+- `ss14-interaction-system` — HandOfferSystem.CanHandOff
+- `ss14-virtual-items` — VirtualItem / Unremoveable vs borg hands
+- `ss14-species` — SpeciesPrototype, IPC respirator
+- `ss14-medical` — health analyzer, IPC welding heal
+- `ss14-emp` — SharedEmpSystem, FishIpcModuleEmpScreen
+- `ss14-wires` — SharedWiresSystem, IPC wire module
+- `ss14-loadouts-system` — roleLoadout; #683 IPC grants not merged
+- `ss14-bugfix-patterns` — merged #687/#686/#654/#694 fix shapes
+- `ss14-power-apc` — ApcSystem, ObrNadzor blackout set
+- `ss14-storage` — storage insert vs hands / modules
 
 ## Antipatterns
 

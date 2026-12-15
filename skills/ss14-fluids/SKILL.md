@@ -15,6 +15,12 @@ Fish has `Content.Shared/_Fish/Fluids/Components/SuperCleanFoamComponent.cs` for
 
 Puddles are entities. They use solutions (`FixedPoint2`) the same way beakers do. Evaporation is the evaporation partial, not a `TimedDespawnComponent`, unless the component you are editing already uses a despawn. Spent casings use `TimedDespawnComponent`. Puddles should not copy that timer.
 
+## Related skills
+
+- `ss14-chemistry` — solutions and ReactionPrototype
+- `ss14-atmos-system` — AtmosphereSystem, vents, grid welding
+- `ss14-temperature` — TemperatureSystem vs atmos hotspots
+
 ## Antipatterns
 
 - Deleting a puddle in `TryAddReagent`. Overflow is a separate solution.

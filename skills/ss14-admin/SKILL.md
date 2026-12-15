@@ -22,6 +22,13 @@ The comment on the localhost flag says a reverse proxy often looks like loopback
 
 EORG popup text is `fish.eorg_popup_message` and `fish.eorg_popup_link`, replicated, with `fish.eorg_popup_time` default `5f`. The client widget is `Content.Client/_Fish/RoundEnd/NoEorgPopup.xaml`. That popup is not an admin announcement. `SendAdminAnnouncement` is the admin-only channel.
 
+## Related skills
+
+- `ss14-achievements` — prototypes, CVars, AchievementSystem
+- `ss14-performance-guardian` — PgLoadClassifier, admin window
+- `ss14-cvars-system` — FishCVars including fish.casing_despawn_seconds
+- `ss14-mind` — SharedMindSystem, objectives
+
 ## Antipatterns
 
 - A command that calls `Del` on whatever uid the player types without the admin flag. `ForceMakeGhostRoleCommand` is already flagged.

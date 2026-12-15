@@ -32,7 +32,7 @@ The network solver is `Content.Server/Power/EntitySystems/PowerNetSystem.cs`. SM
 
 ## Fish blackout
 
-`ObrNadzorSystem.Blackout.cs` disables APCs and stores the set. `RestoreBlackout` iterates that set, skips entities that no longer exist, and uses the APC component query before turning them back on. It does not call `ApcToggleBreaker` for every APC on the map. A second takeover while a blackout is active is why `TryStartTakeover` checks `_blackoutStates` before playing the sound again.
+Full console map: `ss14-obr-nadzor`. `ObrNadzorSystem.Blackout.cs` disables APCs and stores the set. `RestoreBlackout` iterates that set, skips entities that no longer exist, and uses the APC component query before turning them back on. It does not call `ApcToggleBreaker` for every APC on the map. A second takeover while a blackout is active is why `TryStartTakeover` checks `_blackoutStates` before playing the sound again.
 
 IPC `FishIpcModuleApcAdapter` says it multiplies APC charge do-after time by `0.55` and draws `0.2` J/s. That multiplier belongs to the module system, not to `ApcComponent.MaxLoad`.
 
@@ -41,6 +41,14 @@ PR #734 (`Feature/small fix apc`) was closed without merge. Do not cite it as AP
 ## Receiving power
 
 Devices that need the APC net use `ApcPowerReceiver`. `Content.Server/Power/EntitySystems/ActivatableUIRequiresPowerSystem.cs` closes a UI when power is lost. A new console that must die in the nadzor blackout should use that receiver. The nadzor console itself is the thing causing the blackout, so it must not depend on the station LV net it is shutting off.
+
+## Related skills
+
+- `ss14-obr-nadzor` — oversight console hub (#627)
+- `ss14-announcements-system` — ObrNadzor sound vs TTS-off radio text
+- `ss14-device-linking` — signals vs pipes and power
+- `ss14-ipc-borg-modules` — FishIpcModuleHost maxModules:4 vs BorgModule
+- `ss14-wires` — SharedWiresSystem, IPC wire module
 
 ## Antipatterns
 

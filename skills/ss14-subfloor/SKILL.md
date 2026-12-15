@@ -15,6 +15,12 @@ Pipes and wires live in the subfloor layer. `NodeContainerSystem` is the pipe gr
 
 `FishIpcModuleMeson` says it protects eyes from welding and does not show walls. It is not a subfloor reveal. Night vision and thermal overlays are `Content.Client/_Fish/Graphics/Vision/`.
 
+## Related skills
+
+- `ss14-mapping` — FloorTransparent, enableGridCollision
+- `ss14-atmos-system` — AtmosphereSystem, vents, grid welding
+- `ss14-power-apc` — ApcSystem, ObrNadzor blackout set
+
 ## Antipatterns
 
 - Toggling `SubFloorHideSystem` from `GridTileCollisionSystem`. One system filters `PreventCollideEvent`. The other hides entities.

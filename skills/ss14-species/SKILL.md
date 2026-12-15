@@ -40,6 +40,14 @@ PR #317 made kitsune tails visible in EVA and hardsuits. That is a clothing/spri
 
 Planet-war species rules are `Content.Server/_Fish/PlanetWar/`. They are game rules, not `roundStart` flags. PR #581 (free species plus a Discord bug batch) was closed without merge.
 
+## Related skills
+
+- `ss14-ipc-borg-modules` — FishIpcModuleHost maxModules:4 vs BorgModule
+- `ss14-medical` — health analyzer, IPC welding heal
+- `ss14-body` — BodySystem, surgery organs
+- `ss14-preferences` — HumanoidCharacterProfile
+- `ss14-loadouts-system` — roleLoadout; #683 IPC grants not merged
+
 ## Antipatterns
 
 - Spawning `prototype` from the species proto with `SpawnEntity` and skipping humanoid appearance. The doll and the mob are different ids (`DollPrototype` versus `Prototype`).

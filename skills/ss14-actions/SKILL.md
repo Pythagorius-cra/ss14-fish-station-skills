@@ -32,6 +32,16 @@ session.ReleaseAction = actionUid;
 
 Action prototypes for nadzor are `Resources/Prototypes/_Fish/ObrNadzor/actions.yml`. The field `ReleaseAction` on the session is the entity, not the prototype id.
 
+Session map for that console: `ss14-obr-nadzor`. Action do-afters overlap `ss14-doafter-system` only when the action starts one; do not cancel unrelated bars from `EndSession`.
+
+## Related skills
+
+- `ss14-obr-nadzor` — oversight console hub (#627)
+- `ss14-doafter-system` — TryStartDoAfter, Cancel, cuff breakout id
+- `ss14-ui-hud` — BUI, XAML, EUI
+- `ss14-virtual-items` — VirtualItem / Unremoveable vs borg hands
+- `ss14-announcements-system` — ObrNadzor sound vs TTS-off radio text
+
 ## Antipatterns
 
 - Adding the release action on the client. `TryStartTakeover` is server code.

@@ -15,6 +15,13 @@ IPC `ipc.yml` says the chassis has no limbs in the module comment (`без су�
 
 `FishWeldingHealable` repairs mechanical damage on that chassis. It is not an organ.
 
+## Related skills
+
+- `ss14-medical` — health analyzer, IPC welding heal
+- `ss14-species` — SpeciesPrototype, IPC respirator
+- `ss14-chemistry` — solutions and ReactionPrototype
+- `ss14-implants` — SharedImplanterSystem
+
 ## Antipatterns
 
 - Spawning organs into `FishIpcModuleHost`. The host whitelist is tag `FishIpcModule`.

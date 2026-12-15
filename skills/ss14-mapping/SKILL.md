@@ -37,6 +37,14 @@ Placing the tile on a map does not remove the grid. Two grids can occupy the sam
 
 Welding two grids is not a tile flag. It is `Content.Server/_Fish/GridWelding/GridWeldingSystem.cs` and `GridWeldingSystem.Merge.cs`, with atmos in `AtmosphereSystem.GridWelding.cs`. Tests live in `Content.IntegrationTests/Tests/_Fish/GridWelding/`. A map that depends on a welded result should be saved after the weld, not left as two grids plus a note.
 
+## Related skills
+
+- `ss14-physics-system` — PreventCollideEvent, shoves, throwing
+- `ss14-shuttles` — CanFTL, docking, ObrCallSystem
+- `ss14-subfloor` — SubFloorHideSystem
+- `ss14-construction` — constructionGraph, flatpacks
+- `ss14-atmos-system` — AtmosphereSystem, vents, grid welding
+
 ## Antipatterns
 
 - Setting `enableGridCollision: false` on a wall tile. Walls are the dense blocker the system looks for.

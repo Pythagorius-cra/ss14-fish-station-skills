@@ -106,6 +106,14 @@ Admin logs are English. `SharedFishIpcModuleSystem` uses `Prototype(entity)` to 
 
 `GridTileCollisionSystem` keeps `HashSet<EntityUid>` fields and a `PreventCollideEvent` subscription instead of rebuilding grid fixtures. `SpentCasingSystem` does not scan every casing in `Update`. It arms `TimedDespawnComponent` once. If you add an `Update`, bail out before component lookups when a tick counter says there is nothing to do.
 
+## Related skills
+
+- `ss14-pythagorius-workflow` — PR body shape, Can* gates, CodeRabbit agree/decline templates
+- `ss14-interaction-system` — HandOfferSystem.CanHandOff
+- `ss14-prediction-system` — IGameTiming, obsolete popups, predicted side effects
+- `ss14-netcode-system` — AutoNetworkedField, Dirty
+- `ss14-bugfix-patterns` — merged #687/#686/#654/#694 fix shapes
+
 ## Antipatterns
 
 - Business logic only inside the event handler, so a verb and a test cannot call it.

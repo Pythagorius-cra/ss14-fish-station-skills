@@ -15,6 +15,13 @@ Station alert levels are the communications console and `AlertLevelSystem`. ObrN
 
 Fish also has `Content.Client/_Fish/Communications/UI/Widgets/AlertLevelControls.Fish.cs` for the communications console widget.
 
+## Related skills
+
+- `ss14-announcements-system` — ObrNadzor sound vs TTS-off radio text
+- `ss14-obr-nadzor` — oversight console hub (#627)
+- `ss14-status-effects` — StatusEffectsSystem / StatusEffectNew
+- `ss14-ui-hud` — BUI, XAML, EUI
+
 ## Antipatterns
 
 - Showing the nadzor code as a mob `AlertsSystem` icon only. The station level is the alert-level prototype.

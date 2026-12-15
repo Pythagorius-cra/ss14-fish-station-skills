@@ -78,6 +78,14 @@ Predicted spawning uses the engine's predicted-spawn path and is rolled back by 
 
 `[AutoPausedField]` on `SpentCasingComponent.SpentAt` is pause bookkeeping, not prediction. Pause time is not a predicted tick.
 
+## Related skills
+
+- `ss14-netcode-system` — AutoNetworkedField, Dirty
+- `ss14-pvs-system` — PvsSystem, ExpandPvsEvent, AddForceSend
+- `ss14-audio-system` — PlayPvs / PlayPredicted / PlayGlobal, nadzor.ogg
+- `ss14-ecs-systems` — EntitySystem order, EntityQuery, _Fish partials, Try/Can/Do
+- `ss14-physics-system` — PreventCollideEvent, shoves, throwing
+
 ## Antipatterns
 
 - Gating gameplay state changes on `IsFirstTimePredicted`. That flag is for side effects. The state change has to run again on replay or the replay diverges.

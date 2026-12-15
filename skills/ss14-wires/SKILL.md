@@ -15,6 +15,13 @@ The module does not replace `SharedWiresSystem`. It reports state. Cutting a wir
 
 Device linking is a different system. A wire pulse and a device-link signal are not interchangeable.
 
+## Related skills
+
+- `ss14-doors` — DoorSystem and bolts
+- `ss14-access` — AccessReaderSystem.IsAllowed
+- `ss14-ipc-borg-modules` — FishIpcModuleHost maxModules:4 vs BorgModule
+- `ss14-device-linking` — signals vs pipes and power
+
 ## Antipatterns
 
 - Adding wire actions by editing `CanInsertModule`. Insertion only decides whether the board fits.

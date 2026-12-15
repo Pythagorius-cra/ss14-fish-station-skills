@@ -22,6 +22,13 @@ Materials come from `Content.Shared/Materials/SharedMaterialStorageSystem.cs` an
 
 Fish mining redemption was PR #336 and is not merged. Do not add ore points in the lathe system as if that PR landed.
 
+## Related skills
+
+- `ss14-research` — TechnologyDatabaseComponent
+- `ss14-stacks` — SharedStackSystem
+- `ss14-construction` — constructionGraph, flatpacks
+- `ss14-cargo` — funds, bounties, telepad
+
 ## Antipatterns
 
 - Spawning the recipe entity with `SpawnEntity` and skipping material cost.

@@ -21,6 +21,13 @@ Objectives added with `TryAddObjective` take a prototype id string. Animal objec
 
 `Content.Shared/Mind/SharedMindSystem.Relay.cs` is the relay partial. Examine text is `SetExamineInfo` plus `Content.Shared/Mind/MindExamineSystem.cs`.
 
+## Related skills
+
+- `ss14-game-rules` — GameTicker, antag selection
+- `ss14-ghost-roles` — GhostRoleSystem, forceghostrole
+- `ss14-cloning` — CloningSystem and mind transfer
+- `ss14-pai` — PAISystem, SyndicatePaiSystem
+
 ## Antipatterns
 
 - Storing the player's entity uid as the mind id. `TryGetMind` is keyed by `NetUserId` for the session and by `MindContainerComponent` for the body.

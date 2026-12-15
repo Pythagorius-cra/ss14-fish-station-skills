@@ -32,6 +32,15 @@ Ranged combat is `Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.cs` and 
 
 IPC mechanical and burn repair is `FishWeldingHealable`, not a melee modifier. EMP screen uses modifier set `FishIpcEmpScreen`. Species damage modifiers belong on `DamageModifierSetPrototype` or the species entity, not inside `SharedMeleeWeaponSystem`.
 
+## Related skills
+
+- `ss14-doafter-system` — TryStartDoAfter, Cancel, cuff breakout id
+- `ss14-weapons-guns` — SetCartridgeSpent, eject, execution raise
+- `ss14-physics-system` — PreventCollideEvent, shoves, throwing
+- `ss14-status-effects` — StatusEffectsSystem / StatusEffectNew
+- `ss14-medical` — health analyzer, IPC welding heal
+- `ss14-bugfix-patterns` — merged #687/#686/#654/#694 fix shapes
+
 ## Antipatterns
 
 - Calling `ChangeDamage` and ignoring the returned specifier. Resistances mean the returned value can be smaller than the request.

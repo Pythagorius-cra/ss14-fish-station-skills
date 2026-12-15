@@ -59,7 +59,7 @@ Damage that should not cancel a bar passes `interruptsDoAfters: false` to `Damag
 
 ## Push interrupt is not BreakOnDamage
 
-A successful shove is `DisarmedEvent` after `SharedStaminaSystem`, with `args.Handled` already true. The Fish handler ignores the client and ignores an unhandled disarm. That is tested by `UnhandledDisarm_DoesNotInterruptBreakout`. `HelperUncuff_IsNotTrackedAsSelfBreakout` checks that a second person removing the cuffs does not write `SelfBreakoutDoAfter`, so a later push does not cancel their bar.
+Full cuff fix shape: `ss14-bugfix-patterns`. Combat side of the shove: `ss14-combat-damage`. A successful shove is `DisarmedEvent` after `SharedStaminaSystem`, with `args.Handled` already true. The Fish handler ignores the client and ignores an unhandled disarm. That is tested by `UnhandledDisarm_DoesNotInterruptBreakout`. `HelperUncuff_IsNotTrackedAsSelfBreakout` checks that a second person removing the cuffs does not write `SelfBreakoutDoAfter`, so a later push does not cancel their bar.
 
 ## Prediction
 
@@ -72,6 +72,16 @@ Do not cancel every do-after on the entity. Cancel the stored `DoAfterId`. `Canc
 Construction graph steps carry `doAfter` seconds. `Resources/Prototypes/Recipes/Crafting/Graphs/improvised/makeshifthandcuffs.yml` uses `doAfter: 5` on the cable step. That timer is the construction system, not `UnCuffDoAfterEvent`.
 
 IPC APC adapter text in `Resources/Prototypes/_Fish/Ipc/Modules/modules.yml` says the APC charge do-after is multiplied by `0.55` (`FishIpcApcAdapterModule`). Change that multiplier in the module system, not by editing `DoAfterArgs` globally.
+
+## Related skills
+
+- `ss14-actions` — AddAction / RemoveAction for ReleaseAction
+- `ss14-combat-damage` — TryChangeDamage, DisarmedEvent
+- `ss14-bugfix-patterns` — merged #687/#686/#654/#694 fix shapes
+- `ss14-interaction-system` — HandOfferSystem.CanHandOff
+- `ss14-gravity` — SharedGravitySystem, BreakOnWeightlessMove
+- `ss14-construction` — constructionGraph, flatpacks
+- `ss14-ipc-borg-modules` — FishIpcModuleHost maxModules:4 vs BorgModule
 
 ## Antipatterns
 

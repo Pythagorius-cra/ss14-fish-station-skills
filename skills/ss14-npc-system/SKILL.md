@@ -30,6 +30,13 @@ PR #681 (`FishNpcBrain`, modes Hunt / EngageRanged / EngageMelee / Reload / Sear
 
 The test file is `Content.IntegrationTests/Tests/_Fish/Salvage/ExpeditionMobsTest.cs`.
 
+## Related skills
+
+- `ss14-salvage` — magnet, expeditions, ExpeditionMobSystem
+- `ss14-combat-damage` — TryChangeDamage, DisarmedEvent
+- `ss14-physics-system` — PreventCollideEvent, shoves, throwing
+- `ss14-pythagorius-workflow` — PR body shape, Can* gates, CodeRabbit agree/decline templates
+
 ## Antipatterns
 
 - Writing a second combat brain beside HTN while #681 is unmerged.

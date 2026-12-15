@@ -7,7 +7,7 @@ lifecycle: active
 
 # Bugfix patterns from merged Fish Station PRs
 
-These four PRs are on `master` of `makura-games/fish-station`. Copy their shape: one check method, a partial under `_Fish`, a marker in the vanilla call site, and an integration test that names the contract.
+These four PRs are on `master` of `makura-games/fish-station`. Copy their shape: one check method, a partial under `_Fish`, a marker in the vanilla call site, and an integration test that names the contract. Why those shapes were chosen, how the PR body was written, and how CodeRabbit threads were closed is `ss14-pythagorius-workflow`.
 
 ## Hand offer, PR #687
 
@@ -110,6 +110,18 @@ Tests in `Content.IntegrationTests/Tests/_Fish/Cuffs/FishCuffBreakoutPushInterru
 3. If the check only makes sense after another system has decided, subscribe with `after:`. The cuff interrupt is after `SharedStaminaSystem` and only runs when `DisarmedEvent.Handled` is already true.
 4. Server-only mutation checks `_net.IsServer` or bails on `_net.IsClient`. Do not add a networked component just to drive a despawn timer. `SpentCasingComponent` is not a `[NetworkedComponent]`.
 5. Add the integration test in `Content.IntegrationTests/Tests/_Fish/<Area>/` and name the method after the contract, not after the ticket.
+
+## Related skills
+
+- `ss14-pythagorius-workflow` — PR body shape, Can* gates, CodeRabbit agree/decline templates
+- `ss14-interaction-system` — HandOfferSystem.CanHandOff
+- `ss14-virtual-items` — VirtualItem / Unremoveable vs borg hands
+- `ss14-weapons-guns` — SetCartridgeSpent, eject, execution raise
+- `ss14-doafter-system` — TryStartDoAfter, Cancel, cuff breakout id
+- `ss14-combat-damage` — TryChangeDamage, DisarmedEvent
+- `ss14-ipc-borg-modules` — FishIpcModuleHost maxModules:4 vs BorgModule
+- `ss14-tests-authoring` — WaitPost / WaitAssertion, Fish integration tests
+- `ss14-cvars-system` — FishCVars including fish.casing_despawn_seconds
 
 ## Antipatterns these PRs hit
 

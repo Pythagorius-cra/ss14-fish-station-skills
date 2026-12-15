@@ -15,6 +15,12 @@ The test is `Content.IntegrationTests/Tests/_Fish/Salvage/ExpeditionMobsTest.cs`
 
 PR #681's `FishNpcBrain` is not this system and is not on master. Expedition mobs still run HTN. The boost only changes two blackboard floats.
 
+## Related skills
+
+- `ss14-npc-system` — HTN on master; FishNpcBrain #681 open
+- `ss14-shuttles` — CanFTL, docking, ObrCallSystem
+- `ss14-game-rules` — GameTicker, antag selection
+
 ## Antipatterns
 
 - Calling `BoostMobVision` from `Update`. Radii scale again if `ScaleRadius` is not guarded.

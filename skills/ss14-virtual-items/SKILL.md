@@ -55,9 +55,17 @@ IPC tool hands are a different mechanism. `FishIpcModuleToolHand` uses `FishIpcT
 
 ## ObrNadzor
 
-`Content.Server/_Fish/ObrNadzor/ObrNadzorSystem.Takeover.cs` calls `AddVirtualItems(actor, ent.Owner)` after the eye is spawned and the `ReleaseAction` is added. `EndSession` calls `_virtualItem.DeleteInHandsMatching(body, ent.Owner)` before it removes the eye relay. Those virtual items are why a nadzor operator must not be able to Alt-click the session token to another player.
+Session overview: `ss14-obr-nadzor`. Why those items must fail hand-off: `ss14-interaction-system`. `Content.Server/_Fish/ObrNadzor/ObrNadzorSystem.Takeover.cs` calls `AddVirtualItems(actor, ent.Owner)` after the eye is spawned and the `ReleaseAction` is added. `EndSession` calls `_virtualItem.DeleteInHandsMatching(body, ent.Owner)` before it removes the eye relay. Those virtual items are why a nadzor operator must not be able to Alt-click the session token to another player.
 
 The eye itself is `ObrNadzorEyeComponent` on `ent.Comp.RemoteEntityProto`, not a `VirtualItemComponent`.
+
+## Related skills
+
+- `ss14-interaction-system` — HandOfferSystem.CanHandOff
+- `ss14-ipc-borg-modules` — FishIpcModuleHost maxModules:4 vs BorgModule
+- `ss14-obr-nadzor` — oversight console hub (#627)
+- `ss14-storage` — storage insert vs hands / modules
+- `ss14-bugfix-patterns` — merged #687/#686/#654/#694 fix shapes
 
 ## Antipatterns
 

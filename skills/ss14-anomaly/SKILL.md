@@ -15,6 +15,12 @@ A new effect is a new system subscribed to the anomaly pulse event, not a branch
 
 This is not xenoarchaeology. Artifact nodes are `SharedXenoArtifactSystem`.
 
+## Related skills
+
+- `ss14-xenoarchaeology` — SharedXenoArtifactSystem
+- `ss14-atmos-system` — AtmosphereSystem, vents, grid welding
+- `ss14-research` — TechnologyDatabaseComponent
+
 ## Antipatterns
 
 - Spawning every effect from `AnomalySystem.Vessel.cs`. The vessel partial is the vessel.

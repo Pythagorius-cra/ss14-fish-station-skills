@@ -33,7 +33,17 @@ The comment says a caseless round must not stay in the cylinder. Do not also add
 
 ## Timer
 
-See `ss14-bugfix-patterns` for `SpentAt`, `[AutoPausedField]`, and `fish.casing_despawn_seconds`. The timer component is `TimedDespawnComponent`, armed only outside a container. Live rounds that are ejected by a pump or a revolver stay. Tests: `Revolver_SpentCasingCountsFromShot_LiveEjectStays` and `Pump_SpentShellDespawnsAfterCycle_LiveShellStays`.
+See `ss14-bugfix-patterns` for `SpentAt`, `[AutoPausedField]`, and `fish.casing_despawn_seconds` (also `ss14-cvars-system`). Eject path uses `ss14-throwing` / `ss14-audio-system`. Pause-safe lifetime review replies: `ss14-pythagorius-workflow`. The timer component is `TimedDespawnComponent`, armed only outside a container. Live rounds that are ejected by a pump or a revolver stay. Tests: `Revolver_SpentCasingCountsFromShot_LiveEjectStays` and `Pump_SpentShellDespawnsAfterCycle_LiveShellStays`.
+
+## Related skills
+
+- `ss14-bugfix-patterns` — merged #687/#686/#654/#694 fix shapes
+- `ss14-throwing` — TryThrow and casing eject
+- `ss14-projectiles` — ProjectileShotEvent, bluespace artillery tests
+- `ss14-combat-damage` — TryChangeDamage, DisarmedEvent
+- `ss14-cvars-system` — FishCVars including fish.casing_despawn_seconds
+- `ss14-audio-system` — PlayPvs / PlayPredicted / PlayGlobal, nadzor.ogg
+- `ss14-tests-authoring` — WaitPost / WaitAssertion, Fish integration tests
 
 ## Antipatterns
 

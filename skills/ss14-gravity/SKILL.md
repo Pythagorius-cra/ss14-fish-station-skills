@@ -13,6 +13,12 @@ A gravity generator change that makes the station weightless will not, by itself
 
 Shuttle FTL mass uses `PhysicsComponent.Mass` in `CanFTL`. Gravity does not change that mass check.
 
+## Related skills
+
+- `ss14-doafter-system` — TryStartDoAfter, Cancel, cuff breakout id
+- `ss14-physics-system` — PreventCollideEvent, shoves, throwing
+- `ss14-shuttles` — CanFTL, docking, ObrCallSystem
+
 ## Antipatterns
 
 - Cancelling every do-after from `SharedGravitySystem` when gravity drops. Each do-after already has the flag.

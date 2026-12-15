@@ -15,6 +15,13 @@ Turning a player into a zombie is not `PolymorphSystem` unless the zombie system
 
 `ExcludeFromRandomSpecies` does not block zombie infection. It blocks random species rolls.
 
+## Related skills
+
+- `ss14-game-rules` — GameTicker, antag selection
+- `ss14-medical` — health analyzer, IPC welding heal
+- `ss14-mind` — SharedMindSystem, objectives
+- `ss14-status-effects` — StatusEffectsSystem / StatusEffectNew
+
 ## Antipatterns
 
 - Wiping the mind on infection if the zombie is still the same player. `WipeMind` ends the character.

@@ -18,6 +18,12 @@ Tracks are `JukeboxPrototype` entries, not a list inside `ContentAudioSystem`. L
 
 Playback for a machine in the world should go through `JukeboxSystem` so one entity owns the stream. `PlayGlobal` is for station-wide stings such as `nadzor.ogg`. A jukebox that calls `PlayGlobal` plays for the whole station filter, which is not a jukebox.
 
+## Related skills
+
+- `ss14-announcements-system` — ObrNadzor sound vs TTS-off radio text
+- `ss14-audio-system` — PlayPvs / PlayPredicted / PlayGlobal, nadzor.ogg
+- `ss14-ui-hud` — BUI, XAML, EUI
+
 ## Antipatterns
 
 - Adding tracks only as loose files under `Resources/Audio` without a `JukeboxPrototype`.

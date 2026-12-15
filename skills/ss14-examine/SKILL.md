@@ -15,6 +15,12 @@ Fish visor text is `Content.Shared/_Fish/Clothing/VisorExamineSystem.cs`. `FishI
 
 Examine is not a popup. Popups use `PopupEntity`. Examine is the tooltip from the examine event.
 
+## Related skills
+
+- `ss14-interaction-system` — HandOfferSystem.CanHandOff
+- `ss14-verbs` — AlternativeVerb / GetVerbsEvent
+- `ss14-localization` — en-US + ru-RU, .suffix = Fish
+
 ## Antipatterns
 
 - Putting a long guide in examine without `OOC:` if it tells the player which button to press. CodeRabbit requires `OOC:` on those FTL values.

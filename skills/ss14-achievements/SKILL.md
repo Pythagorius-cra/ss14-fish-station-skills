@@ -23,6 +23,12 @@ The client window is `Content.Client/_Fish/Achievements/AchievementWindow.cs` wi
 
 PR #389 added the catalog. Later UI work is PR #682 and fork PR #7, which are open. Do not describe a redesigned window as master unless `AchievementWindow.cs` on master already contains it. Read the file before copying a screenshot description into a skill.
 
+## Related skills
+
+- `ss14-databases-migrations` — Sqlite/Postgres pair, fish_achievement_progress
+- `ss14-cvars-system` — FishCVars including fish.casing_despawn_seconds
+- `ss14-admin` — admin flags, aghost CVars
+
 ## Antipatterns
 
 - Upserting partial progress while `persist_only_on_unlock` is true.

@@ -19,6 +19,12 @@ Explosions apply damage through `DamageableSystem`. They also break tiles and ca
 
 `Content.Shared/Explosion` holds the shared types. Do not spawn the visual in shared code with `PlayPvs` unless it is gated. The server queue is the authority for what tiles break.
 
+## Related skills
+
+- `ss14-projectiles` — ProjectileShotEvent, bluespace artillery tests
+- `ss14-atmos-system` — AtmosphereSystem, vents, grid welding
+- `ss14-combat-damage` — TryChangeDamage, DisarmedEvent
+
 ## Antipatterns
 
 - Nested `QueueExplosion` from an explosion event without a guard. Processing will recurse.

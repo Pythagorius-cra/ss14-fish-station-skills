@@ -15,6 +15,12 @@ Thermal implants that Fish tests separately are `Content.IntegrationTests/Tests/
 
 Redspace survive objectives showed up as `Content.IntegrationTests/Tests/_Fish/Objectives/RedspaceImplantSurviveTest.cs`. That test is the contract for that implant's objective. Do not encode the survive rule only in the implanter.
 
+## Related skills
+
+- `ss14-medical` — health analyzer, IPC welding heal
+- `ss14-body` — BodySystem, surgery organs
+- `ss14-mind` — SharedMindSystem, objectives
+
 ## Antipatterns
 
 - Inserting an implant with `CanInsertModule`. Wrong container.

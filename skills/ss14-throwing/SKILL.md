@@ -15,6 +15,12 @@ A thrown item that is a spent casing still cannot be picked up. `GettingPickedUp
 
 PR #582, the flesh-cult heart leaving combat mode when thrown, was closed without merge. Do not cite it as current heart behavior. `FleshCultTests` is the test file that is on master.
 
+## Related skills
+
+- `ss14-weapons-guns` — SetCartridgeSpent, eject, execution raise
+- `ss14-physics-system` — PreventCollideEvent, shoves, throwing
+- `ss14-bugfix-patterns` — merged #687/#686/#654/#694 fix shapes
+
 ## Antipatterns
 
 - Setting `LinearVelocity` on a thrown item and also calling `TryThrow`.

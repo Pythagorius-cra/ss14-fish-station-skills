@@ -15,6 +15,12 @@ PR #336 (SS13-like ore redemption and a mining vendor) is not merged. Do not add
 
 A vendor that needs power uses the APC receiver. `ActivatableUIRequiresPowerSystem` closes the UI when power is lost. The eject should not run while the machine is unpowered if the existing system already checks that. Read the eject partial before adding a second power check that disagrees.
 
+## Related skills
+
+- `ss14-access` — AccessReaderSystem.IsAllowed
+- `ss14-stacks` — SharedStackSystem
+- `ss14-cargo` — funds, bounties, telepad
+
 ## Antipatterns
 
 - Charging cargo in `CargoSystem.Funds` from the vendor. Vendors have their own inventory.

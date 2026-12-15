@@ -33,6 +33,14 @@ The sound and the text are different steps. The sound plays at takeover. The tex
 
 PR #584 restored the jukebox. The types on master are `Content.Server/Audio/Jukebox/JukeboxSystem.cs`, `Content.Shared/Audio/Jukebox/JukeboxComponent.cs`, `JukeboxPrototype.cs`, and `JukeboxUi.cs`. Tracks are prototype data on `JukeboxPrototype`, not hardcoded paths in the system.
 
+## Related skills
+
+- `ss14-obr-nadzor` — oversight console hub (#627)
+- `ss14-announcements-system` — ObrNadzor sound vs TTS-off radio text
+- `ss14-weapons-guns` — SetCartridgeSpent, eject, execution raise
+- `ss14-prediction-system` — IGameTiming, obsolete popups, predicted side effects
+- `ss14-jukebox` — JukeboxSystem / JukeboxPrototype
+
 ## Antipatterns
 
 - Playing `nadzor.ogg` from the alert-level announce after `playSound: false` was set specifically to avoid a double sting and TTS.

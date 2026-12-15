@@ -17,6 +17,12 @@ PR #656's test `FishCentcommMedicalDoctorPdaTest` checks a specific job item. A 
 
 Database columns for the profile are not `fish_achievement_progress`. Achievements are a separate table. Do not add a profile field by altering that table.
 
+## Related skills
+
+- `ss14-loadouts-system` — roleLoadout; #683 IPC grants not merged
+- `ss14-species` — SpeciesPrototype, IPC respirator
+- `ss14-databases-migrations` — Sqlite/Postgres pair, fish_achievement_progress
+
 ## Antipatterns
 
 - Writing `EntityName` from the client after the round starts and expecting the mob to rename. The profile is applied at spawn.

@@ -13,6 +13,12 @@ The nuke is not `ExplosionSystem` by itself. `QueueExplosion` is the tile explos
 
 Antag assignment still goes through `AntagSelectionSystem`. A custom Fish nuke-ops kit belongs in `_Fish` prototypes and a partial, with `Fish-start` only if `nukeops.yml` itself must change.
 
+## Related skills
+
+- `ss14-game-rules` — GameTicker, antag selection
+- `ss14-paper` — PaperSystem, nuke/traitor codes
+- `ss14-explosions` — QueueExplosion
+
 ## Antipatterns
 
 - Ending the round from the explosion event. `GameTicker` and the nuke system own the outcome.

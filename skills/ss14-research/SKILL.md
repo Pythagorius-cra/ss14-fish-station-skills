@@ -28,6 +28,12 @@ The server type is `Content.Server/Research/Systems/ResearchSystem.cs`. Sunrise 
 
 PR #350, the destructive analyzer as a research-point source, was closed without merge. Do not document a Fish analyzer point grant as master behavior. Artifact points that do exist are under xenoarchaeology, not this PR.
 
+## Related skills
+
+- `ss14-xenoarchaeology` — SharedXenoArtifactSystem
+- `ss14-lathe` — SharedLatheSystem.CanProduce
+- `ss14-yaml-prototypes` — YAML prototypes, Fish ids, construction graphs
+
 ## Antipatterns
 
 - Writing `CurrentTechnologyCards` from the client. The component access attribute is the server and shared research systems.

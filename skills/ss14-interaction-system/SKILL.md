@@ -72,6 +72,18 @@ public bool CanHandOff(EntityUid holder, EntityUid item)
 - It does not spawn virtual items. ObrNadzor calls `AddVirtualItems` on the operator during takeover (`Content.Server/_Fish/ObrNadzor/ObrNadzorSystem.Takeover.cs`) and deletes them with `_virtualItem.DeleteInHandsMatching` when the session ends. Those items must fail `CanHandOff`.
 - `PopupClient` in the wielding example inside `.agents/rules/ss14-interaction-flow.md` is obsolete. New popups in this area use `PopupEntity`, as `SpentCasingSystem.CancelPickup` does.
 
+## Related skills
+
+- `ss14-virtual-items` — VirtualItem / Unremoveable vs borg hands
+- `ss14-verbs` — AlternativeVerb / GetVerbsEvent
+- `ss14-doafter-system` — TryStartDoAfter, Cancel, cuff breakout id
+- `ss14-ipc-borg-modules` — FishIpcModuleHost maxModules:4 vs BorgModule
+- `ss14-wielding` — SharedWieldableSystem
+- `ss14-storage` — storage insert vs hands / modules
+- `ss14-bugfix-patterns` — merged #687/#686/#654/#694 fix shapes
+- `ss14-obr-nadzor` — oversight console hub (#627)
+- `ss14-examine` — ExamineSystemShared
+
 ## Antipatterns
 
 - A second "can transfer" helper next to `CanHandOff`. `CanOffer`, `CanTake`, and `DoTake` must keep calling the same method.

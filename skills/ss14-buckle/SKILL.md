@@ -15,6 +15,12 @@ Hand offers require the target to fail `MobStateSystem.IsIncapacitated` in `CanO
 
 Beds used for surgery are the surgery BUI, not `SharedBuckleSystem` alone. See `ss14-medical`.
 
+## Related skills
+
+- `ss14-interaction-system` — HandOfferSystem.CanHandOff
+- `ss14-physics-system` — PreventCollideEvent, shoves, throwing
+- `ss14-doafter-system` — TryStartDoAfter, Cancel, cuff breakout id
+
 ## Antipatterns
 
 - Setting `Incapacitated` on buckle. That blocks `CanOffer` and other interactions that share the mob-state check.

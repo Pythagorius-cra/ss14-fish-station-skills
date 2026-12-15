@@ -23,6 +23,13 @@ Fish central-command console access prototypes live in `Resources/Prototypes/_Fi
 
 `PrisonCellDoorSystem` is the criminal-records door. It still needs a reader.
 
+## Related skills
+
+- `ss14-doors` — DoorSystem and bolts
+- `ss14-wires` — SharedWiresSystem, IPC wire module
+- `ss14-criminal-records` — sentence math, corplaw.yml
+- `ss14-ui-hud` — BUI, XAML, EUI
+
 ## Antipatterns
 
 - Comparing the player's job prototype to a string inside the door system. Jobs grant tags. The reader lists tags.

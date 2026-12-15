@@ -22,6 +22,14 @@ Blood cult is `Content.Server/_Sunrise/BloodCult/GameRule/BloodCultRuleSystem.cs
 
 DM arena is `Content.Server/_Fish/DmArena/DmArenaMatchSystem.cs` and the kit EUI. Tests: `DmArenaMatchTests`, `DmArenaStoreTests`.
 
+## Related skills
+
+- `ss14-mind` — SharedMindSystem, objectives
+- `ss14-ghost-roles` — GhostRoleSystem, forceghostrole
+- `ss14-nuke` — NukeSystem
+- `ss14-blood-cult` — BloodCultRuleSystem
+- `ss14-zombies` — SharedZombieSystem
+
 ## Antipatterns
 
 - Starting FTL or a blackout from the rule system by copying `ObrNadzorSystem`. Call the public method on that system.

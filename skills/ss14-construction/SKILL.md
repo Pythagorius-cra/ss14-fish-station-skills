@@ -47,6 +47,14 @@ New graphs go under `Resources/Prototypes/_Fish/` with an id that starts with `F
 
 `FishCraftingTests` is the place to assert a new Fish recipe spawns the entity named by the target node. Follow `ss14-tests-authoring`: spawn materials in `WaitPost`, assert the result in `WaitAssertion`.
 
+## Related skills
+
+- `ss14-yaml-prototypes` — YAML prototypes, Fish ids, construction graphs
+- `ss14-doafter-system` — TryStartDoAfter, Cancel, cuff breakout id
+- `ss14-stacks` — SharedStackSystem
+- `ss14-lathe` — SharedLatheSystem.CanProduce
+- `ss14-interaction-system` — HandOfferSystem.CanHandOff
+
 ## Antipatterns
 
 - A graph node with an empty name. Deserialization throws.

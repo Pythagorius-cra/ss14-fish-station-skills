@@ -15,6 +15,12 @@ Fish research UI does not replace the artifact graph. Points and unlocks stay on
 
 `Content.Server/_Sunrise/Research/Artifact/Effects/RandomTransformation/ArtifactRandomTransformationSystem.Transformation.cs` was touched by the Performance Guardian PR. Read it before changing a transformation effect. It is Sunrise, not `_Fish`.
 
+## Related skills
+
+- `ss14-anomaly` — AnomalySystem
+- `ss14-research` — TechnologyDatabaseComponent
+- `ss14-construction` — constructionGraph, flatpacks
+
 ## Antipatterns
 
 - Unlocking every node from a Fish admin command by writing the node list directly. Use the unlock partial.

@@ -36,6 +36,14 @@ Full-screen admin or ghost UI that is not a machine BUI goes through `Content.Se
 
 `PopupEntity` is the floating text API. Do not build a XAML window for "you cannot pick up a spent casing". `SpentCasingSystem` uses a popup. Windows are for state the player edits.
 
+## Related skills
+
+- `ss14-actions` — AddAction / RemoveAction for ReleaseAction
+- `ss14-obr-nadzor` — oversight console hub (#627)
+- `ss14-netcode-system` — AutoNetworkedField, Dirty
+- `ss14-graphics-system` — Appearance, Fish bloom/vision overlays
+- `ss14-verbs` — AlternativeVerb / GetVerbsEvent
+
 ## Antipatterns
 
 - Mutating the server from a XAML click without a BUI message. The nadzor buttons send messages. `ObrNadzorBoundUserInterface` is the client side.

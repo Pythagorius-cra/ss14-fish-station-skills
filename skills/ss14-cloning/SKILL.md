@@ -15,6 +15,13 @@ IPC cloning has to respect `FishIpc` if the result is an IPC body: battery, `Res
 
 `IsCharacterDeadPhysically` and `IsCharacterUnrevivablePhysically` on `SharedMindSystem` are the checks for whether a body can return. Do not invent a third bool on the profile.
 
+## Related skills
+
+- `ss14-mind` — SharedMindSystem, objectives
+- `ss14-medical` — health analyzer, IPC welding heal
+- `ss14-body` — BodySystem, surgery organs
+- `ss14-species` — SpeciesPrototype, IPC respirator
+
 ## Antipatterns
 
 - Spawning the clone with `SpawnEntity` and skipping the mind transfer.

@@ -15,6 +15,13 @@ Who may open a door is `AccessReaderSystem.IsAllowed`, not a job id on the door.
 
 Bolting a door is not the same as cutting power. `ApcSystem` feeds the LV net. `ActivatableUIRequiresPowerSystem` is for UIs. Door power behavior stays on the door and the APC receiver.
 
+## Related skills
+
+- `ss14-access` — AccessReaderSystem.IsAllowed
+- `ss14-wires` — SharedWiresSystem, IPC wire module
+- `ss14-device-linking` — signals vs pipes and power
+- `ss14-atmos-system` — AtmosphereSystem, vents, grid welding
+
 ## Antipatterns
 
 - Setting `PreventCollideEvent` on every door to imitate transparent tiles. Doors should keep colliding.

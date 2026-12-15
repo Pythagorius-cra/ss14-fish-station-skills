@@ -91,6 +91,13 @@ Graphs are `type: constructionGraph`, not entity prototypes. `Resources/Prototyp
 
 A one-line fork edit in YAML is `# Fish-edit`. A block is `# Fish-start` and `# Fish-end`. `ipc.yml` uses both `# Fish-edit` and `# Fish-start` on the module section. Do not mark a brand-new file that lives entirely under `_Fish`. The marker is for a hunk inside a shared or vanilla file.
 
+## Related skills
+
+- `ss14-localization` — en-US + ru-RU, .suffix = Fish
+- `ss14-construction` — constructionGraph, flatpacks
+- `ss14-pr-workflow` — master PRs, CI names, changelog, auto-draft label
+- `ss14-loadouts-system` — roleLoadout; #683 IPC grants not merged
+
 ## Checklist
 
 - [ ] `id` is unique and, for a new entity, starts with `Fish`.

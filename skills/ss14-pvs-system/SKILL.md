@@ -52,6 +52,13 @@ ObrNadzor does not use `AddForceSend` for the eye. It moves the operator's eye w
 - Use `AddForceSend` for an entity that must arrive even when it is far, such as a singleton the client UI is already subscribed to. Remove it when the UI closes.
 - `Filter.Pvs(target, entityManager: EntityManager)` is how `SharedCuffableSystem` picks bystanders for the uncuff popup. That filter is the recipient set, not a way to register an override.
 
+## Related skills
+
+- `ss14-netcode-system` — AutoNetworkedField, Dirty
+- `ss14-obr-nadzor` — oversight console hub (#627)
+- `ss14-surveillance` — SurveillanceCameraSystem vs nadzor eye
+- `ss14-prediction-system` — IGameTiming, obsolete popups, predicted side effects
+
 ## Antipatterns
 
 - Calling `AddForceSend` on every mob on an expedition map. `ExpeditionMobSystem` only scales HTN vision radii.

@@ -9,6 +9,8 @@ lifecycle: active
 
 Fish Station lives in `makura-games/fish-station`. The default branch is `master`, not `main`. Fork-specific work goes in `_Fish`. Vanilla edits stay minimal and carry the Fish marker text from `.agents/rules/ss14-codebase-prefix-detection.md`.
 
+For how Pythagorius-cra writes the Russian PR body, picks one `Can*` gate, and answers CodeRabbit (agree with commit link, or `Disagree — leaving as-is` + `Resolving`), read `ss14-pythagorius-workflow` first. This file is the CI / markers / changelog contract those replies sit on.
+
 ## Fork markers
 
 | Signal | Value |
@@ -124,6 +126,8 @@ Force-push only the feature branch.
 
 ## Reply pattern that closed real threads
 
+Full templates (Russian agree + commit URL, `Disagree — leaving as-is` / `Resolving`, out-of-diff `@coderabbitai` notes) live in `ss14-pythagorius-workflow`. Short reminders:
+
 PR #686, casing despawn. CodeRabbit said `WaitPost` contained asserts, that a `Within(1.5)` check of `59f` still accepted a full `60f` reset, and that `CurTime` kept counting while the entity was paused. The fix commits split callbacks, compared remaining lifetime to `DespawnSeconds` minus age with a `0.15s` tolerance, and stored `SpentAt` as `[AutoPausedField]` while subtracting `MetaDataSystem.GetPauseTime`. The reply named the commit.
 
 PR #694, IPC module cap. `maxModules: 4` made `MaxModulesCapIsEnforced` pass a fourth module. The test now inserts `FishIpcModuleToolHand` as the fourth and rejects `FishIpcModuleNanoRepair` as the fifth, then asserts `ModuleCount == 4`. `ToolHand_SpawnsMultitool` was renamed to `ToolHand_SpawnsOmnitool` and expects prototype `Omnitool`.
@@ -138,6 +142,15 @@ Do not describe these as shipped behavior:
 - #683 IPC EmpScreen role loadouts and sealed Syndicate battery is open. `FishIpcModuleEmpScreen` itself is already a prototype in `Resources/Prototypes/_Fish/Ipc/Modules/modules.yml`.
 - #542 role skill budgets, #546 complex crit, #652 stapler, #336 mining vendor, and #596 xenobiology are open or closed without merge.
 - #734 was closed without merge. Its last diff is not an APC behavior change.
+
+## Related skills
+
+- `ss14-pythagorius-workflow` — PR body shape, Can* gates, CodeRabbit agree/decline templates
+- `ss14-tests-authoring` — WaitPost / WaitAssertion, Fish integration tests
+- `ss14-bugfix-patterns` — merged #687/#686/#654/#694 fix shapes
+- `ss14-yaml-prototypes` — YAML prototypes, Fish ids, construction graphs
+- `ss14-localization` — en-US + ru-RU, .suffix = Fish
+- `ss14-ecs-systems` — EntitySystem order, EntityQuery, _Fish partials, Try/Can/Do
 
 ## Checklist
 

@@ -15,6 +15,12 @@ Wielding is not a do-after unless the component you are editing adds one. Cuff b
 
 `CanWield` must not change the component. `TryWield` sets the wielded state after the check. Other systems, including verbs, call `TryWield` rather than setting the bool.
 
+## Related skills
+
+- `ss14-interaction-system` — HandOfferSystem.CanHandOff
+- `ss14-weapons-guns` — SetCartridgeSpent, eject, execution raise
+- `ss14-virtual-items` — VirtualItem / Unremoveable vs borg hands
+
 ## Antipatterns
 
 - Copying `PopupClient` from the rule example.

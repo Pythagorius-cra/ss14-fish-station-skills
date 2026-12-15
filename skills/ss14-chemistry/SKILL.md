@@ -25,6 +25,13 @@ Fish reads reagents from a health analyzer in `Content.Server/_Fish/HealthAnalyz
 
 `TryMixAndOverflow` is the spill path when a beaker is full. `Content.Shared/Fluids/SharedPuddleSystem.cs` is what the overflow becomes in the world. Do not delete the overflow solution.
 
+## Related skills
+
+- `ss14-medical` — health analyzer, IPC welding heal
+- `ss14-fluids` — SharedPuddleSystem
+- `ss14-body` — BodySystem, surgery organs
+- `ss14-status-effects` — StatusEffectsSystem / StatusEffectNew
+
 ## Antipatterns
 
 - Adding reagents with `float` math and a new solution dictionary. Call `TryAddReagent`.

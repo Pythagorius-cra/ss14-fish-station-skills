@@ -15,6 +15,12 @@ Giving that module to ERT and NukeOps automatically, plus a sealed syndicate bat
 
 `FishIpc` battery drain is separate. An EMP that empties a battery should go through the power cell or the IPC charge path in `SharedFishIpcSystem`, not by setting `drainPerSecond` for one tick.
 
+## Related skills
+
+- `ss14-ipc-borg-modules` — FishIpcModuleHost maxModules:4 vs BorgModule
+- `ss14-power-apc` — ApcSystem, ObrNadzor blackout set
+- `ss14-device-linking` — signals vs pipes and power
+
 ## Antipatterns
 
 - Applying `FishIpcEmpScreen` to every species. It is a modifier set id on the module.

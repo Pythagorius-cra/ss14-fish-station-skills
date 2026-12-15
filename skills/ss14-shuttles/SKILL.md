@@ -43,6 +43,13 @@ PR #626 added the shuttle-versus-cryo toggle on the Central Command call console
 
 Docking config objects are what `FTLDock` consumes (`DockingConfig`). A test that only asserts the console UI state has not proved the grid moved. `ObrCallIntegrationTests` is the pattern for the full path.
 
+## Related skills
+
+- `ss14-mapping` — FloorTransparent, enableGridCollision
+- `ss14-physics-system` — PreventCollideEvent, shoves, throwing
+- `ss14-atmos-system` — AtmosphereSystem, vents, grid welding
+- `ss14-power-apc` — ApcSystem, ObrNadzor blackout set
+
 ## Antipatterns
 
 - Teleporting a grid with `SharedTransformSystem.SetCoordinates` and calling it FTL. `FTLToCoordinates` is the method that uses the hyperspace map.

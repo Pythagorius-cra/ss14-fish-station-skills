@@ -29,6 +29,13 @@ The test that did land for a loadout-shaped job item is `Content.IntegrationTest
 
 Sponsor loadouts are Sunrise: `Content.Server/_Sunrise/SponsorLoadout/SponsorLoadoutSystem.cs` and `Content.Shared/_Sunrise/Loadouts/LoadoutSystem.Sunrise.cs`. Fish job gear should not be added only there.
 
+## Related skills
+
+- `ss14-preferences` — HumanoidCharacterProfile
+- `ss14-ipc-borg-modules` — FishIpcModuleHost maxModules:4 vs BorgModule
+- `ss14-clothing` — inventory slots, Fish visors
+- `ss14-yaml-prototypes` — YAML prototypes, Fish ids, construction graphs
+
 ## Antipatterns
 
 - Spawning a module with `startingGear` and also inserting it in `FishIpcModuleHost` during spawn. `CanInsertModule` will reject the duplicate prototype.

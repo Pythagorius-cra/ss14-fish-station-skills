@@ -19,6 +19,12 @@ Stamps and text that players see need FTL or the paper content field the system 
 
 PR #652 (stapler and multi-page bundles) is open. Do not document a stapler component as master.
 
+## Related skills
+
+- `ss14-nuke` — NukeSystem
+- `ss14-game-rules` — GameTicker, antag selection
+- `ss14-ui-hud` — BUI, XAML, EUI
+
 ## Antipatterns
 
 - Writing the nuke code into `fish_achievement_progress`.

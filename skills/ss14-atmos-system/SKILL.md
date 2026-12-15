@@ -26,6 +26,14 @@ Devices, not the solver:
 
 Grid welding tests that touch air are `Content.IntegrationTests/Tests/_Fish/GridWelding/GridWeldingAtmosphereTest.cs`. Other welding tests in that folder cover split, interaction, and regression. Do not "fix" atmos by editing `AtmosphereSystem.LINDA.cs` for a welding bug if `AtmosphereSystem.GridWelding.cs` is the partial that owns it.
 
+## Related skills
+
+- `ss14-temperature` — TemperatureSystem vs atmos hotspots
+- `ss14-fluids` — SharedPuddleSystem
+- `ss14-device-linking` — signals vs pipes and power
+- `ss14-power-apc` — ApcSystem, ObrNadzor blackout set
+- `ss14-mapping` — FloorTransparent, enableGridCollision
+
 ## Antipatterns
 
 - Editing `AtmosphereSystem.Processing.cs` to change one Fish machine. Add a partial under `Content.Server/_Fish/Atmos` or a component on the machine.

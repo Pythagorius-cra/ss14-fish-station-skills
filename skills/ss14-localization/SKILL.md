@@ -57,6 +57,12 @@ Arguments are named. `CanInsertModule` passes `("max", host.Comp.MaxModules)` in
 - Comments follow the file culture.
 - A leading UTF-8 BOM is ignored. Do not open a PR just to strip it.
 
+## Related skills
+
+- `ss14-yaml-prototypes` — YAML prototypes, Fish ids, construction graphs
+- `ss14-pr-workflow` — master PRs, CI names, changelog, auto-draft label
+- `ss14-announcements-system` — ObrNadzor sound vs TTS-off radio text
+
 ## Checklist
 
 - [ ] New entity has `ent-<Id>`, `.desc`, and `.suffix` in `en-US` and `ru-RU`.

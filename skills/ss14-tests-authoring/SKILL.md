@@ -9,6 +9,8 @@ lifecycle: active
 
 Unit tests live in `Content.Tests`. Integration tests live in `Content.IntegrationTests`. Fish cases are under `Content.IntegrationTests/Tests/_Fish/`. The pool implementation is documented in the game repo skill `ss14-tests-poolmanager`. This skill is the contract those tests actually follow.
 
+CodeRabbit replies that forced the `WaitPost` / `WaitAssertion` split (and the `#655` decline of a trivial nit) are quoted in `ss14-pythagorius-workflow`.
+
 ## Which project
 
 | Need | Where |
@@ -96,6 +98,13 @@ PR #655 (`FishBluespaceArtilleryDesignatorTimingTest`) left `SpawnEntity` inside
 Name the method `Subject_Condition_Result` or the existing Fish style `SuccessfulPush_InterruptsSelfBreakoutDoAfter`. One behavioral contract per method. The cuff file does not also assert casing despawn.
 
 `RunTicksSync(123)` needs a comment that says what the ticks are waiting for. A one-second casing age at 30 Hz is about 30 ticks. Write that next to the call if you wait for age rather than for a specific event.
+
+## Related skills
+
+- `ss14-pythagorius-workflow` — PR body shape, Can* gates, CodeRabbit agree/decline templates
+- `ss14-pr-workflow` — master PRs, CI names, changelog, auto-draft label
+- `ss14-bugfix-patterns` — merged #687/#686/#654/#694 fix shapes
+- `ss14-ecs-systems` — EntitySystem order, EntityQuery, _Fish partials, Try/Can/Do
 
 ## Antipatterns
 

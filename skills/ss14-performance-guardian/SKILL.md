@@ -37,6 +37,12 @@ Locale: `Resources/Locale/en-US/_fish/performance-guardian.ftl` and `ru-RU`.
 
 The admin command class is `PgAdminCommand`. Do not expose the collector to non-admins. `HTNSystem` checks `AdminFlags.Debug` for its own debug subscription. Follow that pattern for any new network event in `PgNetEvents`.
 
+## Related skills
+
+- `ss14-cvars-system` — FishCVars including fish.casing_despawn_seconds
+- `ss14-admin` — admin flags, aghost CVars
+- `ss14-ui-hud` — BUI, XAML, EUI
+
 ## Antipatterns
 
 - Running `PgCollectorSystem` work inside `AtmosphereSystem.Processing`. The collector is its own system.

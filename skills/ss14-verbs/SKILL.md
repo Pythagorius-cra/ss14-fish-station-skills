@@ -15,6 +15,12 @@ The handler returns unless `CanAccess`, `CanInteract`, and the user is not the t
 
 Interaction verbs should call a `Try` method. The rule file forbids putting the whole action in the verb lambda. `HandOfferSystem` keeps the lambda to one call.
 
+## Related skills
+
+- `ss14-interaction-system` — HandOfferSystem.CanHandOff
+- `ss14-examine` — ExamineSystemShared
+- `ss14-ui-hud` — BUI, XAML, EUI
+
 ## Antipatterns
 
 - Adding both the give and take verbs. The system returns after the take verb.

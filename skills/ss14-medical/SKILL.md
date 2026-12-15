@@ -52,6 +52,15 @@ Fish UI on top: `Content.Client/_Fish/Medical/Surgery/FishSurgeryWindow.xaml`, `
 
 A surgery step do-after is still a `DoAfter`. Cancelling it follows `ss14-doafter-system`. Do not cancel every do-after on the patient when one step fails.
 
+## Related skills
+
+- `ss14-body` — BodySystem, surgery organs
+- `ss14-chemistry` — solutions and ReactionPrototype
+- `ss14-species` — SpeciesPrototype, IPC respirator
+- `ss14-ipc-borg-modules` — FishIpcModuleHost maxModules:4 vs BorgModule
+- `ss14-cloning` — CloningSystem and mind transfer
+- `ss14-status-effects` — StatusEffectsSystem / StatusEffectNew
+
 ## Antipatterns
 
 - Using `TryChangeDamage` with an empty `DamageSpecifier` and treating `false` as "the entity is immune". The API comment says `Empty` means the dictionary is empty. A zero amount of a real type is not empty.

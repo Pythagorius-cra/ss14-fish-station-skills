@@ -19,6 +19,13 @@ A backpack that should accept an IPC module as an item uses storage whitelists. 
 
 `EntGotRemovedFromContainerMessage` is how `SpentCasingSystem` learns a casing left a gun. Storage removal raises container events too. A subscriber that assumes every removal is an eject onto the floor must check the container id.
 
+## Related skills
+
+- `ss14-interaction-system` — HandOfferSystem.CanHandOff
+- `ss14-ipc-borg-modules` — FishIpcModuleHost maxModules:4 vs BorgModule
+- `ss14-stacks` — SharedStackSystem
+- `ss14-virtual-items` — VirtualItem / Unremoveable vs borg hands
+
 ## Antipatterns
 
 - Using `TryDrop` to move an item from a bag into a hand. Drop places it in the world. Pickup is separate, which is what `DoTake` does after a successful drop from hands.

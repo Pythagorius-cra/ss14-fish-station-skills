@@ -23,6 +23,12 @@ PR #625 made one sentence calculation for the PDA and the warden console. The sh
 
 Prison doors are `Content.Server/_Sunrise/CriminalRecords/Systems/PrisonCellDoorSystem.cs`. Access still goes through `AccessReaderSystem.IsAllowed`. A record flag does not replace the access reader.
 
+## Related skills
+
+- `ss14-access` — AccessReaderSystem.IsAllowed
+- `ss14-admin` — admin flags, aghost CVars
+- `ss14-paper` — PaperSystem, nuke/traitor codes
+
 ## Antipatterns
 
 - Computing the sentence in the XAML code-behind and again in `PrisonerManagementConsoleSystem`. #625 deleted that split.

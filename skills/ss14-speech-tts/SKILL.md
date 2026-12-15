@@ -15,6 +15,12 @@ TTS is Sunrise: `Content.Server/_Sunrise/TTS/TTSSystem.cs` and `Content.Client/_
 
 `HandOfferSystem` does not use TTS. It sends an emote with `SharedChatSystem.TrySendInGameICMessage` and `InGameICChatType.Emote`.
 
+## Related skills
+
+- `ss14-announcements-system` — ObrNadzor sound vs TTS-off radio text
+- `ss14-obr-nadzor` — oversight console hub (#627)
+- `ss14-audio-system` — PlayPvs / PlayPredicted / PlayGlobal, nadzor.ogg
+
 ## Antipatterns
 
 - Enabling alert announce and also sending the radio line. Players hear TTS plus the typed line, and the ogg is cut.

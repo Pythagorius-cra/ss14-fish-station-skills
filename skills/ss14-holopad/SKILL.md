@@ -15,6 +15,12 @@ This is not ObrNadzor. Nadzor spawns an eye and a blackout. The remote holopad v
 
 AI eye code that nadzor touches is `Content.Shared/Silicons/StationAi/SharedStationAiSystem.cs` and `SharedStationAiSystem.Held.cs`, which PR #627 modified. A holopad change should not repeat those edits unless the pad is actually driving the AI eye.
 
+## Related skills
+
+- `ss14-speech-tts` — SpeechSystem, radio, Sunrise TTS
+- `ss14-ui-hud` — BUI, XAML, EUI
+- `ss14-device-linking` — signals vs pipes and power
+
 ## Antipatterns
 
 - Playing `nadzor.ogg` when a holopad connects.

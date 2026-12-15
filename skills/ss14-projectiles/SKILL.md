@@ -23,6 +23,13 @@ Hitscan cartridges are `HitScanCartridgeAmmoComponent`. They still raise `SpentA
 
 PR #655 changed bluespace artillery timing and laser scale. The designator component is `Content.Shared/_Sunrise/BluespaceArtillery/BluespaceArtilleryDesignatorComponent.cs`. The test is `FishBluespaceArtilleryDesignatorTimingTest`. The console presets test is `FishBluespaceArtilleryConsolePresetsTest`. Artillery is not `SharedGunSystem`. It has `Content.Server/_Fish/Artillery/BluespaceArtillerySystem.cs` and `Content.Server/_Sunrise/BluespaceArtillery/BluespaceArtilleryDesignatorSystem.cs`.
 
+## Related skills
+
+- `ss14-weapons-guns` — SetCartridgeSpent, eject, execution raise
+- `ss14-physics-system` — PreventCollideEvent, shoves, throwing
+- `ss14-explosions` — QueueExplosion
+- `ss14-tests-authoring` — WaitPost / WaitAssertion, Fish integration tests
+
 ## Antipatterns
 
 - Raising `ProjectileShotEvent` for a hitscan that never spawned a projectile.

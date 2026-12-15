@@ -56,6 +56,12 @@ The model comment says a row is created only when progress is written or the ach
 - `AchievementId` is a prototype id string, max 128. A longer id will fail the column.
 - Integration tests use an in-memory database. `ss14-tests-authoring` notes that user data is not kept between runs. Do not assert a Sqlite file on disk from `PoolManager`.
 
+## Related skills
+
+- `ss14-achievements` — prototypes, CVars, AchievementSystem
+- `ss14-preferences` — HumanoidCharacterProfile
+- `ss14-pr-workflow` — master PRs, CI names, changelog, auto-draft label
+
 ## Antipatterns
 
 - A migration for a number designers might tune. That is `FishCVars`.

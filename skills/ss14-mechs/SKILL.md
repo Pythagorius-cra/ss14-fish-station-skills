@@ -22,6 +22,12 @@ PR #319 (combat shuttles and a mech layer) was closed without merge. Do not docu
 
 Borg chassis code is `ss14-ipc-borg-modules`. A mech is not a `BorgChassisComponent`.
 
+## Related skills
+
+- `ss14-interaction-system` — HandOfferSystem.CanHandOff
+- `ss14-power-apc` — ApcSystem, ObrNadzor blackout set
+- `ss14-weapons-guns` — SetCartridgeSpent, eject, execution raise
+
 ## Antipatterns
 
 - Offering the mech pilot's virtual item with Alt-click. `CanHandOff` already rejects `VirtualItemComponent`. Do not special-case mechs there unless a test shows a non-virtual item escaping.

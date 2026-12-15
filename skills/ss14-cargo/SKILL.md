@@ -21,6 +21,12 @@ Obr call cryo versus shuttle is `ObrCallSystem`, not cargo. A supply order shoul
 
 PR #394 and #384 adjusted ERT console prices. Those consoles are the call consoles, not `CargoSystem.Funds`. Read `ObrCallSystem` before changing an ERT price in the cargo account.
 
+## Related skills
+
+- `ss14-lathe` — SharedLatheSystem.CanProduce
+- `ss14-access` — AccessReaderSystem.IsAllowed
+- `ss14-shuttles` — CanFTL, docking, ObrCallSystem
+
 ## Antipatterns
 
 - Paying a CentComm product with the station cargo account. `CentCommSupplyProductPrototype` is the Fish catalog.

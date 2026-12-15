@@ -34,6 +34,12 @@ forceghostrole <uid> <name> <description> <raffle proto|initial extend max> [rul
 
 `GhostRoleProfileSpawnerSystem` is the profile-aware spawner in the same folder.
 
+## Related skills
+
+- `ss14-mind` — SharedMindSystem, objectives
+- `ss14-game-rules` — GameTicker, antag selection
+- `ss14-pai` — PAISystem, SyndicatePaiSystem
+
 ## Antipatterns
 
 - Taking over a role from the client by raising a local event only. `Takeover` runs on the server and checks the identifier.

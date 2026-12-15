@@ -50,6 +50,12 @@ Borg module hand ids use `GetNetEntity(moduleEnt)` in `SharedBorgSystem.IsBorgMo
 
 `RaiseLocalEvent` stays on one side. `HTNSystem` uses `SubscribeNetworkEvent<RequestHTNMessage>` for the admin debug view and checks `AdminFlags.Debug` before adding the session to `_subscribers`. A new client-to-server message needs the same admin or gameplay check. Do not trust a client that says a cuff breakout finished. The server owns `TryStartDoAfter` and `Cancel`.
 
+## Related skills
+
+- `ss14-prediction-system` — IGameTiming, obsolete popups, predicted side effects
+- `ss14-pvs-system` — PvsSystem, ExpandPvsEvent, AddForceSend
+- `ss14-ecs-systems` — EntitySystem order, EntityQuery, _Fish partials, Try/Can/Do
+
 ## Antipatterns
 
 - `Dirty` on a component that is not `[NetworkedComponent]`. It does not replicate.

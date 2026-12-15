@@ -15,6 +15,13 @@ This is not the atmos pipe net and not the power net. Pipes use `NodeContainer` 
 
 Wires are `Content.Shared/Wires/SharedWiresSystem.cs`. `FishIpcModuleWireInterface` examines whether a panel is open. It does not create a device-link port. Panel state and link ports are different.
 
+## Related skills
+
+- `ss14-atmos-system` — AtmosphereSystem, vents, grid welding
+- `ss14-power-apc` — ApcSystem, ObrNadzor blackout set
+- `ss14-doors` — DoorSystem and bolts
+- `ss14-wires` — SharedWiresSystem, IPC wire module
+
 ## Antipatterns
 
 - Raising a signal by calling the target system directly from the sender and also linking the port. The device fires twice.

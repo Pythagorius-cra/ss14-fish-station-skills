@@ -20,6 +20,13 @@ Drunk and drowsiness have their own folders (`Content.Shared/Drunk`, `Content.Sh
 
 Status effects that deal damage should call `DamageableSystem.TryChangeDamage` and decide `interruptsDoAfters`. Leaving the default `true` cancels `BreakOnDamage` do-afters, including cuff breakout.
 
+## Related skills
+
+- `ss14-combat-damage` — TryChangeDamage, DisarmedEvent
+- `ss14-medical` — health analyzer, IPC welding heal
+- `ss14-chemistry` — solutions and ReactionPrototype
+- `ss14-alerts` — mob alerts vs station alert levels
+
 ## Antipatterns
 
 - A permanent effect added through the timed system so it never expires. `PermanentStatusEffectsSystem` is the other type.

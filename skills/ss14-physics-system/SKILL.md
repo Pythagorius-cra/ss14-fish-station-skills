@@ -27,6 +27,14 @@ The tile is `FloorTransparent` in `Resources/Prototypes/_Fish/Tiles/transparent.
 
 Pulling is `Content.Shared/Movement/Pulling/Systems/PullingSystem.cs`. It is not `PhysicsComponent` by itself. A pull interaction should go through `PullingSystem`, not by writing `LinearVelocity`.
 
+## Related skills
+
+- `ss14-throwing` — TryThrow and casing eject
+- `ss14-combat-damage` — TryChangeDamage, DisarmedEvent
+- `ss14-mapping` — FloorTransparent, enableGridCollision
+- `ss14-shuttles` — CanFTL, docking, ObrCallSystem
+- `ss14-buckle` — SharedBuckleSystem vs pulling
+
 ## Antipatterns
 
 - Generating new grid fixtures for transparent tiles. `GridTileCollisionSystem` exists so that generation stays stock.

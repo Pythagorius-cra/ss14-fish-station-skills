@@ -15,6 +15,12 @@ IPC heat damage is still `DamageableSystem` with the species modifier. `FishWeld
 
 `FishIpcModuleNightVision` is described as a heat overlay. That is the thermal vision client overlay, not `TemperatureSystem`.
 
+## Related skills
+
+- `ss14-atmos-system` — AtmosphereSystem, vents, grid welding
+- `ss14-fluids` — SharedPuddleSystem
+- `ss14-medical` — health analyzer, IPC welding heal
+
 ## Antipatterns
 
 - Applying hotspot damage from `TemperatureSystem.Damage.cs` and from atmos fire for the same tile.

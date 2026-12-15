@@ -15,6 +15,12 @@ Lathe production spends material storage after `CanProduce` succeeds. Do not als
 
 `FloorTransparent` drops `SheetGlass1` when pried (`itemDrop` on the tile). That spawn is the tile definition, not a stack merge. If you change the drop, keep it a stack prototype that `SharedStackSystem` understands.
 
+## Related skills
+
+- `ss14-storage` — storage insert vs hands / modules
+- `ss14-lathe` — SharedLatheSystem.CanProduce
+- `ss14-construction` — constructionGraph, flatpacks
+
 ## Antipatterns
 
 - Setting `StackComponent` count above the max by assignment. Use the stack API so the visual and the split behavior stay in sync.

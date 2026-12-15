@@ -48,6 +48,13 @@ Performance Guardian CVars are a second partial, `Content.Shared/_Fish/Performan
 
 `HandcuffComponent.BreakoutTime` is not a CVar. It is a `[DataField]` on the component, default `60f`, overridable per prototype. Do not add `fish.breakout_seconds` unless a designer asks for a live server-wide knob. Prototype overrides already exist for `Cablecuffs` (`3`), `Zipties` (`3`), and `AbductorHandcuffs` (`30`).
 
+## Related skills
+
+- `ss14-weapons-guns` — SetCartridgeSpent, eject, execution raise
+- `ss14-bugfix-patterns` — merged #687/#686/#654/#694 fix shapes
+- `ss14-achievements` — prototypes, CVars, AchievementSystem
+- `ss14-admin` — admin flags, aghost CVars
+
 ## Antipatterns
 
 - Reading `FishCVars.CasingDespawnSeconds` on the client. The flag is `SERVERONLY` and `MarkSpent` already returns unless `_net.IsServer`.

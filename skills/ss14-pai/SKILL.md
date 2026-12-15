@@ -15,6 +15,12 @@ PR #328 (medical suite and extra programs) was closed as a draft without merge. 
 
 A pAI is not an IPC. It does not use `FishIpcModuleHost`.
 
+## Related skills
+
+- `ss14-mind` — SharedMindSystem, objectives
+- `ss14-ghost-roles` — GhostRoleSystem, forceghostrole
+- `ss14-ipc-borg-modules` — FishIpcModuleHost maxModules:4 vs BorgModule
+
 ## Antipatterns
 
 - Filling the syndicate security module from station criminal records. #371 emptied that database on purpose.

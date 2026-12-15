@@ -9,6 +9,8 @@ lifecycle: active
 
 There is no single `AnnouncementSystem` on this fork. Station text goes through `IChatManager` and alert levels. The interface `Content.Server/Chat/Managers/IChatManager.cs` exposes `DispatchServerAnnouncement` and `SendAdminAnnouncement`. Filtered station radio uses `ChatMessageToManyFiltered`.
 
+ObrNadzor is the Fish reference implementation for “custom sting + radio text, TTS off”. Start at `ss14-obr-nadzor` for the full session map (observe, blackout, eye, virtual items); this skill owns the announcement half.
+
 ## ObrNadzor, PR #627
 
 Files:
@@ -40,6 +42,15 @@ CodeRabbit also required `RemoveRelay` rather than deleting `RelayInputMoverComp
 ## Other speakers
 
 `Content.Server/_Sunrise/AnnouncementSpeaker/AnnouncementSpeakerSystem.cs` is the Sunrise speaker. A Fish console that should not TTS follows the nadzor pattern: play audio yourself, then send chat text with announce disabled on the alert API.
+
+## Related skills
+
+- `ss14-obr-nadzor` — oversight console hub (#627)
+- `ss14-audio-system` — PlayPvs / PlayPredicted / PlayGlobal, nadzor.ogg
+- `ss14-speech-tts` — SpeechSystem, radio, Sunrise TTS
+- `ss14-alerts` — mob alerts vs station alert levels
+- `ss14-power-apc` — ApcSystem, ObrNadzor blackout set
+- `ss14-surveillance` — SurveillanceCameraSystem vs nadzor eye
 
 ## Antipatterns
 

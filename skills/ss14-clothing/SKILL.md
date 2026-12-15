@@ -19,6 +19,13 @@ Kitsune tails in hardsuits were PR #317. That change is a sprite layer on the su
 
 Tests: `Content.IntegrationTests/Tests/_Fish/Clothing/ClothingMedalsTest.cs`.
 
+## Related skills
+
+- `ss14-storage` — storage insert vs hands / modules
+- `ss14-species` — SpeciesPrototype, IPC respirator
+- `ss14-loadouts-system` — roleLoadout; #683 IPC grants not merged
+- `ss14-ipc-borg-modules` — FishIpcModuleHost maxModules:4 vs BorgModule
+
 ## Antipatterns
 
 - Spawning a loadout item into the hand and into the slot. `startingGear` plus `roleLoadout` duplicates gear. The loadout skill says hidden roles keep `startingGear` and visible roles should not list the same required item in both.
