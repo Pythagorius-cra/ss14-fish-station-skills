@@ -24,3 +24,17 @@ Same mega set: **E1–E11 + H1–H12 + D1–D8 + M1–M2** (33). Rubric unchange
 ## Pin
 
 Game facts scored against the SHA in `docs/UPSTREAM-PIN.md` unless scorer notes tip moved.
+
+## Results (published)
+
+| | WITH | WITHOUT (repo) | Δ |
+| --- | ---: | ---: | ---: |
+| **Round 3 · 33 cases** | **100.0%** | **50.0%** | **+50.0 pp** |
+| Pass / Soft / Hard | 33 / 0 / 0 | 4 / 25 / 4 | — |
+
+**Claim check:** does **not** support “+65 pp smarter”. Mega +65.2 pp stays an author-scored foil (WITHOUT had no Fish Station checkout). Honest Round-3 lift is **+50.0 pp**.
+
+- Scores: [`scores-round3-honest.json`](scores-round3-honest.json)
+- Raw: [`raw/round3-with-skills.md`](raw/round3-with-skills.md), [`raw/round3-without-skills.md`](raw/round3-without-skills.md)
+- Charts: `charts/round3-*.png` — regenerate with `python3 scripts/generate-round3-honest-charts.py`
+- Narrative: [`MEGA-RESULTS.md`](MEGA-RESULTS.md) (Round-3 section)
