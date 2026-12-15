@@ -1,28 +1,82 @@
 ---
 name: ss14-doafter-system
-description: "DoAfter timed actions in SS14. Used for handcuffs, interactions, construction. Critical for interruptible actions."
+description: "DoAfterArgs, TryStartDoAfter, and Cancel as used by Fish handcuff breakout. Use when adding a timed action or when a push, move, or damage event must interrupt one."
 type: knowledge
 lifecycle: active
 ---
 
-# DoAfter System
+# DoAfter
 
-## Basics
+The implementation is `Content.Shared/DoAfter/SharedDoAfterSystem.cs` plus `SharedDoAfterSystem.Update.cs`. Arguments are `Content.Shared/DoAfter/DoAfterArgs.cs`. The event payload is a `DoAfterEvent` subclass serialized with the do-after.
 
-- DoAfterArgs for duration, target, break conditions.
-- StartDoAfter, CancelDoAfter.
-- Events: DoAfterAttemptEvent, DoAfterEvent.
+## Start and cancel
 
-## Critical Patterns from PRs
+```csharp
+public bool TryStartDoAfter(DoAfterArgs args, [NotNullWhen(true)] out DoAfterId? id, DoAfterComponent? comp = null)
+public void Cancel(DoAfterId? id, DoAfterComponent? comp = null, bool force = false)
+public bool IsRunning(DoAfterId? id, DoAfterComponent? comp = null)
+```
 
-- Handcuff breakout is a DoAfter.
-- Successful push (DisarmedEvent.Handled) must cancel the DoAfter and reset progress.
-- Always check if action should be interruptible.
+There is no `StartDoAfter` method. Call `TryStartDoAfter`. Store the `DoAfterId` if something else must cancel that specific bar. `IsRunning` is false after cancel and after the bar finishes.
+
+`CuffableComponent.SelfBreakoutDoAfter` is that stored id. `TryInterruptSelfBreakout` in `Content.Shared/_Fish/Cuffs/SharedCuffableSystem.Fish.cs` returns false when the id is null or `IsRunning` is false. On a live bar it sets `BreakoutInterruptedByPush = true` before `Cancel`, because `Cancel` raises `UnCuffDoAfterEvent` synchronously and `OnCuffableDoAfter` reads the flag.
+
+## Args that the cuff breakout sets
+
+From `SharedCuffableSystem.TryUncuff`:
+
+```csharp
+var doAfterEventArgs = new DoAfterArgs(EntityManager, user, uncuffTime, new UnCuffDoAfterEvent(), target, target, cuff)
+{
+    BreakOnMove = true,
+    BreakOnWeightlessMove = false,
+    BreakOnDamage = true,
+    NeedHand = true,
+    RequireCanInteract = false,
+    DistanceThreshold = 1f
+};
+```
+
+`uncuffTime` is `HandcuffComponent.BreakoutTime` when `user == target`, otherwise `UncuffTime`. `ModifyUncuffDurationEvent` can replace it. The Fish default of `BreakoutTime` is `60f`. `Cablecuffs` and `Zipties` set `breakoutTime: 3` on the prototype, so their bars are 3 seconds.
+
+Fields on `DoAfterArgs` that callers also use elsewhere:
+
+| Field | Default in the struct |
+| --- | --- |
+| `BreakOnHandChange` | `true` |
+| `BreakOnDropItem` | `true` |
+| `BreakOnMove` | `false` |
+| `BreakOnWeightlessMove` | `true` |
+| `MovementThreshold` | `0.3f` |
+| `DistanceThreshold` | `1.5f` |
+| `BreakOnDamage` | `false` |
+| `RequireCanInteract` | `true` |
+| `BlockDuplicate` | `true` |
+| `CancelDuplicate` | `true` |
+| `NeedHand` | `false` |
+
+Damage that should not cancel a bar passes `interruptsDoAfters: false` to `DamageableSystem.TryChangeDamage`. The default of that parameter is `true`, so a normal hit cancels do-afters that set `BreakOnDamage`.
+
+## Push interrupt is not BreakOnDamage
+
+A successful shove is `DisarmedEvent` after `SharedStaminaSystem`, with `args.Handled` already true. The Fish handler ignores the client and ignores an unhandled disarm. That is tested by `UnhandledDisarm_DoesNotInterruptBreakout`. `HelperUncuff_IsNotTrackedAsSelfBreakout` checks that a second person removing the cuffs does not write `SelfBreakoutDoAfter`, so a later push does not cancel their bar.
 
 ## Prediction
 
-DoAfters are predicted. Respect timing checks.
+Do-after state is networked by the engine. The Fish interrupt refuses to run when `_net.IsClient`, so the server is the authority for the cancel and for the admin log. Popups in the cancel path use `PopupEntity`. The obsolete `PopupPredicted` wrappers are not used here.
 
-## Testing
+Do not cancel every do-after on the entity. Cancel the stored `DoAfterId`. `Cancel` with a null id is a no-op only if you never call it. The Fish method checks `IsRunning` first and clears a stale id.
 
-Write tests that start DoAfter, then interrupt it, and assert cancellation.
+## Other Fish do-afters
+
+Construction graph steps carry `doAfter` seconds. `Resources/Prototypes/Recipes/Crafting/Graphs/improvised/makeshifthandcuffs.yml` uses `doAfter: 5` on the cable step. That timer is the construction system, not `UnCuffDoAfterEvent`.
+
+IPC APC adapter text in `Resources/Prototypes/_Fish/Ipc/Modules/modules.yml` says the APC charge do-after is multiplied by `0.55` (`FishIpcApcAdapterModule`). Change that multiplier in the module system, not by editing `DoAfterArgs` globally.
+
+## Antipatterns
+
+- Calling `Cancel` on the entity instead of the stored id and wiping unrelated bars.
+- Setting `BreakoutInterruptedByPush` after `Cancel`. The event runs inside `Cancel`.
+- Treating `BreakoutTime` as the duration for a helper. Helpers use `UncuffTime` unless `ModifyUncuffDurationEvent` changes it.
+- Assuming a push always cancels. `DisarmedEvent.Handled` is false when the shove fails.
+- Starting a second self-breakout without `BlockDuplicate`. The cuff path relies on `TryResetDelay` for the owner before `TryStartDoAfter`.
