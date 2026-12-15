@@ -7,9 +7,18 @@ lifecycle: active
 
 # Fish Station PR workflow
 
-Fish Station lives in `makura-games/fish-station`. The default branch is `master`, not `main`. Fork-specific work goes in `_Fish`. Vanilla edits stay minimal and carry the Fish marker text from `.agents/rules/ss14-codebase-prefix-detection.md`.
+Fish Station lives in `makura-games/fish-station`. Default branch is **`master`**, not `main`. Fork-specific work goes in `_Fish`. Vanilla edits stay minimal and carry Fish markers from `.agents/rules/ss14-codebase-prefix-detection.md`.
 
-For how Pythagorius-cra writes the Russian PR body, picks one `Can*` gate, and answers CodeRabbit (agree with commit link, or `Disagree — leaving as-is` + `Resolving`), read `ss14-pythagorius-workflow` first. This file is the CI / markers / changelog contract those replies sit on.
+For Pythagorius PR body shape, single `Can*` gates, and CodeRabbit agree/decline templates, read `ss14-pythagorius-workflow` first. This file is the CI / markers / changelog contract those replies sit on.
+
+## Timeless rules
+
+1. Rebase feature branches onto `origin/master`. On vanilla conflicts: keep upstream body, re-apply only `Fish-start` / `Fish-end` (or `Fish-edit`).
+2. New Fish prototypes: id starts with `Fish`, YAML `suffix: Fish`, locale `.suffix = Fish` in **en-US and ru-RU**. Do not copy legacy exceptions (e.g. `FloorTransparent`) as the template.
+3. Player-visible changes need a `:cl:` block matching the PR template; invisible eng work may omit it. Changelog text talks to players, not to method names.
+4. Every CodeRabbit thread: commit link **or** explicit `Disagree — leaving as-is` + `Resolving`. Never silent resolve after a no-op.
+5. Do not invent CI workflow names. If a check is not in `.github/workflows`, it is not a gate.
+6. Open / unmerged PRs are not shipped behavior — see draft skills and the list below.
 
 ## Fork markers
 
@@ -20,73 +29,43 @@ For how Pythagorius-cra writes the Russian PR body, picks one `Can*` gate, and a
 | Single-line marker | `Fish-edit` |
 | Block markers | `Fish-start` / `Fish-end` |
 
-Comment wrappers: `//` in C#, `#` in YAML and FTL, `<!-- -->` in XAML. The reason after a marker is Russian, separated by ` - `. Example from `Content.Shared/Cuffs/Components/HandcuffComponent.cs`:
+Comment wrappers: `//` in C#, `#` in YAML and FTL, `<!-- -->` in XAML. Reason after a marker is Russian, separated by ` - `.
 
-```csharp
-public float BreakoutTime = 60f; // Fish-edit - самоосвобождение 60 секунд
-```
-
-Block form used by merged gun changes in `Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.cs`:
-
-```csharp
-// Fish-start: стреляная гильза исчезает после выстрела и не подбирается
-var spentChanged = new SpentAmmoChangedEvent(spent);
-RaiseLocalEvent(uid, ref spentChanged);
-// Fish-end
-```
-
-New Fish prototypes use an id that starts with `Fish` and `suffix: Fish`. `FloorTransparent` in `Resources/Prototypes/_Fish/Tiles/transparent.yml` is an existing tile that does not follow that id rule. Do not copy it as the pattern for new entities.
-
-`.agents/skills` is the source of truth inside the game repo. Bridges in `.agent/skills`, `.claude/skills`, `.cursor/skills`, and `.github/skills` must match. `pwsh ./.agents/skills/check-skill-bridges.ps1` is the check. This skills repository (`ss14-fish-station-skills`) is a separate agent pack. It does not replace those bridges.
+`.agents/skills` is the source of truth inside the game repo. Bridges in `.agent/skills`, `.claude/skills`, `.cursor/skills`, and `.github/skills` must match — check script: `pwsh ./.agents/skills/check-skill-bridges.ps1`. This skills repository does not replace those bridges.
 
 ## Changelog
 
-The PR template at `.github/PULL_REQUEST_TEMPLATE.md` requires this block when players can see the change:
+Template: `.github/PULL_REQUEST_TEMPLATE.md` (`:cl:` / `:end-cl:`). Validator workflow file historically `sunrise-validate-changelog.yml` — confirm display `name:` in that YAML. Player-facing file for this fork: `Resources/Changelog/ChangelogFish.yml`.
 
-```
-:cl: ВАШЕ_ИМЯ
-- add: ТЕКСТ
-- remove: ТЕКСТ
-- tweak: ТЕКСТ
-- fix: ТЕКСТ
-:end-cl:
-```
+Write `:cl:` for players. Bad: “added CanHandOff”. Good: “you can no longer hand someone a borg tool or a virtual item”.
 
-`Validate Changelog` (`.github/workflows/sunrise-validate-changelog.yml`) parses that block on PRs into `master`. The player-facing file for this fork is `Resources/Changelog/ChangelogFish.yml`. Entries there look like:
+## How to re-verify CI (do this — do not memorize forever)
 
-```yaml
-- author: Kaiten
-  time: '2026-07-25T12:45:00.000000+00:00'
-  changes:
-  - type: Fix
-    message: Исправление КЗ под сроки и статьи рыбы.
-  id: 2
+```bash
+rg '^name:' .github/workflows/*.yml
+ls .github/workflows
 ```
 
-Write the `:cl:` text for players. Do not put helper methods, CVar names, or class names in it. Delete the changelog section when the change is invisible to players. A technical detail such as "added CanHandOff" is not a changelog line. "You can no longer hand someone a borg tool or a virtual item" is.
+**Current snapshot** (verify before asserting; names and files rotate):
 
-## What CI actually runs
+| Workflow file (historical) | Display `name:` (historical) | Role |
+| --- | --- | --- |
+| `build-test-debug.yml` | `Build & Test Debug` | Primary build/test gate |
+| `yaml-linter.yml` | `YAML Linter` | Prototype/FTL lint |
+| `sunrise-validate-changelog.yml` | `Validate Changelog` | `:cl:` parse on PRs to master |
+| `sunrise-auto-draft-review-threads.yml` | `PR: Automatic Draft Management` | Draft/label when threads/checks fail |
+| `check-crlf.yml` | `CRLF Check` | Line endings |
+| `validate_mapfiles.yml` | `Map file schema validator` | Maps |
+| `validate-rsis.yml` | `RSI Validator` | RSI |
+| `heisendetector.yml` | `Hunt for Heisentests` | Flaky-test hunt (not a per-PR gate) |
 
-These workflow names are the checks on the repository. There is no workflow named "Ss14 Prediction Safety" or "Prototype ↔ FTL Parity".
+There is **no** workflow named `Ss14 Prediction Safety` or `Prototype ↔ FTL Parity`.
 
-| Workflow file | Name agents see |
-| --- | --- |
-| `.github/workflows/build-test-debug.yml` | `Build & Test Debug` |
-| `.github/workflows/yaml-linter.yml` | `YAML Linter` |
-| `.github/workflows/sunrise-validate-changelog.yml` | `Validate Changelog` |
-| `.github/workflows/sunrise-auto-draft-review-threads.yml` | `PR: Automatic Draft Management` |
-| `.github/workflows/check-crlf.yml` | CRLF check |
-| `.github/workflows/validate_mapfiles.yml` | map files |
-| `.github/workflows/validate-rsis.yml` | RSI validation |
-| `.github/workflows/heisendetector.yml` | scheduled hunt for flaky tests on `master`, not a per-PR gate |
-
-`Build & Test Debug` uses .NET `10.0.x`, checks out submodules, and builds the integration-test graph through `Tools/_sunrise/ci/test_workflow.sh`. `YAML Linter` restores and builds `Content.YAMLLinter/Content.YAMLLinter.csproj` in Release, then runs `dotnet bin/Content.YAMLLinter/Content.YAMLLinter.dll`.
-
-CodeRabbit is configured in `.coderabbit.yaml` (`language: ru-RU`, `reviews.profile: assertive`, `fail_commit_status: true`). It reads `.agents/rules` and `.agents/skills`. The status context is `CodeRabbit`. The auto-draft bot is `makura-auto-draft[bot]`. Its label, from `Tools/_sunrise/auto_draft/config.toml`, is exactly `🍄 автодрафт: нужны исправления`. The bot applies that label while CodeRabbit threads are open or required checks are red, and it can move the PR back to draft.
+`Build & Test Debug` historically uses .NET `10.0.x` and `Tools/_sunrise/ci/test_workflow.sh` — re-read the workflow for the pin. CodeRabbit: `.coderabbit.yaml` (`language`, `reviews.profile`, `fail_commit_status`). Status context historically `CodeRabbit`. Auto-draft bot label: exact string in `Tools/_sunrise/auto_draft/config.toml` → `[label] name` (historically `🍄 автодрафт: нужны исправления`).
 
 ## Local checks before pushing
 
-From `.agents/rules/ss14-testing-guidelines.md`:
+From `.agents/rules/ss14-testing-guidelines.md` (adjust if the rule file moves):
 
 ```powershell
 dotnet build Content.Shared/Content.Shared.csproj --configuration Debug
@@ -94,54 +73,39 @@ dotnet run --project Content.YAMLLinter/Content.YAMLLinter.csproj --no-build
 dotnet test Content.IntegrationTests/Content.IntegrationTests.csproj --configuration DebugOpt --no-build --filter "FullyQualifiedName~HandOfferTest"
 ```
 
-Build the YAML linter project first if `--no-build` has nothing to run. Run one test command at a time. Integration tests use `DebugOpt`.
+Build the YAML linter project first if `--no-build` has nothing to run. Integration tests use `DebugOpt`.
 
-## Review contract that CodeRabbit enforces
+## Review contract (invariants CodeRabbit enforces)
 
-From `.coderabbit.yaml` path instructions and the merged review threads:
+- Systems: `OnEvent → TryDo → CanDo → Do` (`.agents/rules/ss14-interaction-flow.md`).
+- `SubscribeLocalEvent` in `Initialize` only.
+- `EntityQuery<T>` via `[Dependency]` only inside `EntitySystem`; commands / HTN / UI use `IEntityManager`.
+- No LINQ allocations in `Update` / hot events.
+- Integration tests: mutations in `WaitPost`, asserts in `WaitAssertion`, then `CleanReturnAsync()`.
+- Popups: `PopupEntity`; obsolete wrappers stay obsolete until the attribute is removed upstream.
+- Predicted side effects: first-time / `PlayPredicted`; no client `QueueDel` of networked entities.
+- New fork logic under `_Fish` (or a partial keeping the vanilla namespace).
 
-- C# systems follow `OnEvent -> TryDo -> CanDo -> Do` (`.agents/rules/ss14-interaction-flow.md`).
-- `SubscribeLocalEvent` belongs in `Initialize` only.
-- Inside an `EntitySystem`, cache `EntityQuery<T>` with `[Dependency]`. Do not put that attribute on commands, HTN operators, or UI controls. Those call `IEntityManager.GetEntityQuery<T>()` or `TryGetComponent`.
-- `Update` and hot events do not allocate LINQ queries.
-- Integration tests mutate inside `WaitPost` and assert inside `WaitAssertion`, then `CleanReturnAsync()`. PR #686 (`SpentCasingTest`) was changed to that split. PR #655 left spawn-and-assert inside one `WaitAssertion` after the author declined a trivial CodeRabbit note. Follow the skill rule unless you are matching an existing test in the same file and the mutation is not a state change other tests reuse.
-- Popups: call `PopupEntity`. `PopupClient` and `PopupPredicted` are `[Obsolete]` in `Content.Shared/Popups/SharedPopupSystem.cs`.
-- Predicted side effects use `_timing.IsFirstTimePredicted` or `PlayPredicted`. Do not `QueueDel` a networked entity during prediction.
-- New fork logic goes in `Content.Shared/_Fish`, `Content.Server/_Fish`, or `Content.Client/_Fish`. A partial of a vanilla type may live under `_Fish` and keep the original namespace. `Content.Shared/_Fish/Silicons/Borgs/SharedBorgSystem.HandOffer.cs` does this and disables `IDE0130`.
+Exact past review anecdotes belong in `ss14-pythagorius-workflow` as **templates**, not as required CI folklore.
 
 ## Rebase and conflicts
 
 ```bash
 git fetch origin
 git rebase origin/master
-```
-
-On a conflict in a vanilla file, keep the upstream body and re-apply only the `Fish-start` / `Fish-end` block. On a conflict in `Resources/Prototypes/_Fish` or `Resources/Locale/**/_fish`, keep both prototype ids. Duplicate FTL keys in one file are a review failure. After the rebase:
-
-```bash
+# …resolve…
 git push --force-with-lease
 ```
 
-Force-push only the feature branch.
+Force-push only the feature branch. Duplicate FTL keys in one file are a review failure.
 
-## Reply pattern that closed real threads
+## Bodies that are not on master
 
-Full templates (Russian agree + commit URL, `Disagree — leaving as-is` / `Resolving`, out-of-diff `@coderabbitai` notes) live in `ss14-pythagorius-workflow`. Short reminders:
+Re-check with `gh pr view <n> --json state,mergedAt` before describing as shipped:
 
-PR #686, casing despawn. CodeRabbit said `WaitPost` contained asserts, that a `Within(1.5)` check of `59f` still accepted a full `60f` reset, and that `CurTime` kept counting while the entity was paused. The fix commits split callbacks, compared remaining lifetime to `DespawnSeconds` minus age with a `0.15s` tolerance, and stored `SpentAt` as `[AutoPausedField]` while subtracting `MetaDataSystem.GetPauseTime`. The reply named the commit.
-
-PR #694, IPC module cap. `maxModules: 4` made `MaxModulesCapIsEnforced` pass a fourth module. The test now inserts `FishIpcModuleToolHand` as the fourth and rejects `FishIpcModuleNanoRepair` as the fifth, then asserts `ModuleCount == 4`. `ToolHand_SpawnsMultitool` was renamed to `ToolHand_SpawnsOmnitool` and expects prototype `Omnitool`.
-
-PR #655 declined a trivial "move spawn out of `WaitAssertion`" note in the review thread and said so. Do not silently resolve a thread you did not change.
-
-## PR body that are not on master
-
-Do not describe these as shipped behavior:
-
-- #681 `FishNpcBrain` is open. Master NPC combat is HTN (`Content.Server/NPC/HTN/HTNSystem.cs`). `ExpeditionMobSystem` did land separately.
-- #683 IPC EmpScreen role loadouts and sealed Syndicate battery is open. `FishIpcModuleEmpScreen` itself is already a prototype in `Resources/Prototypes/_Fish/Ipc/Modules/modules.yml`.
-- #542 role skill budgets, #546 complex crit, #652 stapler, #336 mining vendor, and #596 xenobiology are open or closed without merge.
-- #734 was closed without merge. Its last diff is not an APC behavior change.
+- **`#681` FishNpcBrain — OPEN / draft.** Master NPC combat remains HTN. Draft skill: `ss14-fish-npc-brain`. (`ExpeditionMobSystem` may already be on master separately — `ss14-salvage`.)
+- **`#683` ERT/NukeOps IPC role loadouts + sealed battery — OPEN / draft.** EmpScreen **module** and basic job HUD grants may already exist; do not conflate. Draft: `ss14-fish-ipc-role-modules`.
+- Other long-running / closed-unmerged work (`#542`, `#546`, `#652`, `#336`, `#596`, `#734`, …): verify state; never imply merge from title alone. `#734` closed without merge; last files were ghost/suicide — not APC behavior.
 
 ## Related skills
 
@@ -150,7 +114,7 @@ Do not describe these as shipped behavior:
 - `ss14-skill-router` — symptom → skill entry map
 - `ss14-pythagorius-workflow` — PR body shape, Can* gates, CodeRabbit agree/decline templates
 - `ss14-tests-authoring` — WaitPost / WaitAssertion, Fish integration tests
-- `ss14-bugfix-patterns` — merged #687/#686/#654/#694 fix shapes
+- `ss14-bugfix-patterns` — merged fix shapes
 - `ss14-yaml-prototypes` — YAML prototypes, Fish ids, construction graphs
 - `ss14-localization` — en-US + ru-RU, .suffix = Fish
 - `ss14-ecs-systems` — EntitySystem order, EntityQuery, _Fish partials, Try/Can/Do
@@ -160,10 +124,10 @@ Do not describe these as shipped behavior:
 - [ ] Branch is from current `origin/master`.
 - [ ] New files are under `_Fish` or a partial that keeps the vanilla namespace.
 - [ ] Vanilla hunks are wrapped in `Fish-edit` or `Fish-start` / `Fish-end`.
-- [ ] New entity ids start with `Fish` and YAML `suffix: Fish` matches `.suffix = Fish` in `en-US` and `ru-RU`.
+- [ ] New entity ids start with `Fish` and YAML `suffix: Fish` matches `.suffix = Fish` in both cultures.
 - [ ] `:cl:` matches the template, or the section was removed on purpose.
 - [ ] `dotnet build` of the touched project succeeds.
 - [ ] YAML linter is clean when YAML or FTL changed.
 - [ ] The integration test named in the PR filter passes.
 - [ ] Each CodeRabbit thread has a commit link or an explicit decline.
-- [ ] Label `🍄 автодрафт: нужны исправления` is gone before asking a human to merge.
+- [ ] Auto-draft label from `config.toml` is gone before asking a human to merge.
