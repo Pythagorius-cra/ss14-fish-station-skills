@@ -19,6 +19,9 @@ Generated from analysis of:
 - `ss14-yaml-prototypes` — YAML + localization + parity-checks
 - `ss14-prediction-system` — client prediction and safety rules
 - `ss14-interaction-system` — hands, offer, virtual items, DoAfter
+- `ss14-doafter-system` — timed actions and interrupts
+- `ss14-cvars-system` — configuration variables
+- `ss14-virtual-items` — VirtualItem, Unremoveable, special containers
 
 ### Systems
 - `ss14-atmos-system`
@@ -28,10 +31,13 @@ Generated from analysis of:
 - `ss14-npc-system`
 - `ss14-physics-system`
 - `ss14-netcode-system`
+- `ss14-pvs-system`
 - `ss14-loadouts-system`
 - `ss14-databases-migrations`
+- `ss14-ipc-borg-modules`
+- `ss14-announcements-system`
 
-More system-specific skills can be added as needed. All skills are written to be maximally detailed and ready for future AI agents.
+All skills are written to be maximally detailed and ready for future AI agents. More can be added on request.
 
 ## Usage
 
