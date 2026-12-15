@@ -1,23 +1,26 @@
 ---
 name: ss14-examine
-description: "ExamineSystemShared and Fish visor examine text. Use when hover-examine or a verb description changes."
+description: "ExamineSystemShared range checks, ExaminedEvent text, and Fish examine subscribers. Use when hover-examine or a verb description changes."
 type: knowledge
 lifecycle: active
 ---
 
 # Examine
 
-`ExamineSystemShared` owns range checks and examine message aggregation (`PushText` / `PushMarkup` / groups). Verbs that only show info should still respect `CanExamine`. Fish visors may add examine text — keep that on clothing/visor systems, not by bypassing range.
+`ExamineSystemShared` owns range checks and examine message aggregation. Subscribers add lines via `ExaminedEvent` (`PushText` / `PushMarkup` / groups). Verbs that only show info should still respect `CanExamine`.
 
 ## Source of truth
 
 | Path | Role |
 | --- | --- |
-| `Content.Shared/Examine/ExamineSystemShared.cs` | CanExamine / messages |
-| `Content.Shared/Examine/ExamineSystemShared.Group.cs` | Groups |
-| `Content.Shared/Examine/ExamineSystemMessages.cs` | Net messages |
-| Clothing / Fish visor systems | Extra examine lines |
-| Callers across shared systems | `ExaminedEvent` subscribers |
+| `Content.Shared/Examine/ExamineSystemShared.cs` | `CanExamine`, ranges, `ExaminedEvent` |
+| `ExamineSystemShared.Group.cs` | Grouped push helpers |
+| `ExamineSystemMessages.cs` | Net messages |
+| Server/Client | `Content.Server/Examine/ExamineSystem.cs`, `Content.Client/Examine/ExamineSystem.cs` |
+| Mind examine flags | `SharedMindSystem` / mind examine helpers (`ss14-mind`) |
+| Damage examine | `DamageExamineSystem` / `DamageExamineEvent` |
+
+Re-find: `rg public bool CanExamine\|class ExaminedEvent Content.Shared/Examine`.
 
 ## Public API
 
@@ -32,40 +35,52 @@ public bool InRangeUnOccluded(/* several overloads */)
 public FormattedMessage GetExamineText(EntityUid entity, EntityUid? examiner)
 ```
 
-On the examine message builder: `GetTotalMessage`, `PushGroup`, `PushMessage`, `PushMarkup`, `PushText`, `AddMessage`, `AddMarkup`, `AddText`.
+On `ExaminedEvent`: `GetTotalMessage`, `PushGroup`, `PushMessage`, `PushMarkup`, `PushText`, `AddMessage`, `AddMarkup`, `AddText`. `IsInDetailsRange` on the event gates secret/detail lines.
 
-## Fish-specific notes
+## Fish-specific examine (not visor protection)
 
-Visor overlays that change examine belong with clothing/examine subscribers (`ss14-clothing`). Mind examine info uses `SharedMindSystem.SetExamineInfo` (`ss14-mind`). Prefer `PopupEntity` for fail popups, not obsolete `PopupClient`.
+Fish **visor** code (`Content.Server/_Fish/Clothing/VisorSystem.cs`, `VisorToggleSystem`) is **damage/overlay** when folded — it is not the examine pipeline. Examine subscribers that do exist:
+
+| Subscriber | What it adds |
+| --- | --- |
+| `Content.Shared/_Fish/Clothing/ClothingMedalsSystem.cs` | Medal examine on clothing / wearer |
+| `FishIpcModuleGrantSystem` wire-host path | Wire-interface module examine markup |
+| Other `_Fish` systems | Grep `ExaminedEvent` under `Content.*/_Fish` before inventing a new channel |
+
+Clothing/HUD vision modules belong with `ss14-clothing` / IPC modules — still contribute text through `ExaminedEvent`, not by bypassing range.
+
+## Procedures
+
+1. **Add examine text** — subscribe to `ExaminedEvent`; push markup; honor `args.IsInDetailsRange` for secrets.
+2. **Gate details** — use `CanExamine` / `IsInDetailsRange` / `InRangeUnOccluded` before shipping sensitive data.
+3. **Networked fields** — examine only shows Dirty/replicated state (`ss14-netcode-system`); do not invent client-only component fields.
+4. **Fail popups** — `PopupEntity`, not obsolete `PopupClient`.
 
 ## MUST
 
 1. Gate detailed examine with `CanExamine` / `IsInDetailsRange`.
-2. Contribute text via examine events / Push* helpers, not by replacing the whole tooltip ad-hoc on the client.
-3. Respect occlusion helpers (`InRangeUnOccluded`).
+2. Contribute text via examine events / Push* helpers.
+3. Respect occlusion helpers.
 
 ## MUST NOT
 
-1. Sending full entity dumps to clients outside examine range.
+1. Sending full entity dumps outside examine range.
 2. Bypassing occlusion for “debug” examine in gameplay code.
 3. Putting permanent world text where examine markup belongs.
+4. Documenting `VisorSystem` as examine-text machinery.
 
 ## Related skills
 
-- `ss14-clothing` — visors
+- `ss14-clothing` — medals / visor gear (overlay ≠ examine)
 - `ss14-verbs` — examine-related verbs
 - `ss14-mind` — examine info flags
 - `ss14-ui-hud` — tooltip presentation
+- `ss14-netcode-system` — Dirty / replication for visible fields
+- `ss14-ipc-borg-modules` — IPC module examine lines
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — do not invent examine APIs
 
-## Notes for agents
-
-- Details range differs from basic examine range — use `IsInDetailsRange` when showing secrets.
-- Networked fields missing `Dirty` will not appear in examine (`ss14-netcode-system`).
-- Cross-link `ss14-clothing` for Fish visor examine lines.
-
 ## Antipatterns
 
-- Client-only examine that invents component fields not networked (`ss14-netcode-system`).
+- Client-only examine that invents non-networked fields.
 - Using obsolete `PopupClient` instead of `PopupEntity`.

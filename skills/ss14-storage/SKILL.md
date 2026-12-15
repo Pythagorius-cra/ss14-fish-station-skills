@@ -7,16 +7,18 @@ lifecycle: active
 
 # Storage
 
-Bags and storage containers use `SharedStorageSystem` insert/UI helpers. This is **not** hands, **not** borg module slots, and **not** `FishIpcModuleHost` (`ss14-ipc-borg-modules`). Implant storage uses implant systems that may wrap storage comps (`ss14-implants`).
+Bags and storage containers use `SharedStorageSystem` insert/UI helpers. This is **not** hands, **not** borg module slots, and **not** `FishIpcModuleHost` (`ss14-ipc-borg-modules`). Implant storage may wrap storage comps (`ss14-implants`).
 
 ## Source of truth
 
 | Path | Role |
 | --- | --- |
-| `Content.Shared/Storage/EntitySystems/SharedStorageSystem.cs` | Insert / UI / grid |
-| Storage components under `Content.Shared/Storage/` | `StorageComponent` |
-| Item size / grid helpers | Fit checks |
-| Hands / virtual item systems | ≠ storage |
+| `Content.Shared/Storage/EntitySystems/SharedStorageSystem.cs` | Insert / UI / grid / transfer |
+| `Content.Shared/Storage/StorageComponent.cs` | `Grid`, `OccupiedGrid`, `MaxItemSize`, `Whitelist`, `Blacklist` |
+| Item size prototypes | Fit checks via item size |
+| Hands / virtual items | ≠ storage (`ss14-interaction-system`) |
+
+Re-find: `rg public bool CanInsert\|Insert\( Content.Shared/Storage/EntitySystems/SharedStorageSystem.cs`.
 
 ## Public API
 
@@ -39,21 +41,33 @@ public void SaveItemLocation(/* ... */)
 public bool ItemFitsInGridLocation(/* overloads */)
 ```
 
-## Fish-specific notes
+## Procedures
 
-IPC modules and borg modules have dedicated hosts — never “fix” module insert by stuffing entities into a bag storage. HandOffer and cuff flows use hands/do-after, not storage insert (`ss14-interaction-system`, `ss14-bugfix-patterns`).
+1. **Insert** — `CanInsert` then `Insert` / `InsertAt` / player helpers; honor whitelist, blacklist, max size, grid fit.
+2. **UI** — `OpenStorageUI` / `UpdateUI`; appearance via `UpdateAppearance`.
+3. **Dump between bags** — `TransferEntities` (used by transfer verbs).
+4. **Saved slots** — `SaveItemLocation` / `FindSavedLocation` / `TrySetItemStorageLocation` instead of raw grid writes.
+5. **Modules** — never “fix” borg/IPC module install by stuffing entities into bag storage.
 
 ## MUST
 
 1. Insert via `CanInsert` / `Insert` / player insert helpers.
-2. Open/update UI through `OpenStorageUI` / `UpdateUI`.
-3. Transfer between storages with `TransferEntities`.
+2. Open/update UI through storage helpers.
+3. Keep HandOffer / cuff flows on hands/do-after paths (`ss14-interaction-system`, `ss14-bugfix-patterns`).
 
 ## MUST NOT
 
 1. Using storage insert for borg/IPC modules.
-2. Writing grid locations without `TrySetItemStorageLocation` / fit checks.
+2. Writing grid locations without fit helpers.
 3. Client-only inserts as inventory authority.
+4. Ignoring whitelist/size and force-parenting into the container.
+
+## How to re-verify
+
+1. `rg "public bool (CanInsert|Insert)|OpenStorageUI|TransferEntities" Content.Shared/Storage/EntitySystems/SharedStorageSystem.cs`
+2. Confirm `StorageComponent` still exposes `Whitelist`, `Blacklist`, `MaxItemSize`, `Grid`.
+3. Grep callers that confuse storage with modules: IPC/borg inserts must stay on `ss14-ipc-borg-modules`.
+4. Insert-fail popups: prefer `PopupEntity`.
 
 ## Related skills
 
@@ -67,5 +81,5 @@ IPC modules and borg modules have dedicated hosts — never “fix” module ins
 
 ## Antipatterns
 
-- Ignoring whitelist/size and force-parenting into the container.
 - Using obsolete `PopupClient` on insert fail; prefer `PopupEntity`.
+- Treating container parenting alone as a successful storage insert (skips grid/whitelist).

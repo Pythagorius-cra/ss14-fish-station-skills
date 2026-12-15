@@ -7,57 +7,83 @@ lifecycle: active
 
 # Announcements
 
-There is no single `AnnouncementSystem` on this fork. Station text goes through `IChatManager` and alert levels. The interface `Content.Server/Chat/Managers/IChatManager.cs` exposes `DispatchServerAnnouncement` and `SendAdminAnnouncement`. Filtered station radio uses `ChatMessageToManyFiltered`.
+There is no single `AnnouncementSystem` on this fork. Station text goes through chat managers and alert-level APIs. ObrNadzor is the Fish reference for “custom sting + radio text, TTS off”.
 
-ObrNadzor is the Fish reference implementation for “custom sting + radio text, TTS off”. Start at `ss14-obr-nadzor` for the full session map (observe, blackout, eye, virtual items); this skill owns the announcement half.
+## Two channels (do not conflate)
 
-## ObrNadzor, PR #627
+| Channel | Entry points | Use for |
+| --- | --- | --- |
+| Server / admin chat blast | `IChatManager.DispatchServerAnnouncement`, `SendAdminAnnouncement` in `Content.Server/Chat/Managers/` | Global server lines, admin notices |
+| Station alert levels | `AlertLevelSystem.SetLevel` / `TrySetAdditionalLevel` in `Content.Shared/AlertLevel/` — may call `DispatchStationAnnouncement` when `announce: true` | Green/Blue/… and Fish additional codes |
+| Filtered radio | `ChatMessageToManyFiltered` / radio wraps | Targeted radio (ObrNadzor text path) |
 
-Files:
+Re-find: grep `DispatchServerAnnouncement` and `TrySetAdditionalLevel` on master.
 
-- `Content.Server/_Fish/ObrNadzor/ObrNadzorSystem.cs`
-- `ObrNadzorSystem.Blackout.cs`
-- `ObrNadzorSystem.Observe.cs`
-- `ObrNadzorSystem.Takeover.cs`
-- `Content.Shared/_Fish/ObrNadzor/ObrNadzorConsoleComponent.cs`
-- `ObrNadzorOperatorComponent.cs` is not the session component. The session component written in `TryStartTakeover` is `ObrNadzorSessionComponent` on the actor. The eye gets `ObrNadzorEyeComponent`.
-- UI: `Content.Client/_Fish/ObrNadzor/ObrNadzorBoundUserInterface.cs`, `ObrNadzorWindow.xaml`, `ObrNadzorConfirmWindow.xaml`
-- Prototypes: `Resources/Prototypes/_Fish/ObrNadzor/`
-- Locale: `Resources/Locale/en-US/_strings/_fish/obr_nadzor.ftl` and `ru-RU`
-- Audio: `Resources/Audio/_Fish/Announcements/nadzor.ogg`
-- Test: `Content.IntegrationTests/Tests/_Fish/ObrNadzor/ObrNadzorIntegrationTests.cs`
+## ObrNadzor announcement half (PR `#627`)
 
-`TryStartTakeover` calls `CanStartTakeover`. On failure with `invalidBeacon` it clears targeting and refreshes the UI. When the oversight level is not active and this station is not already in `_blackoutStates`, it calls `PlayOversightStartSound` and `BeginStationBlackout` with `BlackoutDuration`, `OversightAlertLevel`, and `OversightDelay`.
+Full session map (observe, blackout, eye, virtual items) lives in `ss14-obr-nadzor`. This skill owns sound + text.
 
-`PlayOversightStartSound` plays the alert prototype's `Sound` with `SharedAudioSystem.PlayGlobal` to the station filter.
+| Piece | Path |
+| --- | --- |
+| Systems | `Content.Server/_Fish/ObrNadzor/ObrNadzorSystem.cs` + `.Blackout.cs`, `.Observe.cs`, `.Takeover.cs` |
+| Shared comps | `ObrNadzorConsoleComponent`, session `ObrNadzorSessionComponent`, eye `ObrNadzorEyeComponent` |
+| Alert prototype | `Resources/Prototypes/_Fish/ObrNadzor/alert_levels.yml` — id **`FishNadzor`**, `isAdditional: true`, `selectable: false`, `sound: /Audio/_Fish/Announcements/nadzor.ogg` |
+| Locale / audio / tests | `_fish/obr_nadzor.ftl`, `nadzor.ogg`, `ObrNadzorIntegrationTests` |
 
-`ActivateOversightLevel` runs after the delay. It calls `_alertLevel.TrySetAdditionalLevel(station, oversightLevel, enabled: true, playSound: false, announce: false, force: true)`. `force` is required because the level is not selectable. `announce: false` skips `DispatchStationAnnouncement`, which would start TTS and also cut the sound off the speakers. The method then sends `alert-level-fish-nadzor-code-announcement` itself on `ChatChannel.Radio`, wrapped with `chat-manager-sender-announcement-wrap-message`, and writes an admin log of `LogType.Chat`.
+### Procedure: TTS-off oversight activate
 
-`BeginStationBlackout` records the APC set it disabled. `RestoreBlackout` walks that set, skips deleted APCs, and turns them back on. Overlapping blackouts were a CodeRabbit comment on the PR. The current code cancels a pending oversight activation for the station before starting another delay. Read `CancelPendingOversightActivation` before adding a second timer.
+1. `PlayOversightStartSound` — `SharedAudioSystem.PlayGlobal` with the alert prototype `Sound` to the station filter.
+2. After delay, `ActivateOversightLevel` calls:
 
-`EndSession` is idempotent. If `OperatorBody`, `RemoteEntity`, `Opener`, and `TargetBeacon` are all null, it returns. It sets `session.Ending`, removes the eye relay, deletes virtual items with `DeleteInHandsMatching`, and removes `ReleaseAction`.
+```text
+TrySetAdditionalLevel(station, oversightLevel, enabled: true, playSound: false, announce: false, force: true)
+```
 
-CodeRabbit also required `RemoveRelay` rather than deleting `RelayInputMoverComponent` directly, and required clearing a beacon selection if the operator disconnects before the session starts. `Opener` left set was blocking the console. `TryStartTakeover` sets `Opener = null` once the session body is stored.
+3. `force: true` is required because the level is not selectable. `announce: false` skips `DispatchStationAnnouncement` (would start TTS / fight the custom sting).
+4. Send `alert-level-fish-nadzor-code-announcement` yourself on `ChatChannel.Radio` (wrap with `chat-manager-sender-announcement-wrap-message`), admin-log `LogType.Chat`.
+
+### Blackout pairing
+
+`BeginStationBlackout` records the APC set it disabled; `RestoreBlackout` restores **only** that set. Cancel pending oversight activation before starting another delay (`CancelPendingOversightActivation`). Session teardown: `EndSession` is idempotent; clear eye relay, virtual items, `ReleaseAction`.
 
 ## Other speakers
 
-`Content.Server/_Sunrise/AnnouncementSpeaker/AnnouncementSpeakerSystem.cs` is the Sunrise speaker. A Fish console that should not TTS follows the nadzor pattern: play audio yourself, then send chat text with announce disabled on the alert API.
+`Content.Server/_Sunrise/AnnouncementSpeaker/AnnouncementSpeakerSystem.cs` is the Sunrise speaker hardware path. A Fish console that must not TTS follows the nadzor pattern: play audio yourself, then chat text with `announce: false` on the alert API.
+
+HUD alert **icons** (`AlertsSystem.ShowAlert`) are unrelated — see `ss14-alerts`.
+
+## MUST
+
+1. Pick one blast path: either alert announce **or** custom PlayGlobal + manual radio text — not both.
+2. Keep `FishNadzor` non-selectable additional level; use `force: true` when enabling.
+3. Restore only the blackout APC set, not every APC on the station.
+
+## MUST NOT
+
+1. `DispatchServerAnnouncement` from takeover **and** `PlayGlobal` for the same beat.
+2. `announce: true` on `TrySetAdditionalLevel` for `FishNadzor`.
+3. Forgetting `force: true` on a non-selectable level (set fails; text never sends).
+
+## How to re-verify
+
+1. `rg DispatchServerAnnouncement\|TrySetAdditionalLevel Content.Server/Chat Content.Shared/AlertLevel`
+2. Confirm `FishNadzor` prototype still `isAdditional: true`, `selectable: false`, sound `nadzor.ogg`.
+3. Confirm oversight activate still uses `playSound: false, announce: false, force: true` then manual radio text.
+4. Blackout restore still walks the recorded APC set only (`ss14-power-apc`).
 
 ## Related skills
 
-- `ss14-skill-evals` — scenarios to verify an agent picked the right skill
-- `ss14-anti-hallucination` — known false claims agents must not invent
-- `ss14-skill-router` — symptom → skill entry map
 - `ss14-obr-nadzor` — oversight console hub (#627)
 - `ss14-audio-system` — PlayPvs / PlayPredicted / PlayGlobal, nadzor.ogg
 - `ss14-speech-tts` — SpeechSystem, radio, Sunrise TTS
 - `ss14-alerts` — mob alerts vs station alert levels
 - `ss14-power-apc` — ApcSystem, ObrNadzor blackout set
 - `ss14-surveillance` — SurveillanceCameraSystem vs nadzor eye
+- `ss14-anti-hallucination` — known false claims agents must not invent
+- `ss14-skill-router` — symptom → skill entry map
 
 ## Antipatterns
 
-- Calling `DispatchServerAnnouncement` from takeover and also `PlayGlobal`. Players get two messages.
-- Leaving `announce: true` on `TrySetAdditionalLevel` for `FishNadzor`. That re-enables TTS.
-- Restoring every APC on the station. `RestoreBlackout` only restores the set this blackout disabled.
-- Forgetting `force: true` on a non-selectable level. The set call fails and the text never sends.
+- Dual announcement (chat blast + global sound) for one event.
+- Treating `AlertsSystem` HUD icons as station codes.
+- Leaving `Opener` set after session start (blocks console — clear once body is stored).

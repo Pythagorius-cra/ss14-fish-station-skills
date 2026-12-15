@@ -13,10 +13,12 @@ Station cameras/monitors are `SurveillanceCameraSystem` (extends shared). ObrNad
 
 | Path | Role |
 | --- | --- |
-| `Content.Server/SurveillanceCamera/Systems/SurveillanceCameraSystem.cs` | Camera viewers |
-| Shared surveillance camera systems/comps | Shared base |
-| Monitors / camera consoles | UI consumers |
-| ObrNadzor eye systems | ≠ cameras |
+| `Content.Server/SurveillanceCamera/Systems/SurveillanceCameraSystem.cs` | Active viewers, activate, name limit |
+| `Content.Shared/SurveillanceCamera/SharedSurveillanceCameraSystem.cs` | Shared base / virtual `SetActive` |
+| `SurveillanceCameraMonitorSystem.cs` | Monitor UI viewer add/remove/switch |
+| ObrNadzor / holopad | ≠ this API |
+
+Re-find: `rg AddActiveViewer\|CameraNameLimit Content.Server/SurveillanceCamera`.
 
 ## Public API
 
@@ -31,16 +33,20 @@ public void RemoveActiveViewer(EntityUid camera, EntityUid player, EntityUid? mo
 public void RemoveActiveViewers(EntityUid camera, HashSet<EntityUid> players, EntityUid? monitor = null, SurveillanceCameraComponent? component = null)
 ```
 
-Events: `OnSurveillanceCameraViewerAddEvent`, `OnSurveillanceCameraViewerRemoveEvent`, `SurveillanceCameraDeactivateEvent`, `SurveillanceCameraSetActiveAttemptEvent`.
+Events: `OnSurveillanceCameraViewerAddEvent`, `OnSurveillanceCameraViewerRemoveEvent`, `SurveillanceCameraDeactivateEvent`, `SurveillanceCameraSetActiveAttemptEvent` (cancellable on activate).
 
-## Fish-specific notes
+## Procedures
 
-Never parent an ObrNadzor eye to a camera as a shortcut. Do not `AddForceSend` the whole station for camera UI (`ss14-pvs-system`). Prefer `PopupEntity` for monitor access fails (`ss14-access`).
+1. **Monitor open** — `AddActiveViewer` / `AddActiveViewers` for the active camera; on close/detach always `RemoveActiveViewer(s)`.
+2. **Switch camera** — `SwitchActiveViewers` (removes from old, adds to new); do not leave leaked viewer sets.
+3. **Power / activate** — `SetActive` raises set-active attempt; honor cancellation.
+4. **Naming** — enforce `CameraNameLimit` (32) before applying names.
+5. **Fish eyes** — never parent an ObrNadzor eye to a camera; never `AddForceSend` the whole station for camera UI.
 
 ## MUST
 
 1. Add/remove viewers through the ActiveViewer APIs.
-2. Activate cameras with `SetActive` and honor set-active attempt cancellation.
+2. Activate cameras with `SetActive` and honor attempt cancellation.
 3. Keep surveillance distinct from nadzor eyes and holopad remote view.
 
 ## MUST NOT
@@ -48,6 +54,20 @@ Never parent an ObrNadzor eye to a camera as a shortcut. Do not `AddForceSend` t
 1. Using surveillance APIs for ObrNadzor observe sessions.
 2. Leaving viewers registered after monitor close / player detach.
 3. Exceeding `CameraNameLimit` without validation.
+4. Using obsolete `PopupClient` for monitor access fails — prefer `PopupEntity` (`ss14-access`).
+
+## How to re-verify
+
+1. `rg AddActiveViewer\|RemoveActiveViewer\|CameraNameLimit Content.Server/SurveillanceCamera`
+2. Confirm monitor close/detach paths still remove viewers (`SurveillanceCameraMonitorSystem`).
+3. Confirm ObrNadzor eye code does **not** call `AddActiveViewer` — see `ss14-obr-nadzor`.
+4. Name length still capped at `CameraNameLimit` (32) before applying.
+
+## Invariants
+
+- Viewer registration is explicit add/remove — leaks cause stuck camera views.
+- Camera name length is capped (`CameraNameLimit`).
+- Nadzor/holopad remote view must not reuse surveillance viewer APIs.
 
 ## Related skills
 
@@ -56,16 +76,11 @@ Never parent an ObrNadzor eye to a camera as a shortcut. Do not `AddForceSend` t
 - `ss14-pvs-system` — visibility
 - `ss14-access` — console access
 - `ss14-ui-hud` — monitor UI
+- `ss14-announcements-system` — nadzor audio/text ≠ cameras
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — nadzor ≠ camera
-
-## Notes for agents
-
-- Always remove viewers on monitor close / player detach to avoid leaked view subscriptions.
-- Camera names are limited to `CameraNameLimit` (32).
-- Cross-link `ss14-obr-nadzor` and `ss14-holopad` when eyes/viewers are confused.
 
 ## Antipatterns
 
 - Switching cameras without `SwitchActiveViewers` and leaking old viewer sets.
-- Using obsolete `PopupClient`; prefer `PopupEntity`.
+- Treating camera monitors as a shortcut for oversight takeover.

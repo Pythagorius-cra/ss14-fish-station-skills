@@ -7,16 +7,33 @@ lifecycle: active
 
 # Databases and migrations
 
-Most Fish PRs do not touch the database. Casing lifetime, cuff time, and module caps are prototypes or CVars. Add a migration only when a row has to exist after the server process exits.
+Most Fish PRs do not touch the database. Casing lifetime, cuff time, and module caps are prototypes or CVars. Add a migration only when a row must exist after the server process exits.
 
-The context is `Content.Server.Database`. Providers are split:
+## Mental model
 
-- `Content.Server.Database/Migrations/Sqlite/`
-- `Content.Server.Database/Migrations/Postgres/`
+```
+ServerDbContext (+ Model.Fish.cs)
+  → DbSet<FishAchievementProgress>
+  → Sqlite + Postgres migration pair
+  → ServerDbBase.Achievements / ServerDbManager.Achievements APIs
+  → gated by fish.achievements.* CVars (not schema)
+```
 
-A change needs both. `20260821164303_FishAchievements` is the Sqlite migration and `20260821164318_FishAchievements` is the Postgres one. They create `fish_achievement_progress`.
+## Source of truth
 
-The model is `Content.Server.Database/_Fish/Model.Fish.cs`. `ServerDbContext` exposes `DbSet<FishAchievementProgress>`. The unique index is `(PlayerUserId, AchievementId)`.
+| Piece | Path |
+| --- | --- |
+| Context / model | `Content.Server.Database` — Fish partial `Content.Server.Database/_Fish/Model.Fish.cs` |
+| Sqlite migrations | `Content.Server.Database/Migrations/Sqlite/` |
+| Postgres migrations | `Content.Server.Database/Migrations/Postgres/` |
+| Fish achievements pair | `20260821164303_FishAchievements` (Sqlite) / `20260821164318_FishAchievements` (Postgres) → table `fish_achievement_progress` |
+| Server CRUD | `Content.Server/_Fish/Database/ServerDbBase.Achievements.cs`, `ServerDbManager.Achievements.cs` |
+| Shared extension point | `Content.Server/Database/ServerDbManagerExt.cs` |
+| Sunrise likes (separate) | `Content.Server/_Sunrise/Database/` — do not add Fish columns there |
+
+Re-find: `rg fish_achievement_progress Content.Server.Database` and `rg UpsertFishAchievement Content.Server/_Fish/Database`.
+
+## Table shape (achievements)
 
 ```csharp
 [Table("fish_achievement_progress")]
@@ -24,46 +41,56 @@ public sealed class FishAchievementProgress
 {
     public int Id { get; set; }
     public Guid PlayerUserId { get; set; }
-    public string AchievementId { get; set; }  // MaxLength 128
+    public string AchievementId { get; set; }  // MaxLength 128 — prototype id
     public int Progress { get; set; }
     public DateTimeOffset? UnlockedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
 }
 ```
 
-Server methods are on `Content.Server/_Fish/Database/ServerDbBase.Achievements.cs`:
+Unique index: `(PlayerUserId, AchievementId)`. Public helpers: `GetFishAchievementsAsync`, `UpsertFishAchievementProgressAsync`, `DeleteFishAchievementsAsync`.
 
-- `GetFishAchievementsAsync`
-- `UpsertFishAchievementProgressAsync`
-- `DeleteFishAchievementsAsync`
+## Write limits (CVars, not schema)
 
-`Content.Server/_Fish/Database/ServerDbManager.Achievements.cs` is the manager partial. `Content.Server/Database/ServerDbManagerExt.cs` is the shared extension point. Sunrise has its own partials under `Content.Server/_Sunrise/Database/` for roadmap likes. Do not add Fish columns to a Sunrise table.
-
-## Write limits
-
-These are CVars, not schema:
+On `FishCVars` (re-read `Content.Shared/_Fish/CCVars/FishCVars.cs`):
 
 - `fish.achievements.min_overall_playtime_minutes` default `60`
-- `fish.achievements.persist_only_on_unlock` default `true` — partial progress stays in server RAM
-- `fish.achievements.max_db_upserts_per_round` default `15`, and `0` means no cap
+- `fish.achievements.persist_only_on_unlock` default `true` — partial progress stays in RAM
+- `fish.achievements.max_db_upserts_per_round` default `15` (`0` = no cap)
 
-The model comment says a row is created only when progress is written or the achievement unlocks. With `persist_only_on_unlock`, a partial tick must not call `UpsertFishAchievementProgressAsync`.
+With `persist_only_on_unlock`, a partial tick must **not** call `UpsertFishAchievementProgressAsync`. Model comment: row created when progress is written or unlock happens.
 
-## Rules
+## Procedures
 
-- Never edit a migration that has already shipped. Add a new pair of Sqlite and Postgres files.
-- Keep the `[Table]` name and the migration `ToTable` name the same. Both say `fish_achievement_progress`.
-- `AchievementId` is a prototype id string, max 128. A longer id will fail the column.
-- Integration tests use an in-memory database. `ss14-tests-authoring` notes that user data is not kept between runs. Do not assert a Sqlite file on disk from `PoolManager`.
+1. **Decide if you need a migration** — only for durable player/account data. Tunables → CVars (`ss14-cvars-system`); round state → components.
+2. **Add a pair** — generate/update **both** Sqlite and Postgres migrations; never edit a shipped migration file.
+3. **Keep names aligned** — `[Table("…")]` matches migration `ToTable`.
+4. **Store prototype ids / Guids** — never entity `Uid` values that die with the round.
+5. **Tests** — integration DB is in-memory; do not assert a Sqlite file on disk from `PoolManager` (`ss14-tests-authoring`).
+
+## MUST
+
+1. Ship Sqlite + Postgres together.
+2. Keep `AchievementId` ≤ 128 chars (prototype id string).
+3. Respect persist CVars when calling upsert.
+
+## MUST NOT
+
+1. A migration for a designer-tunable number.
+2. Updating only one provider’s migration.
+3. Storing entity uids in `fish_achievement_progress`.
+4. Adding Fish columns onto Sunrise roadmap tables.
 
 ## Related skills
 
 - `ss14-achievements` — prototypes, CVars, AchievementSystem
 - `ss14-preferences` — HumanoidCharacterProfile
+- `ss14-cvars-system` — FishCVars including achievements knobs
 - `ss14-pr-workflow` — master PRs, CI names, changelog, auto-draft label
+- `ss14-tests-authoring` — in-memory DB / PoolManager
 
 ## Antipatterns
 
-- A migration for a number designers might tune. That is `FishCVars`.
-- Updating only the Sqlite migration.
-- Storing entity uids in `fish_achievement_progress`. They do not survive the round. Store the prototype id.
+- Editing `20260821164303_FishAchievements` after it shipped.
+- Calling upsert every progress tick while `persist_only_on_unlock` is true.
+- Mixing Fish achievement rows into Sunrise like/roadmap schemas.

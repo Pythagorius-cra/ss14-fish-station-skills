@@ -7,23 +7,21 @@ lifecycle: active
 
 # Salvage
 
-Salvage magnets/expeditions are server salvage systems. Fish `ExpeditionMobSystem` scales HTN vision radii on expedition maps after mobs exist. Do **not** force-send every mob into PVS (`ss14-pvs-system`, `ss14-npc-system`).
+Salvage magnets/expeditions are server `SalvageSystem` partials. Fish `ExpeditionMobSystem` scales HTN vision radii on expedition maps after mobs exist. Do **not** force-send every mob into PVS (`ss14-pvs-system`, `ss14-npc-system`).
 
 ## Source of truth
 
 | Path | Role |
 | --- | --- |
-| `Content.Server/Salvage/SalvageSystem.cs` | Salvage root |
-| Salvage expedition / magnet systems under `Content.Server/Salvage/` | Expeditions |
-| `Content.Server/_Fish/Salvage/ExpeditionMobSystem.cs` | Vision boost |
-| `Content.IntegrationTests/Tests/_Fish/Salvage/ExpeditionMobsTest.cs` | Tests |
-| Shared salvage modifiers (temperature etc.) | Expedition mods |
+| `Content.Server/Salvage/SalvageSystem.cs` | Root (`SharedSalvageSystem`) |
+| Partials | `SalvageSystem.Expeditions.cs`, `.ExpeditionConsole.cs`, `.Magnet.cs`, `.Runner.cs` |
+| Mission spawn job | `Content.Server/Salvage/SpawnSalvageMissionJob.cs` — calls `BoostMobVision` |
+| Fish vision | `Content.Server/_Fish/Salvage/ExpeditionMobSystem.cs` |
+| Tests | `Content.IntegrationTests/Tests/_Fish/Salvage/ExpeditionMobsTest.cs` |
 
-## Public API
+Re-find entry points: `rg partial class SalvageSystem Content.Server/Salvage` and `rg BoostMobVision`. Do not invent a `StartExpedition` name — read the console/magnet partials.
 
-`SalvageSystem` initializes/updates salvage flows — read partials beside it for magnet/expedition entry points before inventing `StartExpedition` names.
-
-From `ExpeditionMobSystem`:
+## Expedition vision API
 
 ```csharp
 public const float RadiusMultiplier = 1.5f;
@@ -31,11 +29,15 @@ public const float RadiusCap = 35f;
 public void BoostMobVision(EntityUid mapUid)
 ```
 
-Scale formula: `Min(radius * RadiusMultiplier, Max(radius, RadiusCap))` — radii already above the cap stay put. Keys: `VisionRadius`, `AggroVisionRadius`. Uses `AllEntityQuery` because the map may be paused.
+Scale: `Min(radius * RadiusMultiplier, Max(radius, RadiusCap))`. Keys: `VisionRadius`, `AggroVisionRadius`. Uses `AllEntityQuery` because the map may be paused.
 
-## Fish-specific notes
+## Procedures
 
-PR `#681` FishNpcBrain is **not** on master — do not disable HTN to hand off to it (`ss14-npc-system`, `ss14-anti-hallucination`). Call `BoostMobVision` once after mobs exist; do not stack every tick.
+1. **Magnet / console behavior** — edit the matching `SalvageSystem.*` partial; keep FTL/shuttle concerns linked to `ss14-shuttles`.
+2. **After mobs spawn** — ensure `BoostMobVision(mapUid)` runs once (today from `SpawnSalvageMissionJob`).
+3. **AI ownership** — leave HTN enabled; open `#681` FishNpcBrain stays draft-only (`ss14-fish-npc-brain`).
+4. **Expedition modifiers** (temperature etc.) — salvage mod data, not shortcuts through mob `TemperatureSystem` (`ss14-temperature`).
+5. **Maps** — expedition layouts / tiles follow `ss14-mapping` rules.
 
 ## MUST
 
@@ -48,6 +50,24 @@ PR `#681` FishNpcBrain is **not** on master — do not disable HTN to hand off t
 1. Calling `BoostMobVision` every tick.
 2. `AddForceSend` on every expedition mob.
 3. Documenting open `#681` brain modes as shipped.
+4. Using `EntityQueryEnumerator` on paused maps and concluding there is no AI.
+
+## How to re-verify
+
+| Concern | Search |
+| --- | --- |
+| System partials | `rg "partial class SalvageSystem" Content.Server/Salvage` |
+| Vision boost | `rg BoostMobVision Content.Server` |
+| Constants | `RadiusMultiplier` / `RadiusCap` on `ExpeditionMobSystem` |
+| `#681` status | `gh pr view 681 --repo makura-games/fish-station` |
+
+If magnet/FTL fails, check `ss14-shuttles` before rewriting AI.
+
+## Invariants
+
+- Expedition AI remains HTN on master until `#681` merges.
+- Vision scaling is a one-shot map pass, not a per-tick buff.
+- Magnet/console logic stays in `SalvageSystem` partials; shuttle FTL stays in shuttle systems.
 
 ## Related skills
 
@@ -55,17 +75,12 @@ PR `#681` FishNpcBrain is **not** on master — do not disable HTN to hand off t
 - `ss14-pvs-system` — do not force-send mobs
 - `ss14-shuttles` — salvage shuttle FTL
 - `ss14-mapping` — expedition maps
+- `ss14-temperature` — do not confuse expedition mods with mob temp
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — #681 not merged
 - `ss14-fish-npc-brain` — draft open PR skill
 
-## Notes for agents
-
-- Expedition temperature modifiers are salvage mods — not mob `TemperatureSystem` shortcuts.
-- Keep HTN enabled; open `#681` brain is draft-only (`ss14-fish-npc-brain`).
-- Cross-link `ss14-shuttles` when magnet/FTL bugs are misfiled under salvage AI.
-
 ## Antipatterns
 
-- Using `EntityQueryEnumerator` on paused expedition maps and concluding there is no AI.
 - Mixing salvage temperature mods with mob `TemperatureSystem` incorrectly.
+- Filing magnet/FTL bugs only under “salvage AI” without checking shuttles.
