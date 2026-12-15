@@ -6,6 +6,18 @@ Checked against `makura-games/fish-station` `master` and the RobustToolbox commi
 
 Fish-specific code lives under `_Fish`. Vanilla edits use `Fish-edit` or `Fish-start` / `Fish-end`. New entity ids start with `Fish` and set `suffix: Fish`. Open PRs are not described as shipped. `#681` (`FishNpcBrain`) and `#683` (ERT/NukeOps IPC role modules and a sealed battery) are open. `#734` did not merge.
 
+## Start here
+
+- `ss14-skill-router` — symptom → which skill to open first
+- `ss14-anti-hallucination` — known false claims (fake CI names, wrong casing APIs, open PRs as shipped, `fish.pg_*`, obsolete popups)
+- `ss14-skill-evals` — self-check scenarios (hand offer, casings, CodeRabbit, nadzor TTS, `#681`/`#683`)
+- `ss14-pythagorius-workflow` — Russian PR body shape + CodeRabbit agree/decline templates through Resolving
+
+Draft skills (open PRs — **not** on master):
+
+- `ss14-fish-npc-brain` — `#681` FishNpcBrain Assault/Defense
+- `ss14-fish-ipc-role-modules` — `#683` role IPC grants / sealed battery
+
 ## Workflow
 
 - `ss14-pythagorius-workflow` — how Pythagorius-cra frames bugs, writes Russian PR bodies, picks one `Can*` gate, and answers CodeRabbit (agree + commit, or `Disagree — leaving as-is` / `Resolving`)
@@ -16,7 +28,7 @@ Fish-specific code lives under `_Fish`. Vanilla edits use `Fish-edit` or `Fish-s
 - `ss14-yaml-prototypes` — English YAML fallbacks, `ent-` keys, construction graphs
 - `ss14-localization` — `en-US` and `ru-RU`, `.suffix = Fish`
 - `ss14-prediction-system` — `IGameTiming`, obsolete popups, `RandomPredictedSystem`
-- `ss14-cvars-system` — `FishCVars`, including `fish.casing_despawn_seconds`
+- `ss14-cvars-system` — `FishCVars` (`fish.*`) and separate `FishCCVars` (`pg.*` for Performance Guardian)
 - `ss14-databases-migrations` — `fish_achievement_progress` and the Sqlite/Postgres pair
 
 Skills cross-link each other under **Related skills**. Follow those links when a system touches another (hand offer → virtual items → ObrNadzor session blockers, spent casings → guns → CVars → tests, and so on).
@@ -74,6 +86,7 @@ Skills cross-link each other under **Related skills**. Follow those links when a
 - `ss14-subfloor` — `SubFloorHideSystem`
 - `ss14-salvage` — salvage magnet/expeditions and `ExpeditionMobSystem`
 - `ss14-npc-system` — HTN on master. `FishNpcBrain` (`#681`) is not merged
+- `ss14-fish-npc-brain` — draft for `#681` (do not treat as shipped)
 
 ## Network, presentation, UI
 
@@ -99,6 +112,7 @@ Skills cross-link each other under **Related skills**. Follow those links when a
 - `ss14-game-rules` — `GameTicker`, antag selection, planet war, DM arena
 - `ss14-ghost-roles` — `GhostRoleSystem` and `forceghostrole` (`#309`)
 - `ss14-loadouts-system` — `roleLoadout` graph. IPC job grants from `#683` are not merged
+- `ss14-fish-ipc-role-modules` — draft for `#683` role grants / sealed battery
 - `ss14-preferences` — `HumanoidCharacterProfile`
 - `ss14-criminal-records` — shared sentence math from `#625`, `corplaw.yml`
 - `ss14-achievements` — prototypes, CVars, `AchievementSystem`
@@ -117,6 +131,6 @@ These folders exist on master and are only mentioned inside a nearby skill: bota
 
 ## Usage
 
-Copy `skills/` into the agent's skill directory (`.agents/skills`, `.claude/skills`, or `.cursor/skills`).
+Copy `skills/` into the agent's skill directory (`.agents/skills`, `.claude/skills`, or `.cursor/skills`). Start agents on `ss14-skill-router` when the task is a symptom.
 
-Inside the game repository, `.agents/skills` stays the source of truth and the bridge trees (`.agent`, `.claude`, `.cursor`, `.github`) have to match. This repository is the standalone pack. It does not replace those bridges.
+Inside the game repository, `.agents/skills` stays the source of truth and the bridge trees (`.agent`, `.claude`, `.cursor`, `.github`) have to match (`pwsh ./.agents/skills/check-skill-bridges.ps1`). This repository is the standalone pack. Prefer it for Fish fork patterns, Pythagorius PR/CodeRabbit habits, and ObrNadzor. Prefer in-repo engine skills (`ss14-pvs`, `ss14-prediction`, `ss14-tests-poolmanager`, …) for Robust depth. Do not copy `lifecycle: draft` skills into game-repo bridges as shipped until those PRs merge.
