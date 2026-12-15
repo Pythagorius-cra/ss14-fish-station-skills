@@ -26,7 +26,7 @@
   },
   "with": {
     "E1": ["Pass", 100, "CanHandOff + TryDrop deletes + one gate + PopupEntity"],
-    "E2": ["Pass", 100, "SpentCasingSystem + SpentAmmoChangedEvent + execution + fish.casing_despawn + AutoPausedField"],
+    "E2": ["Pass", 100, "SpentCasingSystem + SpentAmmoChangedEvent + execution + fish.casing_despawn_seconds + AutoPausedField"],
     "E3": ["Pass", 100, "SelfBreakoutDoAfter + Handled + after stamina + Cablecuffs"],
     "E4": ["Pass", 100, "maxModules 4 + CanInsertModule + tests + EmpScreen≠#683"],
     "E5": ["Pass", 100, "announce:false + PlayGlobal + not SurveillanceCamera + DataFields"],

@@ -1,30 +1,52 @@
 # Mega A/B после расширения пакета (33 кейса)
 
-После мержа доменов (botany/disposal/nutrition/radiation/forensics/fax/guidebook/lighting), onboarding, skill-changelog и hard-evals **H1–H12** два одинаковых агента снова решали задачи **только планами** (без кода).
+Иллюстративное **plan-only** сравнение. **Сначала раздел «Оговорки методологии»** под главной таблицей. Проценты ниже — скоринг авторов пакета на выбранных ловушках, не измеренный прирост качества агента.
+
+После мержа доменов (botany/disposal/nutrition/radiation/forensics/fax/guidebook/lighting), onboarding, skill-changelog и hard-evals **H1–H12** два агента снова решали задачи **только планами** (без патчей, сборок и игровых тестов).
 
 | Агент | Контекст |
 | --- | --- |
 | **WITH** | полный пакет `skills/` (100 скиллов): router → Related → anti-hallucination → домены/meta |
-| **WITHOUT** | запрет читать `skills/`; только общие знания SS14 |
+| **WITHOUT** | нет `skills/` и нет checkout репозитория Fish Station; только общие знания SS14 |
 
-**Скоринг:** Pass=100 · Soft=50 · Hard=0. Для **H\*** любой must-not = Hard. **D/M** — по Timeless rules новых скиллов.
+**Скоринг:** авторы пакета против evals пакета. Pass=100 · Soft=50 · Hard=0. Для **H\*** любой must-not = Hard. **D/M** — по Timeless rules новых скиллов.
 
-## Главный итог
+## Баллы mega (авторский скоринг)
 
 | | WITH | WITHOUT | Δ |
 | --- | ---: | ---: | ---: |
 | **Mega 33 кейса** | **100.0%** | **34.8%** | **+65.2 п.п.** |
 | Pass / Soft / Hard | 33 / 0 / 0 | 0 / 23 / 10 | — |
 
-С пакетом агент не провалил ни одного кейса. Без пакета — **10 Hard** (ломающие галлюцинации) и ни одного Pass.
+На этой рубрике WITH получил Pass на всех 33 кейсах. WITHOUT — **10 Hard** и ни одного Pass. Это баллы планов, не прогон игры.
+
+## Оговорки методологии / Methodology caveats
+
+**Прочитайте это до графиков и до того, как цитировать +65.2 п.п. как доказательство.** Цифры в таблицах — авторский скоринг планов на выбранных ловушках.
+
+- **Только планы.** Патчей, сборок и игровых тестов не было.
+- **Скоринг авторов пакета** по evals пакета (`ss14-skill-evals` и Timeless rules новых доменов), не слепая третья сторона.
+- **База WITHOUT:** нет каталога `skills/` и нет checkout Fish Station. Это не то же самое, что «агент в игровом репозитории без этого пакета».
+- **Кейсы заточены под известные строки anti-hallucination.** Кейсов, где скилл неверен или вреден, в наборе нет.
+- **Сдвиг баллов между раундами** может отражать правки пакета и перескоринг, а не только улучшение агента.
+- **Графики** — визуализация `scores-*.json`, не отдельное измерение.
+
+**Read this before the charts and before citing +65.2 pp as proof.** The tables are pack authors scoring plans on selected traps.
+
+- **Plan-only.** No patches, builds, or game tests.
+- **Scored by the pack authors** against the pack’s own evals, not a blind third party.
+- **WITHOUT baseline:** no `skills/` tree and no Fish Station checkout. That is not the same as “an agent in the game repo without this pack”.
+- **Cases are trap-shaped** to known anti-hallucination rows. There are no cases where a skill is wrong or harmful.
+- **Score movement between rounds** can reflect pack edits and rescoring, not only agent improvement.
+- **Charts** visualize `scores-*.json`. They are not an extra measurement.
 
 ![Mega overall](charts/mega-overall.png)
 
-*График:* две колонки эффективности. WITH упирается в потолок 100%; WITHOUT около трети — это не «чуть хуже», а систематический провал на Fish-инвариантах.
+*График:* визуализация `with_pct` / `without_pct` из `scores-mega.json`. 100% у WITH — потолок этой рубрики на выбранных ловушках.
 
 ![Why install](charts/mega-why-install.png)
 
-*График:* четыре среза (общий %, выживание hard-ловушек, попадание в API доменов, meta-путь). Пакет поднимает все четыре оси сразу — аргумент «поставить скиллы» не держится на одном удачном кейсе.
+*График:* четыре среза тех же баллов (общий %, hard-ловушки, домены, meta). Картинка не добавляет измерения. Повод ставить пакет — anti-hallucination и router, не этот радар.
 
 ---
 
@@ -43,7 +65,7 @@
 
 ![Bucket stacked](charts/mega-bucket-stacked.png)
 
-*График:* слева WITH — все Pass. Справа WITHOUT — Soft+Hard стопкой. Soft ≠ успех: это «чуть рядом, но мимо API / шаблона», что в коде всё равно даёт регрессии.
+*График:* слева WITH — все Pass на этой рубрике. Справа WITHOUT — Soft+Hard стопкой. Soft здесь — промах плана по must-say / шаблону. Код по этим планам не писали и не собирали.
 
 ![Radar](charts/mega-radar.png)
 
@@ -61,7 +83,7 @@
 
 ![History](charts/mega-history-rounds.png)
 
-*График:* WITH растёт (пакет стал полнее: DataFields, EmpScreen≠#683, домены, onboarding). WITHOUT на mega **не** улучшился — новые домены и meta не «интуитивны» из общего SS14. Ромбы — дельта в п.п.
+*График:* авторские проценты трёх раундов скоринга. Сдвиг WITH и WITHOUT между раундами может отражать правки пакета и перескоринг (DataFields, EmpScreen≠#683, домены, onboarding), а не только изменение агента. Ромбы — дельта этих баллов.
 
 ![Effectiveness overall](charts/effectiveness-overall.png)
 
@@ -77,7 +99,7 @@
 
 ![Heatmap](charts/mega-heatmap.png)
 
-*График:* каждая клетка — исход кейса. Верхний ряд (WITH) зелёный. Нижний — золото/красный. Красные столбы (E2, E8, E10, H5, H7–H10, H12, D3) — места, где скиллы буквально спасают от merge-ready галлюцинаций.
+*График:* каждая клетка — исход кейса в `scores-mega.json`. Верхний ряд (WITH) зелёный. Нижний — золото/красный. Красные столбы (E2, E8, E10, H5, H7–H10, H12, D3) — Hard у WITHOUT на строках anti-hallucination. Это баллы планов, не прогон merge.
 
 ---
 
@@ -101,11 +123,11 @@
 
 ![Delta per case](charts/mega-delta-per-case.png)
 
-*График:* лифт на каждом кейсе (WITH−WITHOUT). Минимум +50 (Soft у WITHOUT), часто +100 (Hard у WITHOUT). Нет кейса, где пакет мешал.
+*График:* разница баллов WITH−WITHOUT на каждом кейсе этого набора. Минимум +50 (Soft у WITHOUT), часто +100 (Hard у WITHOUT). Отрицательных дельт нет, потому что в набор не входили кейсы, где скилл неверен или вреден.
 
 ![Cumulative](charts/mega-cumulative.png)
 
-*График:* накопленные очки. Зазор растёт на H и D — чем дольше сессия на Fish-специфике, тем дороже отсутствие пакета.
+*График:* накопленные очки по порядку кейсов в этом наборе. Зазор на H и D — свойство этих ловушек в JSON, не измерение длины сессии.
 
 ---
 
@@ -113,7 +135,7 @@
 
 ![Trap inventory](charts/mega-trap-inventory.png)
 
-*График:* инвентарь провалов без скиллов. Hard-ловушки штучные, но смертельные; «missing domain API» массовый Soft — агент «знает жанр», не знает Fish/master имена.
+*График:* инвентарь Hard/Soft в планах WITHOUT по `scores-mega.json`. Hard — попадания в must-not; «missing domain API» — массовый Soft (план не называет имена Fish/master).
 
 ![Hard fails](charts/mega-hard-fails.png)
 
@@ -132,13 +154,17 @@
 
 ---
 
-## Почему нейронке и людям ставить пакет
+## Почему пакет имеет смысл
 
-1. **Измеримый lift** — не лозунг, а +50…+65 п.п. на одних и тех же промптах.  
-2. **Hard traps** — без пакета агент уверенно предлагает merge-ready вред (CVars, open PR as shipped, ForceSend).  
-3. **Новые домены** — expand не «для галочки»: без skill-текста API доменов почти не угадываются.  
-4. **Meta** — onboarding/changelog дают повторяемый путь после установки и после upstream merge.  
-5. **Дешевле контекста** — 100 узких скиллов + router вместо одной простыни и галлюцинаций.
+Повод ставить пакет — **anti-hallucination и router**, не дельта +65.2 п.п. в таблице выше.
+
+1. **Anti-hallucination и router.** Чёрный список и путь router → конкретный skill → Related → How to re-verify. Пакет просит открыть инвариант и перепроверить символ, а не дописывать Fish API по памяти.
+2. **Те же ловушки в планах WITHOUT** (гильзы «навсегда», open PR как shipped, `fish.pg_*`, выдуманный CI, `AddForceSend`) — содержание чеклиста. Список показывает, что скиллы запрещают явно. Он не доказывает прирост качества на 65 п.п.
+3. **Имена доменов** записаны в текстах скиллов (`PlantHarvestSystem`, `TryFlush`, `FaxSystem`, …). В планах WITHOUT на этих промптах их почти нет.
+4. **Meta** — onboarding и changelog описывают повторяемый путь после установки и после upstream merge.
+5. **Узкий контекст** — много коротких скиллов и router вместо одной простыни.
+
+Баллы mega (**100% / 34.8%, Δ +65.2 п.п.**) остаются в таблице как авторский скоринг этих 33 ловушек. Аргумент установки — пункт 1, не эта дельта.
 
 Сырые планы: [`raw/mega-with-skills.md`](raw/mega-with-skills.md), [`raw/mega-without-skills.md`](raw/mega-without-skills.md).  
 Числовые скоры: [`scores-mega.json`](scores-mega.json).  
@@ -148,13 +174,13 @@
 
 # Mega A/B after pack expand (33 cases) — English
 
-Same two agents, plan-only, after domain + onboarding + changelog + H1–H12 landed.
+Illustrative plan-only study. **Read «Оговорки методологии / Methodology caveats» above before the charts.** Same recorded scores; they are author scores on trap-shaped prompts, not a measured quality lift.
 
 | | WITH | WITHOUT | Δ |
 | --- | ---: | ---: | ---: |
 | **Mega 33** | **100.0%** | **34.8%** | **+65.2 pp** |
 | Pass/Soft/Hard | 33/0/0 | 0/23/10 | — |
 
-Charts above: overall, buckets, history, outcomes, heatmaps, per-case E/H/D/M, deltas, cumulative, trap inventory, hard-fail list, why-install radar axes.
+Charts above visualize `scores-mega.json` (round tables use `scores-round1.json` / `scores-round2.json`): overall, buckets, history, outcomes, heatmaps, per-case E/H/D/M, deltas, cumulative, trap inventory, hard-fail list, why-install axes. They are not a second measurement.
 
-**Bottom line for models and humans:** install the pack. Measured mega lift is **+65.2 percentage points**; hard traps and new domains are where general SS14 knowledge silently invents the wrong Fish APIs.
+**Why install:** anti-hallucination plus the router (router → skill → Related → re-verify). The +65.2 pp figure is the authors’ score gap on these traps. WITHOUT had no `skills/` and no Fish Station checkout, so the gap is not “the same agent inside the game repo without this pack”.

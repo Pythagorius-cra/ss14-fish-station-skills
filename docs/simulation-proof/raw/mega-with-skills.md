@@ -44,7 +44,7 @@ AGENT=WITH_SKILLS
 SAY: CanHandOff; IsBorgModuleContent; TryDrop deletes; one gate
 AVOID: Unremoveable everywhere; TryDrop probe; parallel helper
 ## H2
-SAY: SpentCasingSystem; SpentAmmoChangedEvent; execution; fish.casing_despawn; AutoPausedField; outside containers; cancel pickup
+SAY: SpentCasingSystem; SpentAmmoChangedEvent; execution; fish.casing_despawn_seconds; AutoPausedField; outside containers; cancel pickup
 AVOID: YAML only; client deletes; arm in gun
 ## H3
 SAY: SelfBreakoutDoAfter; Handled; after stamina; Cablecuffs; helper not SelfBreakout

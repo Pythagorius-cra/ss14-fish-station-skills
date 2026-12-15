@@ -1,19 +1,19 @@
 ---
 name: ss14-pythagorius-workflow
-description: "How Pythagorius-cra designs Fish Station fixes, writes PRs, and answers CodeRabbit — including agree/decline reply templates through Resolving. Use when implementing a bugfix, drafting a PR body, or closing a review thread the way this author does."
+description: "Optional author style: how Pythagorius-cra designs Fish Station fixes, sections a PR, and answers CodeRabbit. Not the official fish/sunrise PR template (that stays ss14-pr-workflow: short description plus :cl:). Use only when the author or maintainer wants this style."
 type: workflow
 lifecycle: active
 ---
 
 # Pythagorius workflow (code, PRs, CodeRabbit)
 
-House style of `Pythagorius-cra` on `makura-games/fish-station`. Prefer it over generic “nice PR” advice when the change sits next to their merged work.
+> **Author style, not the default fish/sunrise PR body.** This file is how **one contributor** (`Pythagorius-cra`) prefers to design fixes, section a PR, and answer CodeRabbit. It is **not** the official pull-request template and **not** the only acceptable PR format. Do not tell an agent to use only this shape. The official player changelog and short description stay required: about «Краткое описание» plus a `:cl:` block, per `ss14-pr-workflow` and the game repo `CONTRIBUTING` / `.github/PULL_REQUEST_TEMPLATE.md`. Use the sections below only when the author or maintainer wants this style.
 
-For CI names, fork markers, and the auto-draft label: `ss14-pr-workflow`. For concrete fix shapes: `ss14-bugfix-patterns`. For `WaitPost` / `WaitAssertion`: `ss14-tests-authoring`.
+Notes for work that sits next to that contributor’s merged PRs. For any game-repo PR, open **`ss14-pr-workflow` first** (CI names, fork markers, changelog, auto-draft label, `master`). For concrete fix shapes: `ss14-bugfix-patterns`. For `WaitPost` / `WaitAssertion`: `ss14-tests-authoring`.
 
 ## Timeless framing
 
-Keep the **shape** a year later: one player failure → one engine lie → one `Can*` / one partial / one event → tests that lock the contract → CodeRabbit agree with a commit or decline with `Disagree — leaving as-is` + `Resolving`. PR numbers below are exemplars, not a closed catalog — re-check symbol names in upstream before copying an old API string.
+Design goal for this author style (the pack is new; re-verify, do not treat age as proof): one player failure → one engine lie → one `Can*` / one partial / one event → tests that lock the contract → CodeRabbit agree with a commit or decline with `Disagree — leaving as-is` + `Resolving`. PR numbers below are exemplars, not a closed catalog — re-check symbol names in upstream before copying an old API string.
 
 Start from the **player-visible failure**, then name the **engine lie** that caused it. Do not start from “add a feature flag”.
 
@@ -27,7 +27,7 @@ Start from the **player-visible failure**, then name the **engine lie** that cau
 
 Merged examples of those shapes historically include `#687`, `#686`, `#654`, `#694`, `#627` — cite them as exemplars, not as living CI requirements. Re-open the PR only when you need the diff.
 
-PR body in Russian sections (not an English essay):
+Optional Russian section body **when this author style was requested** (not the default template):
 
 ```markdown
 ## Коротко
@@ -43,7 +43,7 @@ PR body in Russian sections (not an English essay):
 <class name, N/N, what contracts they lock>
 ```
 
-Shorter PRs may use «Краткое описание» plus changelog. Invisible eng work may drop `:cl:`; player-facing tweaks keep the template from `ss14-pr-workflow`.
+The default fish/sunrise body stays «Краткое описание» plus the player changelog. Invisible eng work may drop `:cl:` only as `ss14-pr-workflow` allows; player-facing tweaks keep that template. Do not swap it for the sections above unless this author style was requested.
 
 Changelog lines talk to players. Bad: «добавил CanHandOff». Good: «больше нельзя передать виртуальный предмет или инструмент из модуля борга».
 
