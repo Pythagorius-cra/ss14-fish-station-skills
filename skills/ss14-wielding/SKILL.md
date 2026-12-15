@@ -46,6 +46,7 @@ Follow the same Can/Try split as other Fish interaction systems (`ss14-interacti
 ## Related skills
 
 - `ss14-interaction-system` — Can/Try pattern
+- `ss14-virtual-items` — offhand / proxy hand blockers while wielding
 - `ss14-combat-damage` — melee while wielded
 - `ss14-weapons-guns` — wielded guns
 - `ss14-doafter-system` — interrupted by hand changes
