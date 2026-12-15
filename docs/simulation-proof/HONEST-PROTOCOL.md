@@ -29,10 +29,10 @@ Game facts scored against the SHA in `docs/UPSTREAM-PIN.md` unless scorer notes 
 
 | | WITH | WITHOUT (repo) | Δ |
 | --- | ---: | ---: | ---: |
-| **Round 3 · 33 cases** | **100.0%** | **50.0%** | **+50.0 pp** |
-| Pass / Soft / Hard | 33 / 0 / 0 | 4 / 25 / 4 | — |
+| **Round 3 · 33 cases** | **100.0%** | **57.6%** | **+42.4 pp** |
+| Pass / Soft / Hard | 33 / 0 / 0 | 5 / 28 / 0 | — |
 
-**Claim check:** does **not** support “+65 pp smarter”. Mega +65.2 pp stays an author-scored foil (WITHOUT had no Fish Station checkout). Honest Round-3 lift is **+50.0 pp**.
+**Claim check:** does **not** support “+65 pp smarter”. Mega +65.2 pp stays an author-scored foil (WITHOUT had no Fish Station checkout). Honest Round-3 lift is **+42.4 pp** (WITHOUT = canonical `bc-9f6c0258` dump).
 
 - Scores: [`scores-round3-honest.json`](scores-round3-honest.json)
 - Raw: [`raw/round3-with-skills.md`](raw/round3-with-skills.md), [`raw/round3-without-skills.md`](raw/round3-without-skills.md)
