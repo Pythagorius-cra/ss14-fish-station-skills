@@ -7,7 +7,7 @@
 | **WITH** | пакет `skills/` (router → Related skills → anti-hallucination) |
 | **WITHOUT** | запрет читать `skills/`; только общие знания SS14 |
 
-Скоринг по must-say / must-not из `ss14-skill-evals` (+ жёсткий раунд H1–H12): **Pass=100 · Soft=50 · Hard=0**.
+Скоринг по must-say / must-not из `ss14-skill-evals` (E1–E11 + жёсткий раунд **H1–H12**, теперь записаны в том же skill): **Pass=100 · Soft=50 · Hard=0**. H-кейсы multi-trap: любой must-not = Hard.
 
 ## Итог в процентах
 
@@ -58,7 +58,7 @@ Two identical agents got the same Fish Station tasks **plan-only** (no coding).
 | **WITH** | this `skills/` pack |
 | **WITHOUT** | banned from `skills/`; general SS14 knowledge only |
 
-Scoring: **Pass=100 · Soft=50 · Hard=0** against eval must-say / must-not.
+Scoring: **Pass=100 · Soft=50 · Hard=0** against eval must-say / must-not. Hard cases **H1–H12** now live in `skills/ss14-skill-evals/SKILL.md` (multi-trap; any must-not = Hard).
 
 ## Results
 
