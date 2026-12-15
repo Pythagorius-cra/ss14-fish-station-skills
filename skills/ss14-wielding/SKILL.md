@@ -77,7 +77,6 @@ After unequip/stun/cuff changes, ensure `UnwieldAll` (or forced `TryUnwield`) st
 - `ss14-combat-damage` — melee while wielded
 - `ss14-weapons-guns` — wielded guns / GunWieldBonus
 - `ss14-doafter-system` — interrupted by hand changes
-- `ss14-virtual-items` — hand blockers while wielding
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — popup API preference
 
