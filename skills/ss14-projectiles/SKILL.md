@@ -9,21 +9,28 @@ lifecycle: active
 
 `SharedProjectileSystem` owns projectile embed/hit/shooter helpers. `SharedGunSystem` spawns shots, sets `ProjectileComponent.Weapon`, calls `SetShooter`, and raises `ProjectileShotEvent`. Hitscan cartridges are different — they may never spawn a `ProjectileComponent`.
 
-## Source of truth
+## Timeless rules
 
-| Path | Role |
+1. Set shooter with `SetShooter`; prefer user over gun when user is non-null.
+2. Raise `ProjectileShotEvent` only for actual projectile entities — not hitscan that never spawned one.
+3. Keep hitscan / artillery on their own systems — bluespace artillery is not `SharedGunSystem`.
+4. Gate client `Del` of projectiles/casings with server authority patterns (`ss14-weapons-guns`, `ss14-netcode-system`).
+5. Prefer `PopupEntity` for player-facing fails.
+
+## How to re-verify
+
+| Piece | Path / search |
 | --- | --- |
-| `Content.Shared/Projectiles/SharedProjectileSystem.cs` | Projectile sim |
-| `Content.Shared/_Starlight/Weapon/SharedProjectileSystem.Starlight.cs` | Starlight partial |
-| `Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.cs` | Shot spawn path |
-| Hitscan / cartridge comps | `HitScanCartridgeAmmoComponent` |
-| `Content.Server/_Fish/Artillery/BluespaceArtillerySystem.cs` | Fish artillery ≠ guns |
-| `Content.Server/_Sunrise/BluespaceArtillery/BluespaceArtilleryDesignatorSystem.cs` | Designator |
-| `Content.Shared/_Sunrise/BluespaceArtillery/BluespaceArtilleryDesignatorComponent.cs` | Designator data |
+| Projectile sim | `Content.Shared/Projectiles/SharedProjectileSystem.cs` — `SetShooter`, `EmbedDetach`, `DetachAllEmbedded` |
+| Starlight partial | `Content.Shared/_Starlight/Weapon/SharedProjectileSystem.Starlight.cs` |
+| Gun shot path | `Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.cs` — `AttemptShoot`, `Shoot`, `SetShooter`, `ProjectileShotEvent` |
+| Hitscan / cartridge | `rg HitScanCartridge\|CartridgeAmmo Content.Shared/Weapons` |
+| Fish artillery | `Content.Server/_Fish/Artillery/BluespaceArtillerySystem.cs` |
+| Designator | `Content.Server/_Sunrise/BluespaceArtillery/`, `Content.Shared/_Sunrise/BluespaceArtillery/` |
+| Events | `ProjectileHitEvent`, `BeforeProjectileHitEvent`, `ProjectileReflectAttemptEvent`, `ProjectileShotEvent` |
+| Artillery tests | `rg BluespaceArtillery Content.IntegrationTests/Tests/_Fish` |
 
-## Public API
-
-From `SharedProjectileSystem`:
+## Public API (shape — re-read signatures)
 
 ```csharp
 public void EmbedDetach(EntityUid uid, EmbeddableProjectileComponent? component, EntityUid? user = null)
@@ -31,25 +38,19 @@ public void DetachAllEmbedded(Entity<EmbeddedContainerComponent> container)
 public void SetShooter(EntityUid id, ProjectileComponent component, EntityUid shooterId)
 ```
 
-Events: `ProjectileReflectAttemptEvent`, `ProjectileHitEvent`, `BeforeProjectileHitEvent`, `ProjectileShotEvent` (raised by gun system on the projectile).
-
-Gun path after spawn: `EnsureComp<ProjectileComponent>`, set `Weapon` to gun uid, `SetShooter` to user (or gun if no user), `SetWorldRotation`, raise `ProjectileShotEvent`, `Physics.SetLinearVelocity` so the projectile keeps shooter velocity.
-
-## Fish-specific notes
-
-PR #655 changed bluespace artillery timing/laser scale — tests `FishBluespaceArtilleryDesignatorTimingTest`, `FishBluespaceArtilleryConsolePresetsTest`. Artillery is **not** `SharedGunSystem`. Spent casings: `SpentCasingSystem` subscribes to cartridge types; caseless client `Del` is gated with `_netManager.IsServer` (`ss14-weapons-guns`, `ss14-netcode-system`).
+Gun path after spawn (re-read current code): ensure projectile comp, set `Weapon`, `SetShooter`, raise `ProjectileShotEvent`, inherit velocity via physics helpers as the gun system does.
 
 ## MUST
 
-1. Set shooter with `SetShooter`; prefer user over gun when user is non-null.
-2. Raise `ProjectileShotEvent` only for actual projectile entities.
-3. Keep hitscan / artillery on their own systems.
+1. `SetShooter` with correct identity.
+2. `ProjectileShotEvent` only for real projectiles.
+3. Separate hitscan / artillery ownership.
 
 ## MUST NOT
 
-1. Raising `ProjectileShotEvent` for a hitscan that never spawned a projectile.
+1. Raising `ProjectileShotEvent` for hitscan with no projectile entity.
 2. Setting shooter to the gun when user is non-null.
-3. Predicting `Del` of projectiles/casings on the client when server already gates deletion.
+3. Predicting `Del` of projectiles/casings when server already gates deletion.
 
 ## Related skills
 
@@ -60,12 +61,6 @@ PR #655 changed bluespace artillery timing/laser scale — tests `FishBluespaceA
 - `ss14-tests-authoring` — Fish artillery tests
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — do not invent projectile APIs
-
-## Notes for agents
-
-- Hitscan cartridges still raise spent events without always spawning `ProjectileComponent`.
-- Artillery timing tests are Fish-specific — do not “fix” them inside `SharedGunSystem`.
-- Cross-link `ss14-weapons-guns` for spent/eject ownership.
 
 ## Antipatterns
 

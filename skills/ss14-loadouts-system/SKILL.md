@@ -1,6 +1,6 @@
 ---
 name: ss14-loadouts-system
-description: "roleLoadout, loadoutGroup, and loadout prototypes, plus Fish IPC role-module prototypes. Use when changing what a job or species spawns with."
+description: "roleLoadout, loadoutGroup, and loadout prototypes for job/species gear. Use when changing what a job or species spawns with. Open #683 IPC role_loadouts are not master."
 type: knowledge
 lifecycle: active
 ---
@@ -9,66 +9,64 @@ lifecycle: active
 
 The preference graph is three prototype layers: `roleLoadout` → `loadoutGroup` → `loadout`. Selected player data is `RoleLoadout` (not a mob component). Clothing gear helpers also exist on `Content.Shared/Clothing/LoadoutSystem.cs`. IPC modules are **not** clothing loadout groups (`ss14-ipc-borg-modules`).
 
-## Source of truth
+## Timeless rules
 
-| Path | Role |
+1. Validate selections with `EnsureValid` / `IsValid` before spawn equip.
+2. Keep hidden jobs on `startingGear` when `setPreference: false`; do not invent editor loadouts for `editorHidden` departments unless shown in preferences.
+3. Use Fish id prefixes for new Fish loadout prototypes; do not edit vanilla groups for Fish-only gear.
+4. **Open `#683`**: ERT/NukeOps IPC **role_loadout** prototypes / sealed battery are not master. Confirm file existence before citing. Basic Sec/Med IPC HUD grants on master (`FishIpcJobModuleSystem`) are a different story — draft skill `ss14-fish-ipc-role-modules`.
+5. `RoleLoadout.Points` is not IPC battery charge.
+
+## How to re-verify
+
+| Piece | Path / search |
 | --- | --- |
-| `Content.Shared/Preferences/Loadouts/RoleLoadoutPrototype.cs` | Role → groups |
-| `Content.Shared/Preferences/Loadouts/RoleLoadout.cs` | Selected loadout data |
-| `Content.Shared/Preferences/Loadouts/LoadoutGroupPrototype.cs` | Group options |
-| `Content.Shared/Preferences/Loadouts/LoadoutPrototype.cs` | One item option |
-| `Content.Shared/Preferences/Loadouts/Loadout.cs` | Selected entry |
-| `Content.Shared/Preferences/Loadouts/Effects/*.cs` | Species/sex/job/points effects |
-| `Content.Shared/Clothing/LoadoutSystem.cs` | Equip helpers |
-| `Content.Shared/_Sunrise/Loadouts/LoadoutSystem.Sunrise.cs` | Sunrise |
-| `Content.Server/_Sunrise/SponsorLoadout/SponsorLoadoutSystem.cs` | Sponsor loadouts |
-| `Content.IntegrationTests/Tests/_Fish/Loadouts/FishCentcommMedicalDoctorPdaTest.cs` | Fish PDA test (#656) |
+| Role → groups | `Content.Shared/Preferences/Loadouts/RoleLoadoutPrototype.cs` |
+| Selected data | `RoleLoadout.cs`, `Loadout.cs` |
+| Groups / options | `LoadoutGroupPrototype.cs`, `LoadoutPrototype.cs` |
+| Effects | `Content.Shared/Preferences/Loadouts/Effects/` — species/sex/job/points/group |
+| Equip helpers | `Content.Shared/Clothing/LoadoutSystem.cs` |
+| Sunrise / sponsor | `Content.Shared/_Sunrise/Loadouts/`, `Content.Server/_Sunrise/SponsorLoadout/` |
+| Fish PDA test | `Content.IntegrationTests/Tests/_Fish/Loadouts/` |
+| IPC module host (≠ clothing) | `FishIpcModuleHost` / `ss14-ipc-borg-modules` |
+| Open `#683` types | `rg FishIpcRoleModuleLoadout\|role_loadouts Content.Shared Content.Server Resources` on `master` |
+| Master job HUD grants | `Content.Server/_Fish/Ipc/FishIpcJobModuleSystem.cs` |
 
-## Public API
-
-From `RoleLoadout`:
+## Public API (shape — re-read signatures)
 
 ```csharp
 public RoleLoadout Clone()
 public void EnsureValid(HumanoidCharacterProfile profile, ICommonSession session, IDependencyCollection collection, string[] sponsorPrototypes)
-public void SetDefault(HumanoidCharacterProfile? profile, ICommonSession? session, IPrototypeManager protoManager, string[] sponsorPrototypes, bool force = false)
-public bool IsValid(HumanoidCharacterProfile profile, ICommonSession? session, ProtoId<LoadoutPrototype> loadout, IDependencyCollection collection, string[] sponsorPrototypes, out FormattedMessage? reason)
+public void SetDefault(/* ... */)
+public bool IsValid(/* ... */, out FormattedMessage? reason)
 public bool AddLoadout(ProtoId<LoadoutGroupPrototype> selectedGroup, ProtoId<LoadoutPrototype> selectedLoadout, IPrototypeManager protoManager)
-public bool RemoveLoadout(ProtoId<LoadoutGroupPrototype> selectedGroup, ProtoId<LoadoutPrototype> selectedLoadout, IPrototypeManager protoManager)
+public bool RemoveLoadout(/* ... */)
 ```
-
-`RoleLoadoutPrototype.Groups` is `List<ProtoId<LoadoutGroupPrototype>>`, optional `Points`, optional `NameDataset`, `CanCustomizeName`. `minLimit` on a group makes an item mandatory. Effects include `SpeciesLoadoutEffect`, `SexLoadoutEffect`, `JobRequirementLoadoutEffect`, `PointsCostLoadoutEffect`, `GroupLoadoutEffect`.
-
-## Fish-specific notes
-
-IPC modules install into `FishIpcModuleHost` (`maxModules: 4`, tag `FishIpcModule`) — not a clothing slot. **PR #683** (`FishIpcRoleModuleLoadoutPrototype`, ERT/NukeOps `role_loadouts.yml`) is **not merged**. Do not describe those role loadouts as master behavior. Check whether `Content.Shared/_Fish/Ipc/FishIpcRoleModuleLoadoutPrototype.cs` exists before citing it. `FishIpcModuleEmpScreen` entity is in `modules.yml`; job-specific grant of that module is the open PR. Fish job gear must not be added only under Sunrise sponsor loadouts. Do not claim open `#681` as merged either.
 
 ## MUST
 
-1. Validate selections with `EnsureValid` / `IsValid` before spawn equip.
-2. Keep hidden jobs on `startingGear` when `setPreference: false`; do not invent editor loadouts for `editorHidden` departments unless shown in preferences.
-3. Use Fish id prefixes for new Fish loadout prototypes.
+1. Validate with `EnsureValid` / `IsValid`.
+2. Keep Fish gear on Fish prototypes / startingGear as appropriate.
+3. Distinguish clothing loadouts from IPC module inserts.
 
 ## MUST NOT
 
-1. Describing `#683` IPC role-module loadouts as master.
+1. Describing `#683` IPC role-module loadouts / sealed battery as master.
 2. Spawning a module via `startingGear` and also inserting into `FishIpcModuleHost` (duplicate reject).
-3. Treating `RoleLoadout.Points` as IPC battery charge (`FishIpc.drainPerSecond` is separate).
+3. Mixing sponsor Sunrise paths into required Fish job gear without reading those systems.
 
 ## Related skills
 
-- `ss14-fish-ipc-role-modules` — OPEN PR #683 draft
+- `ss14-fish-ipc-role-modules` — OPEN PR `#683` draft
 - `ss14-preferences` — profiles / spawn
-- `ss14-ipc-borg-modules` — module host
+- `ss14-ipc-borg-modules` — module host + job HUD grants
 - `ss14-clothing` — inventory equip
 - `ss14-species` — species loadout effects
 - `ss14-yaml-prototypes` — prototype ids
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — open PR claims
-- `ss14-skill-evals` — router eval scenarios
 
 ## Antipatterns
 
 - Pointing a Fish `roleLoadout` at a vanilla `loadoutGroup` and editing that vanilla group.
-- Raising `maxModules` in YAML without updating enforcement constants.
-- Mixing sponsor Sunrise paths into required Fish job gear.
+- Raising IPC `maxModules` here — that belongs on the module host / tests.

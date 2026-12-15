@@ -9,9 +9,17 @@ lifecycle: active
 
 Server `Content.Server/Mapping/MappingSystem.cs` owns **autosave** (`ToggleAutosave`, CVars `AutosaveEnabled` / `AutosaveInterval` / `AutosaveDirectory`). Client `Content.Client/Mapping/MappingSystem.cs` is the editor companion — it is **not** the authoritative saver. Map id renames on load go through `Content.Server/Maps/MapMigrationSystem.cs`.
 
-CI: `.github/workflows/validate_mapfiles.yml`, map renderer `.github/workflows/build-map-renderer.yml` / project `Content.MapRenderer`. Do not hand-edit a generated render and treat it as source.
+CI: `.github/workflows/validate_mapfiles.yml`, map renderer `.github/workflows/build-map-renderer.yml` / project `Content.MapRenderer`. Do not hand-edit a generated render and treat it as source. Re-`rg name:` under `.github/workflows` if workflow filenames move.
 
-## Transparent tiles (Fish `#318`)
+## Timeless rules
+
+1. Authoritative map save is **server** MappingSystem — not the client editor alone.
+2. Transparent empty cells may overlap grids; dense `FullTileMask` blockers restore collision.
+3. Tile id strings are persisted in map files — renames need `MapMigrationSystem`.
+4. Transparent collision is not an FTL or atmos seal mechanic (`PreventFTLComponent` is separate).
+5. Grid welding produces a saved layout only after merge — do not ship “two grids + note”.
+
+## Transparent tiles (Fish)
 
 `ContentTileDefinition` (`Content.Shared/Maps/ContentTileDefinition.cs`) exposes `EnableGridCollision` (YAML `enableGridCollision`, default `true`). Fish tile:
 
@@ -75,6 +83,7 @@ Integration coverage for transparent tiles: `TransparentTileGridCollisionTest` (
 - `ss14-doors` — DoorSystem and bolts (closed airlock as dense blocker)
 - `ss14-ecs-systems` — EntitySystem order, EntityQuery, _Fish partials, Try/Can/Do
 - `ss14-skill-router` — symptom → skill entry map
+- `ss14-anti-hallucination` — FloorTransparent naming / FTL myths
 - `ss14-pythagorius-workflow` — PR body shape, Can* gates, CodeRabbit agree/decline templates
 
 ## Antipatterns
