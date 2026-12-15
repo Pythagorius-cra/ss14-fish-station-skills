@@ -21,6 +21,22 @@ CorporateLawPrototype articles (+ circumstances)
 
 There is **no** separate `CalculatedSentence` type — it is an `int` field on `CriminalCase`. Breakdown lines are `List<SentenceBreakdownEntry>`.
 
+## Timeless rules
+
+1. One sentence calculator for every UI that shows prison time — PDA and console must read the same field.
+2. Articles/circumstances live in prototypes; do not hardcode minutes in UI code.
+3. Prefer `PopupEntity` for record/UI fails (obsolete `PopupClient` / `PopupPredicted`).
+4. `#625` is an exemplar of unification, not a license to invent a second calculator.
+
+## How to re-verify
+
+| Piece | Path / search |
+| --- | --- |
+| Shared calculator | `Content.Shared/_Sunrise/CriminalRecords/Systems/SharedSunriseCriminalRecordsSystem.cs` — `CalculateSentence` |
+| Case fields | `Content.Shared/_Sunrise/CriminalRecords/CriminalCase.cs` — `CalculatedSentence` |
+| Server records | `Content.Server/_Sunrise/CriminalRecords/Systems/SunriseCriminalRecordsSystem.cs` |
+| Cue | `rg CalculateSentence Content.Shared/_Sunrise/CriminalRecords` |
+
 ## Source of truth
 
 | Role | Path |

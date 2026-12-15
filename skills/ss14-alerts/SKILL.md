@@ -16,6 +16,22 @@ lifecycle: active
 
 Do not clear station codes by deleting `AlertsComponent`, and do not draw free-floating HUD widgets that ignore `AlertsComponent`.
 
+## Timeless rules
+
+1. HUD icons and station alert **levels** are different systems — never use one API to clear the other.
+2. Additional Fish levels (`FishNadzor`) stay non-selectable flags unless product explicitly changes that.
+3. Prefer `PopupEntity` for player-facing alert fails (obsolete `PopupClient` / `PopupPredicted`).
+4. Re-read prototypes after YAML renames; do not freeze alert ids from memory.
+
+## How to re-verify
+
+| Piece | Path / search |
+| --- | --- |
+| HUD alerts | `Content.Shared/Alert/AlertsSystem.cs` — `ShowAlert`, `ClearAlert` |
+| Station levels | `Content.Shared/AlertLevel/AlertLevelSystem.cs` — `SetLevel`, `TrySetAdditionalLevel` |
+| FishNadzor level | `Resources/Prototypes/_Fish/ObrNadzor/alert_levels.yml` |
+| Split cue | `rg ShowAlert Content.Shared/Alert` vs `rg TrySetAdditionalLevel Content.Shared/AlertLevel` |
+
 ## Source of truth (HUD)
 
 | Path | Role |

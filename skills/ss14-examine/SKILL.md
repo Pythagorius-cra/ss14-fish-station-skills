@@ -9,6 +9,22 @@ lifecycle: active
 
 `ExamineSystemShared` owns range checks and examine message aggregation. Subscribers add lines via `ExaminedEvent` (`PushText` / `PushMarkup` / groups). Verbs that only show info should still respect `CanExamine`.
 
+## Timeless rules
+
+1. Info-only verbs still honor `CanExamine` / range — do not bypass with a raw verb that always shows secrets.
+2. Detail/secret lines gate on `IsInDetailsRange` (or the event’s equivalent), not on “client always knows”.
+3. Fish visor **protection** is not examine text — do not confuse `VisorSystem` with `ExaminedEvent` subscribers.
+4. Prefer `PopupEntity` for examine fails that need a popup (obsolete `PopupClient` / `PopupPredicted`).
+
+## How to re-verify
+
+| Piece | Path / search |
+| --- | --- |
+| Core API | `Content.Shared/Examine/ExamineSystemShared.cs` — `CanExamine`, `ExaminedEvent` |
+| Groups | `ExamineSystemShared.Group.cs` |
+| Fish subscribers | `rg ExaminedEvent Content.Shared/_Fish Content.Server/_Fish` |
+| Cue | `rg public bool CanExamine Content.Shared/Examine` |
+
 ## Source of truth
 
 | Path | Role |

@@ -19,6 +19,22 @@ ServerDbContext (+ Model.Fish.cs)
   → gated by fish.achievements.* CVars (not schema)
 ```
 
+## Timeless rules
+
+1. Most gameplay knobs are CVars/prototypes — add a migration only for data that must survive process exit.
+2. Always ship **Sqlite + Postgres** migration pairs for the same schema change.
+3. Fish tables belong under Fish/DB partials — do not bolt Fish columns onto Sunrise likes tables.
+4. Persistence CVars gate writes; they are not a substitute for a missing table.
+
+## How to re-verify
+
+| Piece | Path / search |
+| --- | --- |
+| Fish model | `Content.Server.Database/_Fish/Model.Fish.cs` |
+| Migration dirs | `Content.Server.Database/Migrations/Sqlite/`, `.../Postgres/` |
+| Achievements APIs | `Content.Server/_Fish/Database/ServerDbBase.Achievements.cs` |
+| Cue | `rg fish_achievement_progress Content.Server.Database` |
+
 ## Source of truth
 
 | Piece | Path |
