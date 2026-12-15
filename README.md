@@ -1,136 +1,125 @@
-# SS14 Fish Station Agent Skills
+# Скиллы для агентов Fish Station (SS14)
 
-Skills for agents working on Space Station 14 / Fish Station / RobustToolbox.
+Это **готовые инструкции для ИИ-агента** (Cursor / Claude / и т.п.), чтобы он правил код Fish Station / Space Station 14 как человек, знакомый с форком.
 
-Checked against `makura-games/fish-station` `master` and the RobustToolbox commit pinned in that repo's `.gitmodules` (`36905986f6809420dbc78168fc494f91723d356b`). Fork context is `Pythagorius-cra/fish-station-mane`. Examples are file paths, methods, prototypes, and PRs that are on that master unless the skill says the PR is still open.
+Внутри папки `skills/` — около 90 файлов. Каждый файл про одну тему: руки, гильзы, PR, CodeRabbit, атмосферу, консоль надзора и т.д.
 
-Fish-specific code lives under `_Fish`. Vanilla edits use `Fish-edit` or `Fish-start` / `Fish-end`. New entity ids start with `Fish` and set `suffix: Fish`. Open PRs are not described as shipped. `#681` (`FishNpcBrain`) and `#683` (ERT/NukeOps IPC role modules and a sealed battery) are open. `#734` did not merge.
+Тебе **не нужно** собирать игру и ставить .NET. Нужно только скопировать папку.
 
-## Start here
+---
 
-- `ss14-skill-router` — symptom → which skill to open first
-- `ss14-anti-hallucination` — known false claims (fake CI names, wrong casing APIs, open PRs as shipped, `fish.pg_*`, obsolete popups)
-- `ss14-skill-evals` — self-check scenarios (hand offer, casings, CodeRabbit, nadzor TTS, `#681`/`#683`)
-- `ss14-pythagorius-workflow` — Russian PR body shape + CodeRabbit agree/decline templates through Resolving
+## Установка (очень просто)
 
-Draft skills (open PRs — **not** on master):
+### Куда копировать
 
-- `ss14-fish-npc-brain` — `#681` FishNpcBrain Assault/Defense
-- `ss14-fish-ipc-role-modules` — `#683` role IPC grants / sealed battery
+| Твой агент | Куда положить содержимое `skills/` |
+| --- | --- |
+| **Cursor** | в проект: `.cursor/skills/` |
+| **Claude Code** | в проект: `.claude/skills/` |
+| Другой агент | обычно `.agents/skills/` |
 
-## Workflow
+### Шаги
 
-- `ss14-pythagorius-workflow` — how Pythagorius-cra frames bugs, writes Russian PR bodies, picks one `Can*` gate, and answers CodeRabbit (agree + commit, or `Disagree — leaving as-is` / `Resolving`)
-- `ss14-pr-workflow` — PRs into `master`, changelog, YAML linter, Build & Test Debug, CodeRabbit, label `🍄 автодрафт: нужны исправления`
-- `ss14-ecs-systems` — `EntitySystem` order, `EntityQuery` injection, `_Fish` partials, Try/Can/Do
-- `ss14-bugfix-patterns` — merged fixes from `#687`, `#686`, `#654`, and `#694`
-- `ss14-tests-authoring` — `WaitPost` / `WaitAssertion`, Fish integration test names
-- `ss14-yaml-prototypes` — English YAML fallbacks, `ent-` keys, construction graphs
-- `ss14-localization` — `en-US` and `ru-RU`, `.suffix = Fish`
-- `ss14-prediction-system` — `IGameTiming`, obsolete popups, `RandomPredictedSystem`
-- `ss14-cvars-system` — `FishCVars` (`fish.*`) and separate `FishCCVars` (`pg.*` for Performance Guardian)
-- `ss14-databases-migrations` — `fish_achievement_progress` and the Sqlite/Postgres pair
+1. Скачай этот репозиторий (кнопка **Code → Download ZIP**) или сделай `git clone`.
+2. Открой папку **`skills`**.
+3. Скопируй **все** папки из `skills` (типа `ss14-skill-router`, `ss14-pr-workflow`, …) в каталог из таблицы выше.
+4. Если агент уже был открыт — перезапусти чат / перезагрузи skills.
+5. Напиши агенту: **«открой скилл ss14-skill-router»**.
 
-Skills cross-link each other under **Related skills**. Follow those links when a system touches another (hand offer → virtual items → ObrNadzor session blockers, spent casings → guns → CVars → tests, and so on).
+Готово.
 
-## Hands, combat, items
+### Проверка
 
-- `ss14-interaction-system` — `HandOfferSystem.CanHandOff`
-- `ss14-virtual-items` — `VirtualItemComponent`, `UnremoveableComponent`, borg hands
-- `ss14-doafter-system` — `TryStartDoAfter` and cuff breakout
-- `ss14-verbs` — `GetVerbsEvent<AlternativeVerb>`
-- `ss14-examine` — `ExamineSystemShared`
-- `ss14-weapons-guns` — `SetCartridgeSpent`, caseless `Del`, execution shots
-- `ss14-combat-damage` — `DamageableSystem.TryChangeDamage`, `DisarmedEvent`
-- `ss14-projectiles` — `ProjectileShotEvent`, bluespace artillery tests
-- `ss14-wielding` — `SharedWieldableSystem`
-- `ss14-throwing` — `ThrowingSystem.TryThrow` and casing eject
-- `ss14-explosions` — `ExplosionSystem.QueueExplosion`
-- `ss14-emp` — `SharedEmpSystem` and `FishIpcModuleEmpScreen`
-- `ss14-status-effects` — `StatusEffectsSystem` and `StatusEffectNew`
-- `ss14-buckle` — `SharedBuckleSystem` versus pulling
-- `ss14-stacks` — `SharedStackSystem` and material storage
-- `ss14-storage` — storage insert versus hands, borg modules, and IPC hosts
-- `ss14-clothing` — inventory slots and Fish visors
-- `ss14-implants` — `SharedImplanterSystem`
-- `ss14-paper` — `PaperSystem`, nuke codes, traitor codes
+Спроси агента: *«Какой скилл открыть, если нельзя передать предмет из рук?»*  
+Он должен указать что-то вроде `ss14-interaction-system` / `ss14-virtual-items`.
 
-## Body, medical, chemistry
+### Важно
 
-- `ss14-medical` — health analyzer, IPC welding heal, Starlight surgery UI
-- `ss14-body` — `BodySystem` and surgery organs
-- `ss14-chemistry` — `SharedSolutionContainerSystem`, `ReactionPrototype`
-- `ss14-fluids` — `SharedPuddleSystem`
-- `ss14-temperature` — `TemperatureSystem` versus atmos hotspots and `minTemp`
-- `ss14-species` — `SpeciesPrototype`, `ExcludeFromRandomSpecies`, IPC respirator
-- `ss14-ipc-borg-modules` — `FishIpcModuleHost` (`maxModules: 4`) versus `BorgModuleComponent`
-- `ss14-cloning` — `CloningSystem` and mind transfer
-- `ss14-polymorph` — `PolymorphSystem` versus kitsune transform
-- `ss14-zombies` — `SharedZombieSystem`
+- Это **не** замена скиллов внутри репозитория игры `makura-games/fish-station`. Там свои `.agents/skills`. Этот репозиторий — отдельный пакет: копируешь руками.
+- Скиллы с пометкой **draft** / PR `#681`, `#683` — ещё **не** в master игры. Не считай их уже залитыми.
 
-## Station systems
+### С чего начать агенту
 
-- `ss14-atmos-system` — `AtmosphereSystem` partials, vents, air alarms, grid welding
-- `ss14-power-apc` — `ApcSystem`, `MaxLoad`, ObrNadzor blackout
-- `ss14-shuttles` — `CanFTL`, docking, `ObrCallSystem`
-- `ss14-construction` — `constructionGraph`, flatpacks
-- `ss14-research` — `TechnologyDatabaseComponent`, `SharedResearchSystem`
-- `ss14-lathe` — `SharedLatheSystem.CanProduce`
-- `ss14-cargo` — `CargoSystem` funds/bounties/telepad and CentComm supply
-- `ss14-vending` — `SharedVendingMachineSystem` eject and restock
-- `ss14-access` — `AccessReaderSystem.IsAllowed`
-- `ss14-doors` — `DoorSystem` and bolts
-- `ss14-device-linking` — signals versus pipes and power
-- `ss14-wires` — `SharedWiresSystem` and the IPC wire-interface module
-- `ss14-mapping` — `MappingSystem`, `FloorTransparent`, `enableGridCollision`
-- `ss14-subfloor` — `SubFloorHideSystem`
-- `ss14-salvage` — salvage magnet/expeditions and `ExpeditionMobSystem`
-- `ss14-npc-system` — HTN on master. `FishNpcBrain` (`#681`) is not merged
-- `ss14-fish-npc-brain` — draft for `#681` (do not treat as shipped)
+| Скилл | Зачем |
+| --- | --- |
+| `ss14-skill-router` | «Что открыть по симптому» |
+| `ss14-anti-hallucination` | Что агенту нельзя выдумывать |
+| `ss14-pythagorius-workflow` | Как писать PR и отвечать CodeRabbit |
+| `ss14-pr-workflow` | CI, changelog, ветка `master` |
 
-## Network, presentation, UI
+---
 
-- `ss14-netcode-system` — `AutoNetworkedField`, `Dirty`, `DirtyField`
-- `ss14-pvs-system` — `PvsSystem`, `ExpandPvsEvent`, `PvsOverrideSystem.AddForceSend`
-- `ss14-physics-system` — `PreventCollideEvent`, shoves, throwing
-- `ss14-audio-system` — `PlayPvs`, `PlayPredicted`, `PlayGlobal`, `nadzor.ogg`
-- `ss14-graphics-system` — `Appearance.SetData`, Fish bloom and vision overlays
-- `ss14-ui-hud` — BUI, XAML, CRT CVars, EUI
-- `ss14-alerts` — mob alerts versus station alert levels
-- `ss14-obr-nadzor` — hub for oversight console `#627` (observe, takeover, blackout, TTS-off text)
-- `ss14-actions` — `AddAction` / `RemoveAction`, including ObrNadzor `ReleaseAction`
-- `ss14-announcements-system` — ObrNadzor sound, delayed radio text, TTS left off
-- `ss14-speech-tts` — `SpeechSystem`, radio, Sunrise TTS
-- `ss14-jukebox` — `JukeboxSystem` and `JukeboxPrototype` (`#584`)
-- `ss14-holopad` — `HolopadSystem` and `RemoteHolopadSystem`
-- `ss14-surveillance` — `SurveillanceCameraSystem` versus the nadzor eye
-- `ss14-gravity` — `SharedGravitySystem` and `BreakOnWeightlessMove`
+## Как пользоваться
 
-## Rules, jobs, admin
+1. Есть баг → `ss14-skill-router`.
+2. Открой указанный скилл → читай **MUST** / **MUST NOT**.
+3. Дальше иди по ссылкам **Related skills**.
+4. Перед странным «фактом» глянь `ss14-anti-hallucination`.
+5. Делаешь PR → `ss14-pythagorius-workflow` + `ss14-pr-workflow`.
 
-- `ss14-mind` — `SharedMindSystem`, objectives, animal objectives
-- `ss14-game-rules` — `GameTicker`, antag selection, planet war, DM arena
-- `ss14-ghost-roles` — `GhostRoleSystem` and `forceghostrole` (`#309`)
-- `ss14-loadouts-system` — `roleLoadout` graph. IPC job grants from `#683` are not merged
-- `ss14-fish-ipc-role-modules` — draft for `#683` role grants / sealed battery
-- `ss14-preferences` — `HumanoidCharacterProfile`
-- `ss14-criminal-records` — shared sentence math from `#625`, `corplaw.yml`
-- `ss14-achievements` — prototypes, CVars, `AchievementSystem`
-- `ss14-admin` — admin flags, aghost CVars, EORG popup
-- `ss14-performance-guardian` — `PgLoadClassifier` and the admin window (`#321`)
-- `ss14-mechs` — `MechSystem.Fish.cs` and the Fish mech tests
-- `ss14-pai` — `PAISystem` and `SyndicatePaiSystem` (`#333`, `#371`)
-- `ss14-nuke` — `NukeSystem`
-- `ss14-blood-cult` — `BloodCultRuleSystem` (`#368`, `#489`)
-- `ss14-xenoarchaeology` — `SharedXenoArtifactSystem`
-- `ss14-anomaly` — `AnomalySystem` and effect systems
+---
 
-## Not a separate skill
+## Каталог (кратко)
 
-These folders exist on master and are only mentioned inside a nearby skill: botany, disposal, lighting, fax, guidebook, radiation, nutrition, forensics, ninja, thief, revolutionary, changeling, and station events. Their public methods were not re-read as their own skill in this pass. SMES, solar, singularity, and the particle accelerator are in `ss14-power-apc`. Pipes are in `ss14-atmos-system` and `ss14-device-linking`.
+**Процесс:** `ss14-pythagorius-workflow`, `ss14-pr-workflow`, `ss14-ecs-systems`, `ss14-bugfix-patterns`, `ss14-tests-authoring`, `ss14-yaml-prototypes`, `ss14-localization`, `ss14-prediction-system`, `ss14-cvars-system`, `ss14-databases-migrations`, `ss14-skill-evals`
 
-## Usage
+**Руки / бой / предметы:** `ss14-interaction-system`, `ss14-virtual-items`, `ss14-doafter-system`, `ss14-verbs`, `ss14-examine`, `ss14-weapons-guns`, `ss14-combat-damage`, `ss14-projectiles`, `ss14-wielding`, `ss14-throwing`, `ss14-explosions`, `ss14-emp`, `ss14-status-effects`, `ss14-buckle`, `ss14-stacks`, `ss14-storage`, `ss14-clothing`, `ss14-implants`, `ss14-paper`
 
-Copy `skills/` into the agent's skill directory (`.agents/skills`, `.claude/skills`, or `.cursor/skills`). Start agents on `ss14-skill-router` when the task is a symptom.
+**Тело / медицина:** `ss14-medical`, `ss14-body`, `ss14-chemistry`, `ss14-fluids`, `ss14-temperature`, `ss14-species`, `ss14-ipc-borg-modules`, `ss14-cloning`, `ss14-polymorph`, `ss14-zombies`
 
-Inside the game repository, `.agents/skills` stays the source of truth and the bridge trees (`.agent`, `.claude`, `.cursor`, `.github`) have to match (`pwsh ./.agents/skills/check-skill-bridges.ps1`). This repository is the standalone pack. Prefer it for Fish fork patterns, Pythagorius PR/CodeRabbit habits, and ObrNadzor. Prefer in-repo engine skills (`ss14-pvs`, `ss14-prediction`, `ss14-tests-poolmanager`, …) for Robust depth. Do not copy `lifecycle: draft` skills into game-repo bridges as shipped until those PRs merge.
+**Станция:** `ss14-atmos-system`, `ss14-power-apc`, `ss14-shuttles`, `ss14-construction`, `ss14-research`, `ss14-lathe`, `ss14-cargo`, `ss14-vending`, `ss14-access`, `ss14-doors`, `ss14-device-linking`, `ss14-wires`, `ss14-mapping`, `ss14-subfloor`, `ss14-salvage`, `ss14-npc-system`, `ss14-fish-npc-brain` *(draft)*
+
+**Сеть / UI / звук:** `ss14-netcode-system`, `ss14-pvs-system`, `ss14-physics-system`, `ss14-audio-system`, `ss14-graphics-system`, `ss14-ui-hud`, `ss14-alerts`, `ss14-obr-nadzor`, `ss14-actions`, `ss14-announcements-system`, `ss14-speech-tts`, `ss14-jukebox`, `ss14-holopad`, `ss14-surveillance`, `ss14-gravity`
+
+**Роли / админ:** `ss14-mind`, `ss14-game-rules`, `ss14-ghost-roles`, `ss14-loadouts-system`, `ss14-fish-ipc-role-modules` *(draft)*, `ss14-preferences`, `ss14-criminal-records`, `ss14-achievements`, `ss14-admin`, `ss14-performance-guardian`, `ss14-mechs`, `ss14-pai`, `ss14-nuke`, `ss14-blood-cult`, `ss14-xenoarchaeology`, `ss14-anomaly`
+
+Без отдельного скилла (только упоминания): botany, disposal, lighting, fax, guidebook, radiation, nutrition, forensics и часть антагов. Питание / SMES / solar / сингулярность / PA — в `ss14-power-apc`. Трубы — в `ss14-atmos-system` и `ss14-device-linking`.
+
+---
+
+# English
+
+## Fish Station agent skills (SS14)
+
+Ready-made **agent instructions** for Fish Station / Space Station 14 / RobustToolbox. About **90** skill folders under `skills/`. No game build required — copy the folder into your agent.
+
+## Install (simple)
+
+| Agent | Put `skills/` contents here |
+| --- | --- |
+| **Cursor** | `.cursor/skills/` |
+| **Claude Code** | `.claude/skills/` |
+| Other | usually `.agents/skills/` |
+
+1. Download ZIP or `git clone` this repo.
+2. Open the **`skills`** folder.
+3. Copy **all** skill folders into the path from the table.
+4. Restart / reload the agent if needed.
+5. Tell the agent: **open `ss14-skill-router`**.
+
+Done. These are markdown instructions, not a binary.
+
+This pack does **not** auto-replace skills inside `makura-games/fish-station` (that repo has its own `.agents/skills` bridges). Copy manually. Skills marked **draft** / open PRs `#681` and `#683` are **not** shipped on game `master`.
+
+### Start here
+
+| Skill | Why |
+| --- | --- |
+| `ss14-skill-router` | Symptom → which skill to open |
+| `ss14-anti-hallucination` | Claims agents must not invent |
+| `ss14-pythagorius-workflow` | PR style + CodeRabbit replies |
+| `ss14-pr-workflow` | CI, changelog, `master` branch |
+
+## How to use
+
+1. Bug or feature → `ss14-skill-router`.
+2. Open that skill → follow **MUST** / **MUST NOT**.
+3. Follow **Related skills**.
+4. Check `ss14-anti-hallucination` before inventing “facts”.
+5. PRs → `ss14-pythagorius-workflow` + `ss14-pr-workflow`.
+
+## Catalog
+
+Same skill names as in the Russian catalog above (workflow, hands/combat, medical, station, net/UI, rules/admin). Drafts: `ss14-fish-npc-brain` (`#681`), `ss14-fish-ipc-role-modules` (`#683`).
+
+Checked against `makura-games/fish-station` `master` and the RobustToolbox commit pinned there. Fish code lives under `_Fish`; vanilla edits use `Fish-edit` / `Fish-start`–`Fish-end`.
