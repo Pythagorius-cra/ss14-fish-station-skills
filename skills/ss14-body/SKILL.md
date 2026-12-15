@@ -9,6 +9,25 @@ lifecycle: active
 
 `BodySystem` (+ Compatibility / Relay / Sunrise partials) owns organ graphs on `BodyComponent`. Surgery UI and medical healing are `ss14-medical`. Implants are not organs — see `ss14-implants`.
 
+## Timeless rules
+
+1. **Mutate organs through `TryInsertOrgan` / `TryRemoveOrgan` / enumerate APIs**, not by deleting random child entities or hand-parenting under the mob.
+2. **Use `RelayEvent`** so clothing/damage listeners on organs still fire via `BodyRelayedEvent`.
+3. **Implants ≠ organs.** IPC breathing is not fixed by deleting Respirator organs from YAML (`ss14-ipc-borg-modules`).
+4. **Server owns organ insert/remove** — no client-only organ deletion.
+5. **Open role-module organ grants are draft** until merged — re-check `gh pr view 683 -R makura-games/fish-station`.
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Enumerate organs | `Content.Shared/Body/BodySystem.cs` |
+| Relay | `Content.Shared/Body/BodySystem.Relay.cs` — `RelayEvent`, `BodyRelayedEvent` |
+| Insert/remove | `Content.Shared/_Sunrise/Body/BodySystem.Sunrise.cs` |
+| Surgery | `Content.Shared/_Starlight/Medical/Surgery/` — `SharedSurgerySystem*` |
+| IPC asphyxiation | `ss14-ipc-borg-modules` |
+| Open role modules | `gh pr view 683 -R makura-games/fish-station` (**draft** while open) |
+
 ## Source of truth
 
 | Path | Role |
@@ -25,7 +44,7 @@ lifecycle: active
 | `Content.Shared/Body/HandOrganSystem.cs` | Hand organs |
 | `Content.Shared/Body/OrganRelationSystem.cs` | Parent/child relations |
 | `Content.Shared/Body/SharedVisualBodySystem.cs` | Visual body |
-| `Content.Shared/_Starlight/Medical/Surgery/SharedSurgerySystem.NuBody.cs` | Starlight surgery |
+| `Content.Shared/_Starlight/Medical/Surgery/` | Starlight surgery |
 
 ## Public API
 
@@ -34,22 +53,19 @@ From `BodySystem` / Sunrise partial:
 ```csharp
 public IEnumerable<Entity<OrganComponent,T>> EnumerateOrgans<T>(Entity<BodyComponent?> body) where T : IComponent
 public IEnumerable<Entity<OrganComponent, T>> EnumerateOrgans<T>(Entity<BodyComponent?> body, EntityQuery<T> query) where T : IComponent
-public bool TryGetOrgansWithComponent<TComp>(Entity<BodyComponent?> ent, out List<Entity<TComp>> organs) where TComp : Component
 public bool TryGetOrganWithComponent<TComp>(Entity<BodyComponent?> body, out Entity<TComp> organ)
 public bool CanInsertOrgan(Entity<BodyComponent?> body, Entity<OrganComponent?> organ)
 public bool TryInsertOrgan(Entity<BodyComponent?> body, Entity<OrganComponent?> organ, bool force = false)
-public bool CanRemoveOrgan(Entity<OrganComponent?> organ)
-public bool CanRemoveOrgan(Entity<BodyComponent?> body, Entity<OrganComponent?> organ)
 public bool TryRemoveOrgan(/* Sunrise overloads */)
 public void RelayEvent<T>(Entity<BodyComponent> ent, ref T args) where T : struct
 public void RelayEvent<T>(Entity<BodyComponent> ent, T args) where T : class
 ```
 
-`BodyRelayedEvent<TEvent>` wraps body + args for organ subscribers.
+`BodyRelayedEvent<TEvent>` wraps body + args for organ subscribers. Re-confirm overload names with `rg "public bool Try" Content.Shared/_Sunrise/Body/BodySystem.Sunrise.cs` before inventing helpers such as plural `TryGetOrgansWithComponent`.
 
 ## Fish-specific notes
 
-IPC does not “fix breathing” by removing Respirator organs from YAML — IPC zeroes asphyxiation damage instead (`ss14-ipc-borg-modules`). Fish DM arena dormant bodies use `DmArenaDormantBodyComponent` under `_Fish/DmArena`. Do not claim open PR #683 role-module organ grants as merged.
+IPC does not “fix breathing” by removing Respirator organs from YAML — IPC zeroes asphyxiation damage instead (`ss14-ipc-borg-modules`). Search `_Fish/DmArena` for dormant-body components before asserting names. Do not claim open PR `#683` role-module organ grants as merged.
 
 ## MUST
 

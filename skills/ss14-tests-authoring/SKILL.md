@@ -11,6 +11,25 @@ Unit tests live in `Content.Tests`. Integration tests live in `Content.Integrati
 
 CodeRabbit replies that forced the `WaitPost` / `WaitAssertion` split (and the `#655` decline of a trivial nit) are quoted in `ss14-pythagorius-workflow`.
 
+## Timeless rules
+
+1. Mutations go in `WaitPost`; assertions go in `WaitAssertion` — never swap them in new tests.
+2. Always `CleanReturnAsync` pooled pairs; do not set `Dirty = true` / `Pool = false` by default.
+3. One behavioral contract per method; name `Subject_Condition_Result` or match existing Fish style.
+4. Prefer component defaults / prototypes over memorized magic numbers; re-read the prototype under test.
+5. Do not treat `#655` `SpawnEntity`-inside-`WaitAssertion` as the pattern for new tests.
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Fish integration tests | `Content.IntegrationTests/Tests/_Fish/` |
+| Pool pair usage | existing Fish tests + game-repo `ss14-tests-poolmanager` |
+| WaitPost / WaitAssertion split | `#686` casing review patterns; `ss14-pythagorius-workflow` |
+| Hand offer / cuff / casing / IPC | `HandOfferTest`, `FishCuffBreakoutPushInterruptTest`, `SpentCasingTest`, `FishIpcModuleSystemTest` |
+| CI test script | `Tools/_sunrise/ci/test_workflow.sh`; `Build & Test Debug` |
+| Filter locally | `dotnet test ... --filter "FullyQualifiedName~ClassName"` |
+
 ## Which project
 
 | Need | Where |

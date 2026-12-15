@@ -9,25 +9,39 @@ lifecycle: active
 
 Station nuke arming/disarming is server `NukeSystem`. Codes often come from paper / disk flows — see `ss14-paper`. Nuke-ops round logic is separate: `NukeopsRuleSystem` under game rules, not the bomb entity system.
 
+## Timeless rules
+
+1. Arm/disarm/activate through `NukeSystem` public methods — not client prediction as authority.
+2. Generate codes with `GenerateRandomNumberString` for consistency with paper/disk.
+3. Drive round win/lose via `NukeopsRuleSystem` + nuke events, not ad-hoc `QueueExplosion` alone.
+4. `ActivateBomb` queues explosion then deletes the entity — callers must expect that.
+5. Do not hardcode the live round code into prototypes as player-facing text.
+
+## How to re-verify
+
+| Piece | Path / search |
+| --- | --- |
+| Bomb API | `Content.Server/Nuke/NukeSystem.cs` — `ArmBomb`, `DisarmBomb`, `ToggleBomb`, `ActivateBomb`, `SetRemainingTime` |
+| Component | `Content.Server/Nuke/NukeComponent.cs` |
+| Code paper / label | `NukeCodePaperSystem.cs`, `NukeLabelSystem.cs` |
+| Shared types / disk / UI | `Content.Shared/Nuke/` |
+| Nuke-ops rule | `Content.Server/GameTicking/Rules/NukeopsRuleSystem.cs` + `NukeopsRuleComponent` |
+| Operative / role comps | `Content.Shared/NukeOps/`, `Content.Shared/Roles/Components/NukeopsRoleComponent.cs` |
+| Sunrise telecrystal/uplink partials | `Content.Server/_Sunrise/GameTicking/Rules/NukeopsRuleSystem.Sunrise*.cs` |
+| Events | `rg NukeExplodedEvent\|NukeDisarmSuccessEvent\|SunriseNukeArmedEvent Content` |
+
 ## Source of truth
 
 | Path | Role |
 | --- | --- |
-| `Content.Server/Nuke/NukeSystem.cs` | Arm, disarm, activate, timer API |
-| `Content.Server/Nuke/NukeComponent.cs` | Status, intensity, disk slot, sounds |
-| `Content.Server/Nuke/NukeCodePaperSystem.cs` | Code on paper |
-| `Content.Server/Nuke/NukeLabelSystem.cs` | Label helpers |
-| `Content.Shared/Nuke/SharedNuke.cs` | Shared nuke types |
-| `Content.Shared/Nuke/NukeDiskComponent.cs` | Authentication disk |
-| `Content.Shared/Nuke/NukeUiMessages.cs` | BUI messages |
-| `Content.Server/GameTicking/Rules/NukeopsRuleSystem.cs` | Nuke-ops rule |
-| `Content.Server/GameTicking/Rules/Components/NukeopsRuleComponent.cs` | Rule data |
-| `Content.Shared/NukeOps/NukeOperativeComponent.cs` | Operative marker |
-| `Content.Shared/Roles/Components/NukeopsRoleComponent.cs` | Role component |
+| `NukeSystem.cs` | Arm / disarm / activate / timer / code gen |
+| `NukeComponent.cs` | Bomb entity state |
+| `NukeCodePaperSystem.cs` / `NukeLabelSystem.cs` | Paper/label code surfaces |
+| `Content.Shared/Nuke/` | Shared messages / disk types |
+| `NukeopsRuleSystem.cs` | Round win/lose / ops rule |
+| Explosion path | `ss14-explosions` after `ActivateBomb` |
 
-## Public API
-
-From `NukeSystem`:
+## Public API (shape — re-read signatures)
 
 ```csharp
 public string GenerateRandomNumberString(int length)
@@ -38,35 +52,31 @@ public void ActivateBomb(EntityUid uid, NukeComponent? component = null, Transfo
 public void SetRemainingTime(EntityUid uid, float timer, NukeComponent? component = null)
 ```
 
-Events raised by the system:
+## Procedures
 
-- `NukeExplodedEvent` with `OwningStation` (`GridUid`)
-- `NukeDisarmSuccessEvent`
-- Sunrise storyteller: `SunriseNukeArmedEvent` on arm (nearest beacon string)
-
-`ArmBomb` sets alert level via `AlertLevelOnActivate`, announces, plays arm music length from resolved sound, locks the disk slot, anchors if needed, sets `NukeStatus.ARMED`. `DisarmBomb` requires `ARMED`, restores deactivate alert, clamps `RemainingTime` to at least `MinimumTime`, enters `COOLDOWN`. `ActivateBomb` queues explosion then `Del(uid)`.
-
-## Fish-specific notes
-
-Fish does not replace `NukeSystem` with a `_Fish` partial for the bomb itself. Sunrise telecrystal/uplink partials live under `Content.Server/_Sunrise/GameTicking/Rules/NukeopsRuleSystem.Sunrise*.cs`. Do not claim open PRs as merged when documenting nuke-ops loadouts.
+1. **Code** — `GenerateRandomNumberString`; push onto paper/disk via paper systems (`ss14-paper`).
+2. **Arm / disarm** — `ArmBomb` / `DisarmBomb` / `ToggleBomb` on the server; BUI only sends messages.
+3. **Detonate** — `ActivateBomb` queues explosion then deletes the entity — callers must not assume the uid survives.
+4. **Timer** — `SetRemainingTime` rather than writing timer fields by hand.
+5. **Round outcome** — listen to nuke events from `NukeopsRuleSystem`; do not `QueueExplosion` as a fake win condition.
 
 ## MUST
 
-1. Arm/disarm through `ArmBomb` / `DisarmBomb` / `ToggleBomb` / `ActivateBomb`.
-2. Use `GenerateRandomNumberString` for code generation consistency with paper/disk.
-3. Drive round win/lose via `NukeopsRuleSystem` + `NukeExplodedEvent`, not ad-hoc `QueueExplosion` only.
+1. Use bomb APIs for arm/disarm/activate.
+2. Consistent code generation with paper/disk.
+3. Separate bomb entity concerns from nuke-ops rule concerns.
 
 ## MUST NOT
 
-1. Hardcoding the nuke code in a prototype as player-facing text.
-2. Arming from client prediction or client-only BUI without server handlers.
-3. Calling `ActivateBomb` from a rule without understanding it deletes the entity.
+1. Hardcoding the nuke code in a prototype as the live round code.
+2. Arming from client-only BUI without server handlers.
+3. Calling `ActivateBomb` from a rule without understanding entity deletion.
 
 ## Related skills
 
-- `ss14-game-rules` — `GameTicker.AddGameRule` / nuke-ops rule
+- `ss14-game-rules` — nuke-ops rule
 - `ss14-paper` — code paper / disk text
-- `ss14-explosions` — `QueueExplosion` intensity fields
+- `ss14-explosions` — explosion intensity
 - `ss14-shuttles` — nuke-ops shuttle components
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — do not invent arm APIs
@@ -74,6 +84,4 @@ Fish does not replace `NukeSystem` with a `_Fish` partial for the bomb itself. S
 ## Antipatterns
 
 - Bypassing disk/paper code checks.
-- Forgetting `SetRemainingTime` when a rule needs a scripted timer.
 - Editing only `NukeopsRuleComponent` when the bug is in `ArmBomb` announcement path.
-- Using obsolete `PopupClient` for nuke UI feedback; prefer `PopupEntity`.

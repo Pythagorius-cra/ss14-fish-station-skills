@@ -7,66 +7,79 @@ lifecycle: active
 
 # Power and APCs
 
-`Content.Server/Power/EntitySystems/ApcSystem.cs` says an APC is a wall battery and breaker that steps MV down to LV. It depends on `AccessReaderSystem`, `EmagSystem`, `SharedAppearanceSystem`, `SharedAudioSystem`, and `UserInterfaceSystem`.
+An APC is a wall battery and breaker that steps MV down to LV (`ApcSystem`). Other machines (SMES, AME, solar, PA, singularity) share the net but are separate systems — an APC bug is not a reason to edit `PowerNetSystem` unless the net itself is wrong.
 
-Public methods:
+## Timeless rules
 
-- `ApcToggleBreaker`
-- `UpdateApcState`
-- `UpdateUIState`
+1. Toggle breakers through `ApcToggleBreaker`; cancel attempts via `ApcToggleMainBreakerAttemptEvent`.
+2. After mutating breaker state, follow the system's `UpdateApcState` / UI update path.
+3. ObrNadzor blackout disables APCs on the station's largest grid that are currently on, **tracks that set**, and restores **only that set** (`ss14-obr-nadzor`).
+4. Do not power the oversight console from the LV net it blacks out.
+5. IPC APC-adapter multipliers belong to the module system — not `ApcComponent.MaxLoad`.
+6. Closed PR `#734` is not APC behavior — re-check PR files before citing.
 
-`ApcToggleMainBreakerAttemptEvent` is a record struct with `Cancelled`. Subscribe to cancel a breaker toggle instead of replacing `ApcToggleBreaker`.
+## How to re-verify
 
-`Content.Server/Power/Components/ApcComponent.cs`:
+| Piece | Path / search |
+| --- | --- |
+| APC system | `Content.Server/Power/EntitySystems/ApcSystem.cs` — `ApcToggleBreaker`, `UpdateApcState`, `UpdateUIState` |
+| Component defaults | `Content.Server/Power/Components/ApcComponent.cs` — `MainBreakerEnabled` / `enabled`, `MaxLoad`, `TripTime`, `HighPowerThreshold`, `VisualsChangeDelay` |
+| Client UI | `Content.Client/Power/APC/ApcBoundUserInterface.cs` |
+| Power net | `Content.Server/Power/EntitySystems/PowerNetSystem.cs` |
+| Receivers / UI power | `ActivatableUIRequiresPowerSystem.cs` |
+| Other machines | `SmesSystem`, `AmeControllerSystem`, `PowerSolarSystem`, `ParticleAcceleratorSystem`, `SingularitySystem` |
+| Fish blackout | `Content.Server/_Fish/ObrNadzor/ObrNadzorSystem.Blackout.cs` — `BeginStationBlackout`, `RestoreBlackout` |
+| Durations | console component `BlackoutDuration` / `OversightDelay` — **not** a memorized “~20s” |
+| IPC adapter module | `rg ApcAdapter\|0\.55 Resources/Prototypes/_Fish/Ipc Content.Shared/_Fish/Ipc` |
 
-- `MainBreakerEnabled` defaults to true. The data field is `enabled`.
-- `MaxLoad` defaults to `20e3f` watts. Past that, a timer runs.
-- `TripTime` defaults to 3 seconds of continuous overload.
-- `HighPowerThreshold` is `0.9f`.
-- `VisualsChangeDelay` is one second. Charge-state changes update immediately. Load visuals wait for the delay.
-- `OnReceiveMessageSound` defaults to `/Audio/Machines/machine_switch.ogg`.
+## Source of truth
 
-The client UI type is `Content.Client/Power/APC/ApcBoundUserInterface.cs`.
+| Path | Role |
+| --- | --- |
+| `ApcSystem.cs` | Breaker toggle / state / UI |
+| `ApcComponent.cs` | `MaxLoad`, trip / visual defaults |
+| `PowerNetSystem.cs` | Net topology (edit only when net is wrong) |
+| `ObrNadzorSystem.Blackout.cs` | Tracked APC blackout set |
+| `ActivatableUIRequiresPowerSystem` | Close BUI on power loss |
 
-The network solver is `Content.Server/Power/EntitySystems/PowerNetSystem.cs`. SMES is `Content.Server/Power/SMES/SmesSystem.cs`. AME is `Content.Server/Ame/EntitySystems/AmeControllerSystem.cs`. Solar is `Content.Server/Solar/EntitySystems/PowerSolarSystem.cs`. The particle accelerator is `Content.Server/ParticleAccelerator/EntitySystems/ParticleAcceleratorSystem.cs`. Singularity is `Content.Server/Singularity/EntitySystems/SingularitySystem.cs`. Those are separate machines on the same net. An APC bug is not a reason to edit `PowerNetSystem` unless the net itself is wrong.
+### Current snapshot (re-read component defaults)
 
-## Fish blackout
+`MaxLoad`, `TripTime`, and visual delay values live on `ApcComponent` — treat numbers in chat as stale; open the component. Blackout duration lives on the ObrNadzor console component.
 
-Full console map: `ss14-obr-nadzor`. `ObrNadzorSystem.Blackout.cs` disables APCs and stores the set. `RestoreBlackout` iterates that set, skips entities that no longer exist, and uses the APC component query before turning them back on. It does not call `ApcToggleBreaker` for every APC on the map. A second takeover while a blackout is active is why `TryStartTakeover` checks `_blackoutStates` before playing the sound again.
+## Procedures
 
-IPC `FishIpcModuleApcAdapter` says it multiplies APC charge do-after time by `0.55` and draws `0.2` J/s. That multiplier belongs to the module system, not to `ApcComponent.MaxLoad`.
-
-PR #734 (`Feature/small fix apc`) was closed without merge. Do not cite it as APC behavior.
-
-## Receiving power
-
-Devices that need the APC net use `ApcPowerReceiver`. `Content.Server/Power/EntitySystems/ActivatableUIRequiresPowerSystem.cs` closes a UI when power is lost. A new console that must die in the nadzor blackout should use that receiver. The nadzor console itself is the thing causing the blackout, so it must not depend on the station LV net it is shutting off.
+1. **Toggle breaker** — `ApcToggleBreaker`; honor cancel event; then `UpdateApcState` / `UpdateUIState`.
+2. **Prototype watt change** — edit `MaxLoad` on the APC prototype; do not edit Pow3r types for a watt tweak.
+3. **Blackout** — use ObrNadzor begin/restore; restore **only** the tracked set (`ss14-obr-nadzor`).
+4. **IPC adapter** — change multipliers on the module proto/system, never on `ApcComponent.MaxLoad`.
+5. **UI** — server pushes state; client BUI does not decide breaker success (`ss14-ui-hud`).
 
 ## MUST
 
-1. Toggle breakers through `ApcToggleBreaker` / cancel via `ApcToggleMainBreakerAttemptEvent`.
-2. After mutating `MainBreakerEnabled`, call `UpdateApcState` (and UI update as the system does).
-3. ObrNadzor restore only the tracked APC set (`ss14-obr-nadzor`).
+1. `ApcToggleBreaker` / cancel event for toggles.
+2. Update APC state/UI after mutations.
+3. Restore only the tracked blackout APC set.
 
 ## MUST NOT
 
 1. Cite `#734` as APC behavior.
 2. Put IPC APC-adapter multipliers on `ApcComponent.MaxLoad`.
 3. Power the oversight console from the LV net it blacks out.
+4. Edit Pow3r types for a prototype watt change — change `MaxLoad` on the prototype.
 
 ## Related skills
 
-- `ss14-obr-nadzor` — oversight console hub (#627)
-- `ss14-announcements-system` — ObrNadzor sound vs TTS-off radio text
+- `ss14-obr-nadzor` — oversight console hub / blackout set
+- `ss14-announcements-system` — oversight sound vs TTS
 - `ss14-device-linking` — signals vs pipes and power
-- `ss14-ipc-borg-modules` — FishIpcModuleHost maxModules:4 vs BorgModule
-- `ss14-wires` — SharedWiresSystem, IPC wire module
-- `ss14-skill-router` — symptom → skill entry map
-- `ss14-anti-hallucination` — known false claims agents must not invent
+- `ss14-ipc-borg-modules` — APC adapter module
+- `ss14-wires` — wire modules
+- `ss14-skill-router` — symptom → skill map
+- `ss14-anti-hallucination` — `#734` / blackout myths
 
 ## Antipatterns
 
-- Setting `MainBreakerEnabled` without `UpdateApcState`. The UI and last-charge fields stay stale.
-- Restoring APCs that this blackout did not disable.
-- Treating `MaxLoad` as battery joules. It is a watt trip threshold. `TripTime` is the duration.
-- Editing Pow3r types in `Content.Server/Power/Pow3r` for a prototype watt change. Change `MaxLoad` on the prototype.
+- Setting `MainBreakerEnabled` without updating APC state.
+- Restoring APCs this blackout did not disable.
+- Treating `MaxLoad` as battery joules — it is a watt trip threshold; `TripTime` is the duration.
+- Memorizing blackout as “~20 seconds” — re-read console `BlackoutDuration` / `OversightDelay`.

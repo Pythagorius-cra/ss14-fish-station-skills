@@ -9,57 +9,64 @@ lifecycle: active
 
 Personal AI devices are `PAISystem`. Fish Syndicate pAI medical/shop behavior is `SharedSyndicatePaiSystem` / `SyndicatePaiSystem` — check the entity prototype before editing vanilla PAI.
 
+## Timeless rules
+
+1. Shut down vanilla PAI with `PAITurningOff` when wiping the device; then mind wipe via `ss14-mind`.
+2. Use syndicate inject/select APIs for Fish medical PAI — not ad-hoc solution dumps.
+3. Imprint / carrier checks via `TryImprintMaster` / `TryGetCarrier` / `IsHeldByOwner`.
+4. Do not expose syndicate unlocks on civilian PAI prototypes.
+5. Empty PAI ghost-role takeover still goes through `ss14-ghost-roles`.
+
+## How to re-verify
+
+| Piece | Path / search |
+| --- | --- |
+| Vanilla on/off | `Content.Server/PAI/PAISystem.cs` — `PAITurningOff` |
+| Component | `Content.Shared/PAI/PAIComponent.cs` |
+| Syndicate medical API | `Content.Shared/_Fish/PAI/SharedSyndicatePaiSystem.cs` |
+| Server / auto dispenser | `Content.Server/_Fish/PAI/SyndicatePaiSystem*.cs` |
+| Comps / UI / events | `Content.Shared/_Fish/PAI/` |
+| Client BUI | `Content.Client/_Fish/PAI/` |
+| Unlock fields | `rg MedicalUnlocked\|AutoDispenserUnlocked Content.Shared/_Fish/PAI` |
+
 ## Source of truth
 
 | Path | Role |
 | --- | --- |
-| `Content.Server/PAI/PAISystem.cs` | Vanilla PAI on/off |
-| `Content.Shared/PAI/PAIComponent.cs` | PAI component |
-| `Content.Shared/_Fish/PAI/SharedSyndicatePaiSystem.cs` | Syndicate medical API |
-| `Content.Server/_Fish/PAI/SyndicatePaiSystem.cs` | Server syndicate PAI |
-| `Content.Server/_Fish/PAI/SyndicatePaiSystem.AutoDispenser.cs` | Auto dispenser |
-| `Content.Shared/_Fish/PAI/SyndicatePaiComponent.cs` | Syndicate state |
-| `Content.Shared/_Fish/PAI/SyndicatePaiUi.cs` | BUI messages/state |
-| `Content.Shared/_Fish/PAI/SyndicatePaiEvents.cs` | Events |
-| `Content.Shared/_Fish/PAI/SyndicatePaiAutoHypoComponent.cs` | Auto hypo |
-| `Content.Client/_Fish/PAI/SyndicatePaiBoundUserInterface.cs` | Client BUI |
+| `PAISystem.cs` | Vanilla on/off (`PAITurningOff`) |
+| `PAIComponent.cs` | Vanilla PAI state |
+| `SharedSyndicatePaiSystem.cs` | Inject / select / imprint / carrier |
+| `SyndicatePaiSystem*.cs` | Server + auto dispenser |
+| Client `_Fish/PAI/` | Syndicate BUI |
+| Ghost role empty PAI | `ss14-ghost-roles` |
 
-## Public API
-
-From `PAISystem`:
+## Public API (shape — re-read signatures)
 
 ```csharp
 public void PAITurningOff(EntityUid uid)
-```
-
-From `SharedSyndicatePaiSystem`:
-
-```csharp
 public bool TryInjectOwner(Entity<SyndicatePaiComponent> ent, EntityUid user, bool quiet = false)
 public bool CanInjectOwner(/* ... */)
-public bool TrySelectReagent(Entity<SyndicatePaiComponent> ent, EntityUid user, int index, bool autoReservoir = false, bool quiet = false)
-public bool TrySetTransferAmount(Entity<SyndicatePaiComponent> ent, EntityUid user, FixedPoint2 amount, bool quiet = false)
-public bool TryGetManualHypo(Entity<SyndicatePaiComponent> ent, out EntityUid? hypo)
-public bool TryGetAutoHypo(Entity<SyndicatePaiComponent> ent, out EntityUid? hypo)
-public bool TryGetHypo(Entity<SyndicatePaiComponent> ent, out EntityUid? hypo)
-public bool TryGetAnalyzer(Entity<SyndicatePaiComponent> ent, out EntityUid? analyzer)
-public bool TryGetOwnerTarget(Entity<SyndicatePaiComponent> ent, out EntityUid? target)
-public bool IsHeldByOwner(Entity<SyndicatePaiComponent> ent, EntityUid owner)
+public bool TrySelectReagent(/* ... */)
+public bool TrySetTransferAmount(/* ... */)
+public bool TryGetManualHypo / TryGetAutoHypo / TryGetHypo / TryGetAnalyzer / TryGetOwnerTarget
+public bool IsHeldByOwner(/* ... */)
 public bool TryGetCarrier(EntityUid pai, out EntityUid? carrier)
-public void TryImprintMaster(Entity<SyndicatePaiComponent> ent, EntityUid master, EntityUid user)
+public void TryImprintMaster(/* ... */)
 ```
 
-BUI key: `SyndicatePaiUiKey`. Messages include `SyndicatePaiInjectCarrierMessage`, `SyndicatePaiSelectReagentMessage`, `SyndicatePaiSetAutoEnabledMessage`.
+## Procedures
 
-## Fish-specific notes
-
-Syndicate PAI unlocks medical inject / auto-dispenser UI fields (`MedicalUnlocked`, `AutoDispenserUnlocked`). Do not expose those unlocks on civilian PAI prototypes. Ghost-role takeover for empty PAIs still goes through `ss14-ghost-roles` / mind transfer (`ss14-mind`).
+1. **Wipe device** — `PAITurningOff`, then mind wipe paths (`ss14-mind`); never leave a mind in a deleted PAI.
+2. **Syndicate inject** — `CanInjectOwner` then `TryInjectOwner`; honor `quiet` / `PopupEntity`.
+3. **Reagent UI** — `TrySelectReagent` / `TrySetTransferAmount`; resolve hypo/analyzer via TryGet* helpers.
+4. **Ownership** — `TryImprintMaster`, `TryGetCarrier`, `IsHeldByOwner` before medical actions.
+5. **Empty PAI** — ghost-role open/close through `GhostRoleSystem` — not a custom takeover (`ss14-ghost-roles`).
 
 ## MUST
 
-1. Shut down vanilla PAI with `PAITurningOff` when wiping the device.
-2. Use syndicate inject/select APIs for Fish medical PAI, not ad-hoc solution dumps.
-3. Imprint / carrier checks via `TryImprintMaster` / `TryGetCarrier` / `IsHeldByOwner`.
+1. `PAITurningOff` before mind wipe paths that require it.
+2. Syndicate medical via shared APIs + quiet/`PopupEntity` discipline.
+3. Carrier/imprint checks before inject.
 
 ## MUST NOT
 
@@ -80,5 +87,4 @@ Syndicate PAI unlocks medical inject / auto-dispenser UI fields (`MedicalUnlocke
 ## Antipatterns
 
 - Leaving a player mind in a deleted PAI entity.
-- Exposing syndicate PAI unlocks on civilian prototypes.
-- Calling `TryInjectOwner` without `CanInjectOwner` / quiet popup discipline (`PopupEntity`, not obsolete `PopupClient`).
+- Calling `TryInjectOwner` without `CanInjectOwner`.

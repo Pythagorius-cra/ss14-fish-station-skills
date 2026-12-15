@@ -9,33 +9,58 @@ lifecycle: active
 
 Puddles and spills are `SharedPuddleSystem`. Chemistry overflow (`TryMixAndOverflow`) becomes world fluid through spill APIs — do not delete overflow solutions (`ss14-chemistry`). Tile reactions run via `DoTileReactions`.
 
+## Timeless rules
+
+1. Create world puddles through `TrySpillAt` / `TrySplashSpillAt` — not empty puddle prototypes hoping reagents appear.
+2. Chemistry overflow must keep the overflow `Solution` for spill; deleting it loses reagents.
+3. Tile reagent reactions go through `DoTileReactions`, not ad-hoc tile mole edits.
+4. Evaporation and slip are puddle-system concerns — not mob `TemperatureSystem` and not atmos wetness alone (`ss14-temperature`, `ss14-atmos-system`).
+5. Prefer `PopupEntity` for player-facing spill fails (obsolete `PopupClient` / `PopupPredicted`).
+
+## How to re-verify
+
+| Piece | Path / search |
+| --- | --- |
+| Spill / puddle API | `Content.Shared/Fluids/SharedPuddleSystem.cs` — `TrySpillAt`, `TrySplashSpillAt`, `DoTileReactions` |
+| Evaporation helpers | `SharedPuddleSystem.Evaporation.cs` — `GetEvaporatingReagents`, `CanFullyEvaporate` |
+| Spillable comps | `Content.Shared/Fluids/` (+ `.Spillable` partial) |
+| Server puddle impl | `Content.Server/Fluids/EntitySystems/PuddleSystem*.cs` |
+| Absorbent / spray / smoke | sibling systems under `Content.Server/Fluids/EntitySystems/` |
+| Chemistry overflow source | `TryMixAndOverflow` callers → spill (`ss14-chemistry`) |
+
 ## Source of truth
 
 | Path | Role |
 | --- | --- |
-| `Content.Shared/Fluids/SharedPuddleSystem.cs` | Spill / puddle API |
-| Puddle / spillable components under `Content.Shared/Fluids/` | Components |
-| Server puddle systems | Server spill impl |
-| Chemistry solution systems | Overflow source |
+| `Content.Shared/Fluids/SharedPuddleSystem.cs` | Spill / splash / tile reactions |
+| `SharedPuddleSystem.Evaporation.cs` | Evaporating / absorbent reagent queries |
+| `SharedPuddleSystem.Spillable.cs` | Spillable interaction paths |
+| `Content.Server/Fluids/EntitySystems/PuddleSystem.cs` | Server puddle lifecycle |
+| `AbsorbentSystem` / `SpraySystem` / `SmokeSystem` | Cleanup / spray / smoke siblings |
 
-## Public API
+## Public API (shape — re-read signatures)
 
 ```csharp
 public void DoTileReactions(TileRef tileRef, Solution solution)
-public abstract bool TrySplashSpillAt(Entity<SpillableComponent?> entity, /* ... */)
-public abstract bool TrySplashSpillAt(EntityUid entity, /* ... */)
+public abstract bool TrySplashSpillAt(/* Spillable / EntityUid overloads */)
 public abstract bool TrySpillAt(EntityCoordinates coordinates, Solution solution, out EntityUid puddleUid, bool sound = true)
 public abstract bool TrySpillAt(EntityUid uid, Solution solution, out EntityUid puddleUid, bool sound = true, /* ... */)
 public abstract bool TrySpillAt(TileRef tileRef, Solution solution, out EntityUid puddleUid, bool sound = true, /* ... */)
+public ProtoId<ReagentPrototype>[] GetEvaporatingReagents(Solution solution)
+public bool CanFullyEvaporate(Solution solution)
 ```
 
-## Fish-specific notes
+## Procedures
 
-Evaporation and slip interactions stay on puddle systems — not mob `TemperatureSystem` (`ss14-temperature`). Atmos tile wetness is not a substitute for puddle entities.
+1. **Spill** — call `TrySpillAt` / `TrySplashSpillAt`; handle `puddleUid` out; play sound only when the API says so.
+2. **Chemistry overflow** — keep overflow `Solution` and feed it into spill; never `QueueDel` the overflow as “cleanup”.
+3. **Tile contact** — when a solution touches a tile, run `DoTileReactions` instead of editing atmos moles.
+4. **Evaporation / absorb** — query evaporating/absorbent reagents through evaporation helpers; do not invent a second dry-floor system.
+5. **Fail feedback** — `PopupEntity` on spill/absorb fails.
 
 ## MUST
 
-1. Create puddles with `TrySpillAt` / `TrySplashSpillAt`.
+1. Spill via `TrySpillAt` / `TrySplashSpillAt` and handle `puddleUid`.
 2. Feed chemistry overflow into spill, not `QueueDel` on the overflow solution.
 3. Run tile reactions through `DoTileReactions` when touching tiles.
 
@@ -54,19 +79,7 @@ Evaporation and slip interactions stay on puddle systems — not mob `Temperatur
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — do not invent spill APIs
 
-## Notes for agents
-
-- Evaporation and slip are puddle concerns; do not “fix” wet floors by editing atmos moles alone.
-- Chemistry `TryMixAndOverflow` must keep the overflow solution for spill — deleting it loses reagents.
-- Cross-link `ss14-skill-router` when a spill bug is mis-routed to atmos.
-
 ## Antipatterns
 
 - Ignoring `puddleUid` out and leaking orphan solutions.
-- Using obsolete `PopupClient` for spill fails; prefer `PopupEntity`.
-
-## Cross-checks
-
-- Route via `ss14-skill-router` when the symptom is ambiguous.
-- Refuse invented APIs with `ss14-anti-hallucination`.
-- Prefer `PopupEntity` over obsolete `PopupClient` in fail paths.
+- “Fixing” wet floors by editing atmos moles alone.

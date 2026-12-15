@@ -9,22 +9,35 @@ lifecycle: active
 
 Subdermal implants are not body organs (`ss14-body`). `SharedSubdermalImplantSystem` adds/removes implant entities; `SharedImplanterSystem` drives the implanter tool (implant/draw). Mindshield and storage implants have dedicated systems.
 
+## Timeless rules
+
+1. Add/remove via implant system APIs (`AddImplant` / `ForceImplant` / `ForceRemove` / `WipeImplants`).
+2. Gate player implanter use with `CanImplant` / `TryImplant` / `TryDraw`.
+3. Keep implants distinct from organs and from IPC modules (`FishIpcModuleHost`).
+4. Do not claim open `#683` role-module grants as implant behavior.
+5. Prefer `PopupEntity` for implant fails.
+
+## How to re-verify
+
+| Piece | Path / search |
+| --- | --- |
+| Add/force/wipe | `Content.Shared/Implants/SharedSubdermalImplantSystem.cs` (+ `.Relays.cs`) |
+| Implanter tool | `Content.Shared/Implants/SharedImplanterSystem.cs` |
+| Host / mindshield / storage / replacement / chameleon | sibling systems under `Content.Shared/Implants/` |
+| Events | `rg AddImplantAttemptEvent\|Deimplant Content.Shared/Implants` |
+| IPC modules ≠ implants | `ss14-ipc-borg-modules` — `FishIpcModuleHost` |
+
 ## Source of truth
 
 | Path | Role |
 | --- | --- |
-| `Content.Shared/Implants/SharedSubdermalImplantSystem.cs` | Add/force/wipe implants |
-| `Content.Shared/Implants/SharedSubdermalImplantSystem.Relays.cs` | Relays |
-| `Content.Shared/Implants/SharedImplanterSystem.cs` | Implanter tool |
-| `Content.Shared/Implants/ImplantedSystem.cs` | Implanted host |
-| `Content.Shared/Implants/MindshieldImplantSystem.cs` | Mindshield |
-| `Content.Shared/Implants/StorageImplantSystem.cs` | Storage implant |
-| `Content.Shared/Implants/ReplacementImplantSystem.cs` | Replacement |
-| `Content.Shared/Implants/SharedChameleonControllerSystem.cs` | Chameleon controller |
+| `SharedSubdermalImplantSystem.cs` | `AddImplant`, `ForceImplant`, `ForceRemove`, `WipeImplants` |
+| `SharedImplanterSystem.cs` | `CanImplant`, `TryImplant`, `TryDraw`, deimplant select |
+| Mindshield / storage implant systems | Specialized implant behavior |
+| Body organ APIs | ≠ implants (`ss14-body`) |
+| IPC module host | ≠ implants (`ss14-ipc-borg-modules`) |
 
-## Public API
-
-From `SharedSubdermalImplantSystem`:
+## Public API (shape — re-read signatures)
 
 ```csharp
 public void AddImplants(EntityUid uid, IEnumerable<EntProtoId> implants)
@@ -32,36 +45,31 @@ public EntityUid? AddImplant(EntityUid target, EntProtoId implantId)
 public void ForceImplant(EntityUid target, Entity<SubdermalImplantComponent?> implant)
 public void ForceRemove(Entity<ImplantedComponent?> target, EntityUid implant)
 public void WipeImplants(Entity<ImplantedComponent?> target)
-```
-
-From `SharedImplanterSystem`:
-
-```csharp
 public bool CheckSameImplant(EntityUid target, EntityUid implant)
 public void TryImplant(Entity<ImplanterComponent> ent, EntityUid user, EntityUid target)
 public void TryDraw(Entity<ImplanterComponent> ent, EntityUid user, EntityUid target)
-public void Implant(EntityUid user, EntityUid target, Entity<ImplanterComponent> ent)
 public bool CanImplant(/* ... */)
-public void Draw(Entity<ImplanterComponent> ent, EntityUid user, EntityUid target)
 public void SetSelectedDeimplant(Entity<ImplanterComponent?> ent, string? implant)
 ```
 
-Events/messages: `AddImplantAttemptEvent`, `DeimplantChangeVerbMessage`.
+## Procedures
 
-## Fish-specific notes
-
-IPC modules are **not** implants — they use `FishIpcModuleHost` (`ss14-ipc-borg-modules`). Do not claim open `#683` role-module grants as implant behavior.
+1. **Grant** — `AddImplant` / `AddImplants` / `ForceImplant` depending on spawn vs force paths.
+2. **Player tool** — `CanImplant` then `TryImplant`; draw with `TryDraw`; select deimplant target via `SetSelectedDeimplant`.
+3. **Duplicates** — `CheckSameImplant` when `AllowMultipleImplants` is false.
+4. **Wipe / remove** — `ForceRemove` / `WipeImplants`; never delete random children hoping they were implants.
+5. **Do-after** — if present, keep implant timing on `ss14-doafter-system`; fail with `PopupEntity`.
 
 ## MUST
 
-1. Add/remove via `AddImplant` / `ForceImplant` / `ForceRemove` / `WipeImplants`.
-2. Gate player implanter use with `CanImplant` / `TryImplant` / `TryDraw`.
-3. Keep implants distinct from organs and IPC modules.
+1. Mutate implants through the shared implant/implanter APIs.
+2. Gate player use with `CanImplant` / try helpers.
+3. Keep implants ≠ organs ≠ IPC modules.
 
 ## MUST NOT
 
 1. Parenting implant entities under the mob without implant systems.
-2. Using `TryInsertOrgan` for an implant prototype.
+2. Using organ insert APIs for an implant prototype.
 3. Client-authoritative implant grants.
 
 ## Related skills
@@ -78,4 +86,3 @@ IPC modules are **not** implants — they use `FishIpcModuleHost` (`ss14-ipc-bor
 
 - Wiping implants by deleting random child entities.
 - Skipping `CheckSameImplant` and stacking duplicates incorrectly.
-- Using obsolete `PopupClient` on implant fail; prefer `PopupEntity`.

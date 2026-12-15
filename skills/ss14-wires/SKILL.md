@@ -9,6 +9,24 @@ lifecycle: active
 
 Hackable panels use `SharedWiresSystem` / `WiresPanelComponent`. Door bolts and airlocks expose wire actions but bolts are still door APIs (`ss14-doors`). Fish IPC wire-interface module reports panel open state for examine — it is **not** an access level (`ss14-access`, `ss14-ipc-borg-modules`).
 
+## Timeless rules
+
+1. Open/toggle panels through `TogglePanel` / `CanTogglePanel` / `IsPanelOpen` — honor `AttemptChangePanelEvent`.
+2. Open wire UI via `OpenUserInterface`; visibility via `ChangePanelVisibility`.
+3. Bolt changes stay on door bolt APIs after wire actions (`ss14-doors`) — wires are not a second bolt system.
+4. Fish IPC wire-interface examine is not an access tag change (`ss14-access`, `ss14-ipc-borg-modules`).
+5. Prefer `PopupEntity` for panel/tool fails (obsolete `PopupClient` forbidden).
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Panel / UI API | `Content.Shared/Wires/SharedWiresSystem.cs` |
+| Panel component / attempt | `WiresPanelComponent`, `AttemptChangePanelEvent` |
+| Door bolt wires | airlock/door wire actions → `SetBoltsDown` (`ss14-doors`) |
+| IPC wire module | Fish IPC wire-interface prototypes/systems (`ss14-ipc-borg-modules`) |
+| Underfloor | `ss14-subfloor` tray reveal |
+
 ## Source of truth
 
 | Path | Role |

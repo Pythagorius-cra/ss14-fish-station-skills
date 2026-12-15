@@ -9,6 +9,24 @@ lifecycle: active
 
 Cargo funds, orders, bounties, and telepads are `CargoSystem` partials. Shared bank APIs live on `SharedCargoSystem`. Shuttle FTL for cargo is still `ss14-shuttles`. Pricing is `PricingSystem` / `PriceGunSystem`.
 
+## Timeless rules
+
+1. **Mutate station bank balances through `TryAdjustBankAccount` / related SharedCargoSystem helpers**, not by writing bank component fields alone.
+2. **Orders go through approve/add helpers** (`AddAndApproveOrder` and siblings) so logging and account checks stay consistent.
+3. **Bounty DB fill/complete** uses `FillBountyDatabase` / bounty helpers — do not invent a parallel bounty ledger.
+4. **Pricing is `PricingSystem` / `PriceGunSystem`**, not a hardcoded float in the console UI.
+5. **Cargo shuttle FTL is still `ss14-shuttles`** — do not reimplement FTL inside cargo partials.
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Bank accounts | `Content.Shared/Cargo/SharedCargoSystem.cs` — `TryAdjustBankAccount` |
+| Orders | `CargoSystem.Orders.cs` — `AddAndApproveOrder` |
+| Bounties | `CargoSystem.Bounty.cs` — `FillBountyDatabase` |
+| Pricing | `PricingSystem.cs` / `PriceGunSystem.cs` |
+| Fish CentComm / Obr supply | `_Fish` computer access prototypes + `ss14-obr-nadzor` |
+
 ## Source of truth
 
 | Path | Role |

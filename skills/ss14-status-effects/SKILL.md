@@ -9,6 +9,24 @@ lifecycle: active
 
 There are two stacks: legacy `Content.Shared/StatusEffect/StatusEffectsSystem` (string keys) and newer `Content.Shared/StatusEffectNew/` (effect entity prototypes + container). Prefer the stack already used by the component you edit. Rejuvenate removes effects marked with `RejuvenateRemovedStatusEffectComponent`.
 
+## Timeless rules
+
+1. Add/remove using the stack already wired to that effect (legacy string key vs StatusEffectNew `EntProtoId`) — do not mix them interchangeably.
+2. Honor legacy `CanApplyEffect` / new `CanAddStatusEffect` and `BeforeStatusEffectAddedEvent` cancellation.
+3. Mutate durations with Try* helpers (`TryAddTime` / `TrySetTime` / duration overloads) — do not write end times by hand when API exists.
+4. Remove via `TryRemoveStatusEffect` — do not delete the status container entity as a shortcut.
+5. Prefer `PopupEntity` for player-facing effect fails (obsolete `PopupClient` forbidden).
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Legacy string-key API | `Content.Shared/StatusEffect/StatusEffectsSystem.cs` |
+| New container system | `Content.Shared/StatusEffectNew/StatusEffectsSystem.cs` — `CanAddStatusEffect` |
+| New Try* API | `Content.Shared/StatusEffectNew/StatusEffectSystem.API.cs` |
+| Relays / alerts / permanent | `StatusEffectSystem.Relay.cs`, alert / examinable / permanent systems |
+| Consumers | stun / drunk / flash comps; cuff stun bonus (`ss14-combat-damage`) |
+
 ## Source of truth
 
 | Path | Role |

@@ -11,6 +11,26 @@ The linter project is `Content.YAMLLinter/Content.YAMLLinter.csproj`. CI workflo
 
 Prototype files for this fork go in `Resources/Prototypes/_Fish/`. A new entity id starts with `Fish`. YAML sets `suffix: Fish`. The matching FTL sets `.suffix = Fish` on `ent-<Id>` in both `Resources/Locale/en-US` and `Resources/Locale/ru-RU`.
 
+## Timeless rules
+
+1. New entity ids under `_Fish` start with `Fish`; YAML has `suffix: Fish`; FTL has `ent-<Id>` with `.desc` / `.suffix = Fish` in **both** `en-US` and `ru-RU`.
+2. YAML `name:` / `description:` are English fallbacks — not Fluent key ids (tiles may use loc ids; follow that folder's pattern).
+3. Component field names must match `[DataField]` on the C# component; parent ids must exist.
+4. Cap / whitelist / exclusion-group numbers in YAML must stay in sync with integration tests that lock them.
+5. Do not claim open drafts `#681` / `#683` as merged prototype/loadout work.
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Fish prototypes | `Resources/Prototypes/_Fish/` |
+| Locale pairs | `Resources/Locale/en-US/`, `Resources/Locale/ru-RU/` — `ent-<Id>` |
+| YAML linter | `Content.YAMLLinter/`; `.github/workflows/yaml-linter.yml` |
+| IPC module example | `Resources/Prototypes/_Fish/Ipc/Modules/modules.yml` + locale `_strings/_fish/ipc/` |
+| Construction graphs | `type: constructionGraph` under `Resources/Prototypes/Recipes/Crafting/Graphs/` |
+| Markers | `# Fish-edit` / `# Fish-start` / `# Fish-end` in shared/vanilla files only |
+| Cap tests | `FishIpcModuleSystemTest.MaxModulesCapIsEnforced` pattern |
+
 ## Entity names are English fallbacks
 
 `Resources/Prototypes/_Fish/Ipc/Modules/modules.yml` does not put a localization id in `name`. It puts the English words, and the FTL file overrides them:

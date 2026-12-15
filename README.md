@@ -57,6 +57,10 @@
 4. Перед странным «фактом» глянь `ss14-anti-hallucination`.
 5. Делаешь PR → `ss14-pythagorius-workflow` + `ss14-pr-workflow`.
 
+### Долговечность
+
+Скиллы пишутся так, чтобы оставались полезными **и через год**: инварианты и «как перепроверить в upstream», а не хрупкие мелочи. Перед правкой кода агент должен заново найти названный тип/CVar в master игры.
+
 ---
 
 ## Каталог (кратко)
@@ -117,6 +121,10 @@ This pack does **not** auto-replace skills inside `makura-games/fish-station` (t
 3. Follow **Related skills**.
 4. Check `ss14-anti-hallucination` before inventing “facts”.
 5. PRs → `ss14-pythagorius-workflow` + `ss14-pr-workflow`.
+
+### Longevity
+
+Skills aim to stay useful **a year later**: invariants and re-verify-in-upstream recipes, not brittle trivia. Before coding, re-find any named type/CVar on game `master`.
 
 ## Catalog
 

@@ -9,6 +9,25 @@ lifecycle: active
 
 `SharedZombieSystem` is the shared infection layer. Server `ZombieSystem` (+ `.Transform`) applies zombification. Round rules that spawn outbreaks are `ZombieRuleSystem` under `ss14-game-rules`. Sunrise adds ability/action partials.
 
+## Timeless rules
+
+1. Zombify through `ZombifyEntity`; reverse with `UnZombify` when curing is supported — no second infection pipeline.
+2. Keep status/faction changes on the zombie systems — not ad-hoc faction string edits.
+3. Coordinate outbreak start with `ZombieRuleSystem` / `GameTicker` APIs (`ss14-game-rules`).
+4. `PendingZombieComponent` is incubation — not already fully zombified; mind/antag hooks follow `ss14-mind`.
+5. Prefer `PopupEntity` for infection notices (obsolete `PopupClient` forbidden).
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Shared layer | `Content.Shared/Zombies/SharedZombieSystem.cs` |
+| Comps / events | `ZombieComponent`, `PendingZombieComponent`, `ZombieImmuneComponent`, `ZombieEvents.cs` |
+| Server transform | `Content.Server/Zombies/ZombieSystem.Transform.cs` — `ZombifyEntity` |
+| Cure / reverse | `ZombieSystem.UnZombify` |
+| Round rule | `Content.Server/GameTicking/Rules/ZombieRuleSystem.cs` |
+| Sunrise actions | `Content.Shared/_Sunrise/Zombies/SharedZombieSystem.Actions.cs`, server abilities partial |
+
 ## Source of truth
 
 | Path | Role |

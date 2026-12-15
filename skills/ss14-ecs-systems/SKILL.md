@@ -11,6 +11,25 @@ A system is a sealed `EntitySystem` subclass. The engine constructs it, injects 
 
 Naming suffixes, file names, and dependency alias style are in the game repo skill `ss14-naming-conventions`. If an example here disagrees with that skill, follow that skill.
 
+## Timeless rules
+
+1. **Subscribe in `Initialize`**, not in `ComponentStartup` / `Update`.
+2. **`[Dependency] EntityQuery<T>` only inside `EntitySystem`** — commands, HTN, UI, overlays use `IEntityManager` / `GetEntityQuery`.
+3. **`Can` does not write components; `Do` / `Try` owns mutations** (popups explaining why in `Can` are allowed).
+4. **Fish extensions of vanilla types keep the vanilla namespace** in `_Fish` partials; new systems use `_Fish` namespaces.
+5. **Prefer `EntityQueryEnumerator` in hot paths**; `AllEntityQuery` is for paused maps (see ExpeditionMob) — do not copy it into every `Update`.
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Member order | `.coderabbit.yaml` / game-repo `.agents/skills/ss14-ecs-systems` |
+| EntityQuery rule | `.agents/rules/ss14-entity-query-dependencies.md` |
+| Example Try/Can/Do | `HandOfferSystem` under `Content.Shared/_Fish/Hands` |
+| Fish cuff partial | `Content.Shared/_Fish/Cuffs/SharedCuffableSystem.Fish.cs` |
+| Paused-map query | `ExpeditionMobSystem` — `AllEntityQuery` |
+| Popups | `SharedPopupSystem` — use `PopupEntity` |
+
 ## Member order
 
 CodeRabbit reviews `*System*.cs` against this order, from `.coderabbit.yaml` and `.agents/skills/ss14-ecs-systems`:
@@ -115,7 +134,7 @@ Admin logs are English. `SharedFishIpcModuleSystem` uses `Prototype(entity)` to 
 - `ss14-interaction-system` — HandOfferSystem.CanHandOff
 - `ss14-prediction-system` — IGameTiming, obsolete popups, predicted side effects
 - `ss14-netcode-system` — AutoNetworkedField, Dirty
-- `ss14-bugfix-patterns` — merged #687/#686/#654/#694 fix shapes
+- `ss14-bugfix-patterns` — merged fix shapes (cuffs, casings, modules)
 
 ## Antipatterns
 

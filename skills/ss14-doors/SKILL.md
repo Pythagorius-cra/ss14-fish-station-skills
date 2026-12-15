@@ -9,6 +9,25 @@ lifecycle: active
 
 Shared door API is `SharedDoorSystem` (+ `.Bolts`). Access checks go through `HasAccess` → `AccessReaderSystem` (`ss14-access`). Bolts are not access. Transparent-tile shuttle blocking treats closed airlocks as dense blockers (`ss14-mapping`).
 
+## Timeless rules
+
+1. **Open/close through `TryOpen` / `TryClose` / `TryToggleDoor`** — honor access via `HasAccess` → `IsAllowed`.
+2. **Bolts ≠ access.** Bolt helpers live on the Bolts partial (`SetBoltsDown` / `TrySetBoltDown` / `IsBolted`).
+3. **Do not compare job prototype strings inside the door system** — jobs grant access tags (`ss14-access`).
+4. **Prison / CC doors still need readers** — specialize prototypes, not a parallel door API.
+5. **Prefer `PopupEntity`** on deny paths; obsolete `PopupClient` is forbidden.
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Open/close/access | `Content.Shared/Doors/Systems/SharedDoorSystem.cs` |
+| Bolts | `SharedDoorSystem.Bolts.cs` |
+| Server door | `Content.Server/Doors/Systems/DoorSystem.cs` |
+| Access | `AccessReaderSystem.IsAllowed` — `ss14-access` |
+| Fish CC access protos | `Resources/Prototypes/_Fish/.../cc_obr_console_access.yml` |
+| Prison cell doors | `PrisonCellDoorSystem` under `_Sunrise/CriminalRecords/` |
+
 ## Source of truth
 
 | Path | Role |
@@ -17,7 +36,7 @@ Shared door API is `SharedDoorSystem` (+ `.Bolts`). Access checks go through `Ha
 | `Content.Shared/Doors/Systems/SharedDoorSystem.Bolts.cs` | Bolt state |
 | `Content.Server/Doors/Systems/DoorSystem.cs` | Server door |
 | Airlock shared/server systems | Safety / bolted airlocks |
-| Fish prison / CC doors | Access prototypes + readers |
+| Fish prison / CC doors | Access prototypes + readers (`ss14-access`, `ss14-criminal-records`) |
 
 ## Public API
 

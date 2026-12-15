@@ -9,6 +9,24 @@ lifecycle: active
 
 Artifacts are graph-driven via `SharedXenoArtifactSystem` (+ `.Graph`). Effects are `XAE*` systems; triggers are `XAT*` systems. Polymorph/EMP/temperature artifact effects call into those domains — do not reimplement them inside the artifact graph.
 
+## Timeless rules
+
+1. Suppress via `SetSuppressed`; unlock nodes via `SetNodeUnlocked` / graph helpers — do not write graph fields without Dirty/rebuild paths.
+2. Implement new effects as `XAE*` systems and new triggers as `XAT*` — not one-off console UI hacks.
+3. Call domain systems (polymorph / EMP / temperature) instead of copying their logic into artifact code.
+4. Do not document closed `#350` analyzer points as artifact research income (`ss14-research`).
+5. Prefer `PopupEntity` for analysis fails (obsolete `PopupClient` forbidden).
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Artifact root | `Content.Shared/Xenoarchaeology/Artifact/SharedXenoArtifactSystem.cs` — `SetSuppressed` |
+| Graph edges / nodes | `SharedXenoArtifactSystem.Graph.cs` — `AddEdge`, `AddNode`, predecessors |
+| Unlock / durability / research value | `SharedXenoArtifactSystem.Node.cs` — `SetNodeUnlocked`, `GetResearchValue` |
+| Effects / triggers | `Artifact/XAE/*.cs`, `Artifact/XAT/*.cs` |
+| Server effects | `Content.Server/Xenoarchaeology/` — e.g. `XAEPolymorphSystem`, `XAEEmpInAreaSystem` |
+
 ## Source of truth
 
 | Path | Role |
@@ -19,15 +37,23 @@ Artifacts are graph-driven via `SharedXenoArtifactSystem` (+ `.Graph`). Effects 
 | `Content.Shared/Xenoarchaeology/Artifact/XAT/*.cs` | Trigger systems |
 | Server xenoarchaeology under `Content.Server/Xenoarchaeology/` | Server effects (e.g. `XAEPolymorphSystem`, `XAEEmpInAreaSystem`) |
 
-## Public API
-
-From `SharedXenoArtifactSystem`:
+## Public API (shape — re-read signatures)
 
 ```csharp
 public void SetSuppressed(Entity<XenoArtifactComponent> ent, bool val)
+public void SetNodeUnlocked(Entity<XenoArtifactNodeComponent?> ent)
+public void SetNodeUnlocked(Entity<XenoArtifactComponent> artifact, Entity<XenoArtifactNodeComponent> node)
+public bool AddEdge(/* EntityUid or index overloads */)
+public bool AddNode(/* ... */)
+public bool RemoveNode(/* ... */)
+public bool HasUnlockedPredecessor(Entity<XenoArtifactComponent> ent, EntityUid node)
+public bool IsNodeActive(Entity<XenoArtifactComponent> ent, EntityUid node)
+public List<Entity<XenoArtifactNodeComponent>> GetActiveNodes(Entity<XenoArtifactComponent> ent)
+public int GetResearchValue(Entity<XenoArtifactNodeComponent> ent)
+public void RebuildXenoArtifactMetaData(Entity<XenoArtifactComponent?> artifact)
 ```
 
-Graph partial exposes node unlock/activation helpers used by analysis consoles — read `SharedXenoArtifactSystem.Graph.cs` before inventing unlock methods. Effect systems inherit `BaseXAESystem` patterns.
+Effect systems inherit `BaseXAESystem` patterns. Re-read Graph/Node partials before inventing unlock method names.
 
 ## Fish-specific notes
 

@@ -9,6 +9,25 @@ lifecycle: active
 
 `AccessReaderSystem` is the shared access check. Doors, APCs, and consoles call it. Station record keys are a second authorization path. Criminal-record status strings are not access tags (`ss14-criminal-records`).
 
+## Timeless rules
+
+1. **Gate locks/consoles with `IsAllowed` (or tag/key helpers)**, not job-id string compares in the door system. Jobs grant tags; the reader lists tags.
+2. **Search inventory** via `FindAccessItemsInventory` / `FindAccessTags` — do not require the ID only in the active hand.
+3. **Mutate reader lists** through TryAdd / TrySet / TryRemove helpers so logging and networked state stay consistent. Disable with `SetActive`, not a custom bool.
+4. **Bolts are not access.** Emag paths go through `EmagSystem` + the reader, not copy-pasted APC logic.
+5. **Criminal-record status is not an access tag.** Wire-module examine text is not an access level.
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| IsAllowed + tag/key helpers | `Content.Shared/Access/Systems/AccessReaderSystem.cs` |
+| Reader components | `Content.Shared/Access/` — `AccessReaderComponent` |
+| Door use of access | `Content.Server/Doors/Systems/DoorSystem.cs` — `HasAccess` / `IsAllowed` |
+| Bolts ≠ access | `Content.Shared/Doors/Systems/SharedDoorSystem.Bolts.cs` |
+| Fish CC/ERT console access | `Resources/Prototypes/_Fish/Entities/Structures/Machines/Computers/cc_obr_console_access.yml` |
+| Prison cell doors | `PrisonCellDoorSystem` under `Content.Server/_Sunrise/CriminalRecords/` |
+
 ## Source of truth
 
 | Path | Role |
@@ -41,11 +60,11 @@ public void LogAccess(/* overloads */)
 public void UpdateAccess(Entity<AccessReaderComponent> ent, string currentLevel)
 ```
 
-Tags are `AccessLevelPrototype` ids. An emag is `EmagSystem` (APC already uses it). Bolts are not access.
+Tags are `AccessLevelPrototype` ids. Re-confirm signatures with `rg "public bool IsAllowed" Content.Shared/Access/Systems/AccessReaderSystem.cs` before inventing overloads.
 
 ## Fish-specific notes
 
-Fish central-command console access prototypes live in `Resources/Prototypes/_Fish/Entities/Structures/Machines/Computers/cc_obr_console_access.yml`. PR #349 restricted Central Command and ERT consoles; PR #348 added the consoles. Change the access prototype, then confirm `IsAllowed` reads that reader. `PrisonCellDoorSystem` still needs a reader. `FishIpcModuleWireInterface` examine text is not an access level (`ss14-ipc-borg-modules`, `ss14-wires`).
+Fish central-command / ERT console access prototypes live in `cc_obr_console_access.yml`. Change the access prototype, then confirm `IsAllowed` reads that reader. `PrisonCellDoorSystem` still needs a reader. `FishIpcModuleWireInterface` examine text is not an access level (`ss14-ipc-borg-modules`, `ss14-wires`).
 
 ## MUST
 

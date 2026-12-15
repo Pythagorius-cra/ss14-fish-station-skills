@@ -9,14 +9,32 @@ lifecycle: active
 
 Hotbar actions are `SharedActionsSystem`. Actions are entities with `ActionComponent`. ObrNadzor stores a `ReleaseAction` entity uid and removes that uid on `EndSession` (`ss14-obr-nadzor`).
 
+## Timeless rules
+
+1. **Add with `AddAction`; remove the stored action entity uid** with `RemoveAction` — not every action on the body.
+2. **Store entity uids for later removal**, not prototype ids, when session code must `RemoveAction` later.
+3. **Validate targets** with `ValidateEntityTarget` / `ValidateWorldTarget` before custom perform paths.
+4. **Cancel action do-afters by DoAfter id** (`ss14-doafter-system`), not by wiping all actions.
+5. **Server owns session grants** such as nadzor release — do not grant them on the client.
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Add/remove/perform | `Content.Shared/Actions/SharedActionsSystem.cs` |
+| Action do-afters | `Content.Shared/Actions/SharedActionsSystem.DoAfter.cs` |
+| Temporary / contained | `SetTemporary`, `GrantContainedActions` |
+| ObrNadzor release uid | `ReleaseAction` in `Content.Server/_Fish/ObrNadzor/` |
+| Polymorph grants | `CreatePolymorphAction` — `ss14-polymorph` |
+
 ## Source of truth
 
 | Path | Role |
 | --- | --- |
 | `Content.Shared/Actions/SharedActionsSystem.cs` | Add/remove/perform/cooldown |
-| `Content.Shared/Actions/SharedActionsSystem.DoAfter.cs` | Action-linked do-afters (if present as partial) |
+| `Content.Shared/Actions/SharedActionsSystem.DoAfter.cs` | Action-linked do-afters |
 | Action component folder under `Content.Shared/Actions/` | `ActionComponent`, target action comps |
-| `Content.Server/_Fish` ObrNadzor systems | Grant/remove release action uid |
+| `Content.Server/_Fish/ObrNadzor/` | Grant/remove release action uid |
 
 ## Public API
 
@@ -72,7 +90,7 @@ ObrNadzor release must remove the **stored action entity uid**, not every action
 
 ## Related skills
 
-- `ss14-obr-nadzor` — oversight console hub (#627)
+- `ss14-obr-nadzor` — oversight console hub
 - `ss14-doafter-system` — `TryStartDoAfter`, Cancel, cuff breakout id
 - `ss14-ui-hud` — action hotbar UI
 - `ss14-polymorph` — `CreatePolymorphAction`

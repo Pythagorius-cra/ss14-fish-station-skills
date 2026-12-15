@@ -9,6 +9,24 @@ lifecycle: active
 
 Graphs are prototypes (`ConstructionGraphPrototype`). Runtime is server `ConstructionSystem` (`sealed partial` of `SharedConstructionSystem`) with Graph/Guided/Machine partials. Flatpacks are `FlatpackSystem` / `SharedFlatpackSystem`. Step `doAfter` seconds use the construction do-after path, not cuff `UnCuffDoAfterEvent`.
 
+## Timeless rules
+
+1. **Advance graphs through `ChangeNode` / `ChangeGraph` helpers**, not by writing `ConstructionComponent` node strings alone.
+2. **Step `doAfter` is construction-owned**, not cuff `UnCuffDoAfterEvent` (`ss14-doafter-system`).
+3. **Flatpacks use Flatpack systems** — do not invent a second unpack pipeline.
+4. **Fish craft/flatpack tests** live under `Content.IntegrationTests/Tests/_Fish/` — extend them rather than inventing parallel suites.
+5. **Prototype graphs need YAML + locales** (`ss14-yaml-prototypes`, `ss14-localization`).
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Graph API | `ConstructionSystem.Graph.cs` — `ChangeNode`, `GetCurrentGraph` |
+| Flatpacks | `FlatpackSystem.cs` / `SharedFlatpackSystem.cs` |
+| Fish tests | `Content.IntegrationTests/Tests/_Fish/Construction/`, `FishCraftingTests.cs` |
+| Example improvised graph | `Resources/Prototypes/Recipes/Crafting/Graphs/improvised/makeshifthandcuffs.yml` |
+| Fish graphs | `Resources/Prototypes/_Fish/` — construction / craft |
+
 ## Source of truth
 
 | Path | Role |

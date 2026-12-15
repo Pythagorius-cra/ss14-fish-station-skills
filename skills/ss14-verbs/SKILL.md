@@ -9,6 +9,24 @@ lifecycle: active
 
 `SharedVerbSystem` collects and executes context verbs. HandOffer adds an `AlternativeVerb` (`ss14-interaction-system` / bugfix patterns). Force-make ghost role verbs are admin-only (`ss14-ghost-roles`).
 
+## Timeless rules
+
+1. Add verbs by raising/subscribing verb get events; execute via `ExecuteVerb` or verb `Act`.
+2. Use the correct verb type (`AlternativeVerb` vs activation verbs); keep admin-only verbs behind admin flags.
+3. Do not run verb `Act` on the client as the only authority for inventory moves (`ss14-netcode-system`).
+4. Do not use `force: true` `GetLocalVerbs` in normal gameplay; honor `MenuVisibilityEvent`.
+5. Prefer `PopupEntity` in verb fail paths (obsolete `PopupClient` forbidden).
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Get / execute | `Content.Shared/Verbs/SharedVerbSystem.cs` — `GetLocalVerbs`, `ExecuteVerb` |
+| Verb types | `Content.Shared/Verbs/` — `Verb`, `AlternativeVerb`, categories |
+| HandOffer example | `Content.Shared/_Fish/Hands/HandOfferSystem` |
+| Visibility | `MenuVisibilityEvent` / `MenuVisibility` |
+| Admin make-role | `ss14-ghost-roles` verb systems |
+
 ## Source of truth
 
 | Path | Role |

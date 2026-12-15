@@ -9,6 +9,25 @@ lifecycle: active
 
 Server `TemperatureSystem` extends `SharedTemperatureSystem` and applies heat/cold damage via the `.Damage` partial. Atmos tile hotspots and gas `minTemp` live under `ss14-atmos-system`. Chemistry solution temperature uses entity-effect systems, not mob `TemperatureComponent` shortcuts.
 
+## Timeless rules
+
+1. Change mob heat through `ChangeHeat` / `ConductHeat` — not by writing atmos moles as a burn shortcut.
+2. Keep damage thresholds on `TemperatureDamageComponent` / prototypes; damage runs on the server Damage partial.
+3. Distinguish tile gas temperature (atmos) from entity `TemperatureComponent` from chemistry `minTemp` on reactions.
+4. Fish gas-range temperature filter is its own system — do not edit `AtmosphereSystem.Hotspot` to change that machine (`ss14-atmos-system`).
+5. Prefer `PopupEntity` for player-facing heat/cold feedback when needed.
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Shared heat API | `Content.Shared/Temperature/Systems/SharedTemperatureSystem.cs` — `ChangeHeat`, `ConductHeat` |
+| Server damage | `Content.Server/Temperature/Systems/TemperatureSystem.Damage.cs` |
+| Components | `TemperatureComponent`, `TemperatureDamageComponent`, `TemperatureSpeedComponent` |
+| Effect adjust / conditions | `AdjustTemperatureEntityEffectsSystem`, `TemperatureEntityConditionSystem` |
+| Fish gas temp filter | `Content.Server/_Fish/Atmos/Filter/GasRangeTemperatureFilterSystem.cs` |
+| ≠ puddles | `ss14-fluids` — evaporation is not mob temperature |
+
 ## Source of truth
 
 | Path | Role |

@@ -9,6 +9,25 @@ lifecycle: active
 
 Clothing equip flows through `ClothingSystem` and `InventorySystem` (equip partial). Loadout gear helpers live on `LoadoutSystem` under clothing. Fish visors affect examine (`ss14-examine`). Role loadouts: `ss14-loadouts-system`.
 
+## Timeless rules
+
+1. **Equip/unequip through `InventorySystem.TryEquip` / `TryUnequip` / `CanEquip`**, not by parenting sprites under the mob.
+2. **Clothing visuals/slots go through `ClothingSystem` helpers** (`SetEquippedPrefix`, `SetSlots`, `SetVisuals`, …).
+3. **Magboots / weightless clothing use their systems** (`MagbootsSystem.UpdateMagbootEffects`, anti-gravity clothing) — do not invent gravity hacks in inventory.
+4. **Fish visor examine belongs in `VisorExamineSystem`** (`ss14-examine`), not free-floating HUD text.
+5. **Open IPC role-module / sealed-battery work is draft** — re-check `gh pr view 683 -R makura-games/fish-station` before claiming loadout grants.
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Clothing visuals | `Content.Shared/Clothing/EntitySystems/ClothingSystem.cs` |
+| Equip / unequip | `Content.Shared/Inventory/InventorySystem.Equip.cs` |
+| Magboots | `Content.Shared/Clothing/MagbootsSystem.cs` — `UpdateMagbootEffects` |
+| Fish visors | `Content.Shared/_Fish/Clothing/Visor*.cs` |
+| Loadouts | `ss14-loadouts-system` |
+| Open role modules | `gh pr view 683 -R makura-games/fish-station` (**draft** while open) |
+
 ## Source of truth
 
 | Path | Role |
@@ -56,7 +75,7 @@ public void TriggerHandContactInteraction(EntityUid uid)
 
 ## Fish-specific notes
 
-Do not grant open `#683` IPC role modules as if merged. Visor overlays that change examine text belong with examine systems, not by parenting sprites under the eye slot. Anti-gravity clothing raises `IsWeightlessEvent` (`ss14-gravity`).
+**Draft:** open `#683` IPC role-module / sealed-battery work — re-check `gh pr view 683 -R makura-games/fish-station` before claiming grants as master. Visor overlays that change examine text belong with examine systems, not by parenting sprites under the eye slot. Anti-gravity clothing raises `IsWeightlessEvent` (`ss14-gravity`).
 
 ## MUST
 

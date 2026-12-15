@@ -9,24 +9,40 @@ lifecycle: active
 
 Weightlessness is shared. Do-afters that set `BreakOnWeightlessMove` care about this system. Cuff self-breakout sets `BreakOnWeightlessMove = false` so floating does not cancel the bar by itself. Grid gravity uses `GravityComponent`; entities that can float carry `GravityAffectedComponent`.
 
+## Timeless rules
+
+1. Use `IsWeightless` / `RefreshWeightless` instead of reading grid `GravityComponent` by hand from gameplay code.
+2. Call `RefreshWeightless` after parent, body type, clothing override, or grid gravity changes.
+3. `IsWeightlessEvent` subscribers can force weightless — honor `Handled`.
+4. Do not “fix” floating cancel of cuff breakout by editing gravity; fix do-after args (`ss14-doafter-system`).
+5. Prefer `PopupEntity` for player-facing weightless feedback.
+
+## How to re-verify
+
+| Piece | Path / search |
+| --- | --- |
+| Weightless queries | `Content.Shared/Gravity/SharedGravitySystem.cs` |
+| Shake partial | `Content.Shared/Gravity/SharedGravitySystem.Shake.cs` |
+| Grid/map gravity flag | `Content.Shared/Gravity/GravityComponent.cs` |
+| Per-entity state | `Content.Shared/Gravity/GravityAffectedComponent.cs` |
+| Generator | `GravityGeneratorComponent.cs`, `SharedGravityGeneratorSystem.cs`, server `GravityGeneratorSystem.cs` |
+| Clothing override | `Content.Shared/Clothing/EntitySystems/AntiGravityClothingSystem.cs` |
+| Movement ignore | `Content.Shared/Movement/Systems/MovementIgnoreGravitySystem.cs` |
+| Fish cuff args | `rg BreakOnWeightlessMove Content.Shared` (Fish cuff partial) |
+| Alert id | `WeightlessAlert` constant on `SharedGravitySystem` |
+
 ## Source of truth
 
 | Path | Role |
 | --- | --- |
-| `Content.Shared/Gravity/SharedGravitySystem.cs` | Weightless queries, refresh, grid/map checks |
-| `Content.Shared/Gravity/SharedGravitySystem.Shake.cs` | Gravity shake update (called from `Update`) |
-| `Content.Shared/Gravity/GravityComponent.cs` | Grid/map gravity enabled flag |
-| `Content.Shared/Gravity/GravityAffectedComponent.cs` | Per-entity weightless state |
-| `Content.Shared/Gravity/GravityGeneratorComponent.cs` | Generator shared data |
-| `Content.Shared/Gravity/SharedGravityGeneratorSystem.cs` | Generator shared logic |
-| `Content.Server/Gravity/GravitySystem.cs` | Server gravity |
-| `Content.Server/Gravity/GravityGeneratorSystem.cs` | Server generator |
-| `Content.Shared/Clothing/EntitySystems/AntiGravityClothingSystem.cs` | Clothing override via `IsWeightlessEvent` |
-| `Content.Shared/Movement/Systems/MovementIgnoreGravitySystem.cs` | Movement ignore-gravity |
+| `SharedGravitySystem.cs` | `IsWeightless`, `RefreshWeightless`, grid/map helpers |
+| `GravityAffectedComponent` | Per-entity weightless state |
+| `GravityComponent` | Grid/map gravity flag |
+| Generator systems | Station gravity machines |
+| `AntiGravityClothingSystem` | Clothing override → refresh |
+| Fish cuff do-after args | `BreakOnWeightlessMove = false` |
 
-## Public API
-
-From `SharedGravitySystem`:
+## Public API (shape — re-read signatures)
 
 ```csharp
 public bool IsWeightless(Entity<GravityAffectedComponent?> entity)
@@ -37,29 +53,26 @@ public bool EntityOnGravitySupportingGridOrMap(Entity<TransformComponent?> entit
 public bool EntityGridOrMapHaveGravity(Entity<TransformComponent?> entity)
 ```
 
-Events / constants:
+Events: `IsWeightlessEvent`, `WeightlessnessChangedEvent`, `GravityChangedEvent`.
 
-- `IsWeightlessEvent` — inventory-relayable; subscribers can force weightless (`Handled`)
-- `WeightlessnessChangedEvent(bool Weightless)`
-- `GravityChangedEvent` — grid/map gravity toggles
-- `WeightlessAlert` = `"Weightless"` alert prototype id
+## Procedures
 
-`GetWeightless` (private) returns false for `BodyType.Static` / `Kinematic`. Call `RefreshWeightless` whenever parent, body type, or grid gravity changes.
-
-## Fish-specific notes
-
-Fish cuff breakout (`SharedCuffableSystem.Fish`) sets `BreakOnWeightlessMove = false` on the self-breakout `DoAfterArgs`. Do not “fix” floating cancel by changing gravity; fix the do-after args. Performance Guardian uses `pg.*` CVars on `FishCCVars` when diagnosing physics/atmos spikes that can include gravity generators under load (`ss14-cvars-system`).
+1. **Query** — `IsWeightless` / `IsWeightlessStatusFromGrid`; do not read grid comps ad hoc from gameplay.
+2. **Mutate** — after reparent / clothing / generator change, call `RefreshWeightless`.
+3. **Subscribe** — tools that care about zero-g listen for `WeightlessnessChangedEvent`.
+4. **Cuff breakout** — keep `BreakOnWeightlessMove = false` on Fish self-breakout args; do not “fix” floating cancel via gravity (`ss14-doafter-system`).
+5. **Alerts** — use `WeightlessAlert` constant; re-read before documenting alert ids.
 
 ## MUST
 
-1. Use `IsWeightless` / `RefreshWeightless` instead of reading grid `GravityComponent` by hand from gameplay code.
-2. Raise or listen for `WeightlessnessChangedEvent` when a tool must react to entering zero-g.
-3. Call `RefreshWeightless` after anything that overrides gravity (anti-gravity clothing, generators, parent change).
+1. Query/mutate weightless status through the shared gravity APIs.
+2. Refresh after overrides and reparenting.
+3. Listen for `WeightlessnessChangedEvent` when a tool must react to zero-g.
 
 ## MUST NOT
 
-1. Treat weightlessness as a client-only visual — shared owns status; alerts sync from it.
-2. Cancel cuff breakout solely because `BreakOnWeightlessMove` defaults true — Fish cuff args set it false.
+1. Treat weightlessness as a client-only visual.
+2. Cancel cuff breakout solely because `BreakOnWeightlessMove` defaults true — Fish cuff args set it false (re-verify).
 3. Invent a `StartWeightless` API; refresh is the public mutation path.
 
 ## Related skills
@@ -73,7 +86,5 @@ Fish cuff breakout (`SharedCuffableSystem.Fish`) sets `BreakOnWeightlessMove = f
 
 ## Antipatterns
 
-- Ignoring `IsWeightlessEvent` subscribers that force weightless (clothing, movement ignore).
-- Assuming every grid has gravity generators online.
-- Skipping `RefreshWeightless` after reparenting a mob onto a shuttle without gravity.
-- Using obsolete client popup helpers when reporting weightless state; prefer `PopupEntity`.
+- Skipping `RefreshWeightless` after reparenting onto a shuttle without gravity.
+- Assuming every grid has generators online.

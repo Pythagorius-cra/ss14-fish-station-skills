@@ -9,6 +9,25 @@ lifecycle: active
 
 `SpeechSystem` toggles speech capability. Accents and listening live under `Content.Shared/Speech/EntitySystems/`. Sunrise TTS is `TTSSystem` / `TTSManager` with shared TTS events/components. ObrNadzor disables alert announce / uses text when TTS-off paths apply — see `ss14-obr-nadzor` / `ss14-announcements-system`.
 
+## Timeless rules
+
+1. Enable/disable speaking with `SetSpeech` — not ad-hoc mute flags outside speech/status systems.
+2. Route TTS through Sunrise TTS events (`PlayTTSEvent` / siblings) — do not invent Fish TTS APIs that ignore them.
+3. Keep accents as speech systems, not chat string replaces in random UIs.
+4. ObrNadzor must keep a text/audio fallback when TTS-off paths apply — do not “fix” missing TTS by deleting announcement audio (`ss14-obr-nadzor`, `ss14-audio-system`).
+5. Prefer `PopupEntity` for mute notices (obsolete `PopupClient` forbidden).
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Speech toggle | `Content.Shared/Speech/SpeechSystem.cs` — `SetSpeech` |
+| Accents / listen / noise | `Content.Shared/Speech/EntitySystems/` |
+| Mute status | `MutedStatusEffectSystem` |
+| Sunrise TTS | `Content.Server/_Sunrise/TTS/TTSSystem.cs`, `TTSManager.cs`, sanitize partial |
+| Shared TTS types | `Content.Shared/_Sunrise/TTS/` — `PlayTTSEvent`, voices |
+| ObrNadzor TTS-off | `ss14-obr-nadzor` / `ss14-announcements-system` |
+
 ## Source of truth
 
 | Path | Role |

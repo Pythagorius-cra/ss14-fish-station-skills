@@ -5,30 +5,40 @@ type: knowledge
 lifecycle: draft
 ---
 
-# FishNpcBrain (OPEN PR `#681` — not on master)
+# FishNpcBrain — **DRAFT / UNMERGED** (`#681`)
 
-**Status:** open on `makura-games/fish-station`. Master combat AI remains HTN (`ss14-npc-system`). Expedition vision boost (`ExpeditionMobSystem`) **did** land separately (`ss14-salvage`).
+> **STATUS: OPEN PR — NOT ON `master`.**  
+> If you are editing **master**, stop. Use `ss14-npc-system` (HTN).  
+> Re-check before every use: `gh pr view 681 --repo makura-games/fish-station --json state,mergedAt`  
+> and `rg FishNpcBrain Content.Shared Content.Server` on your checkout.
 
-If you are editing **master**, stop and use `ss14-npc-system`. If you are on the `#681` branch, this skill is the map.
+**Shipped separately (may already be on master):** expedition vision boost via `ExpeditionMobSystem` — see `ss14-salvage`. Do not conflate that with NpcBrain.
 
-## Reading order (on the PR branch)
+## Timeless rules (even after merge — still verify)
 
-1. This file.
-2. In-repo skill on the PR: `.agents/skills/ss14-fish-npc-brain/` (+ `references/modes-and-doctrines.md`, `references/integration.md`).
-3. `ss14-npc-system` / `ss14-salvage` for what already shipped.
-4. `ss14-anti-hallucination` so you do not paste this into master docs as done.
+1. Opt-in via an explicit brain component; leave service NPCs on HTN unless intentionally migrated.
+2. When disabling HTN, do it explicitly on startup — never leave two brains fighting.
+3. Mode changes respect hysteresis unless forced (dead target, empty gun, etc.).
+4. Persist last-seen coordinates for search after LOS loss.
+5. New brain code stays under `_Fish`.
+6. Do not put `[Dependency] EntityQuery<T>` on HTN operators.
+7. Do not call one-shot vision boosters every tick.
 
-## Source of truth (PR paths — may be absent on master)
+Until merge, treat every field name and default below as **PR-branch snapshot**, not master fact.
 
-| Piece | Path |
+## How to re-verify (PR branch or after merge)
+
+| Piece | Path / search |
 | --- | --- |
 | Component | `Content.Shared/_Fish/NPC/FishNpcBrainComponent.cs` |
 | System | `Content.Server/_Fish/NPC/FishNpcBrainSystem.cs` |
-| Reload helper | `Content.Server/_Fish/NPC/HTN/ReloadGunOperator.cs` (PR touch) |
-| Tests | `Content.IntegrationTests/Tests/_Fish/NPC/FishNpcBrainTests.cs`, `NpcRangedCombatTests.cs` |
-| Package edits | Pirate/silicon hostile YAML under `Resources/Prototypes/_Sunrise/NPCs/…` with Fish markers |
+| HTN touch | `Content.Server/_Fish/NPC/HTN/ReloadGunOperator.cs` |
+| Tests | `Content.IntegrationTests/Tests/_Fish/NPC/` — `FishNpcBrain*`, ranged combat |
+| In-repo skill on the PR | `.agents/skills/ss14-fish-npc-brain/` (+ `references/`) |
+| Package YAML | Fish markers under `Resources/Prototypes/_Sunrise/NPCs/…` hostile packs |
+| Master combat AI | `Content.Server/NPC/HTN/` — remains the shipped path until this merges |
 
-## Mental model (from component fields on the PR)
+## Mental model (from PR component fields — re-read enums)
 
 ```
 ActiveNPC + FishNpcBrain
@@ -37,31 +47,29 @@ ActiveNPC + FishNpcBrain
   → Steer + melee/ranged combat comps + reload/search/flee
 ```
 
-Notable fields (PR):
+**Current snapshot on `#681` (re-open component; numbers rot):** doctrines `Assault` | `Defense`; modes idle / hunt / engage ranged / melee / reload / search / flee; hysteresis / evaluate interval; vision radii; assault melee commit distance; defense hold band; flee health fraction; search timeout; flag to disable vanilla HTN while the brain runs (`DisableHtn` / `HTNSystem.SetHTNEnabled` — confirm exact API on the branch).
 
-- `Doctrine`: `Assault` | `Defense`
-- `Mode`: idle / hunt / engage ranged / engage melee / reload / search / flee (see PR enums)
-- `LastSeenCoordinates` for search after LOS loss
-- `ModeHysteresis` default `0.6s`, evaluate interval `0.25s`
-- Vision: `VisionRadius` 28, `AggroVisionRadius` 35
-- Assault melee commit ~`4.5`; defense hold band `DefenseHoldMin`/`Max` (~5–11)
-- `FleeHealthFraction` ~0.2; `SearchTimeoutSeconds` ~8
-- Flag to disable vanilla HTN while the brain runs (`DisableHtn` on the PR — call `HTNSystem.SetHTNEnabled` accordingly)
+## MUST (only on `#681` work, or post-merge if still true)
 
-## MUST (only on `#681` work)
-
-1. Opt-in via `FishNpcBrain` component; leave service NPCs on HTN.
-2. When disabling HTN, do it explicitly on startup — do not leave two brains fighting.
-3. Mode changes only after hysteresis unless forced (dead target, empty gun).
-4. Persist last-seen coords; Search uses them.
-5. New brain code stays under `_Fish`.
+1. Opt-in component; leave service NPCs on HTN.
+2. Explicit HTN disable when brain owns combat.
+3. Hysteresis unless forced transitions.
+4. Persist last-seen coords for Search.
+5. Keep code under `_Fish`.
 
 ## MUST NOT
 
-1. Merge documentation into master skills as shipped behavior.
+1. Document this as shipped master behavior in other skills or PR text.
 2. Rewrite `NPCSteeringSystem` / pathfinding for doctrine work.
 3. Call `BoostMobVision` every tick (shipped salvage helper is one-shot).
 4. Put `[Dependency] EntityQuery<T>` on HTN operators.
+
+## After merge (checklist for whoever updates skills)
+
+- [ ] Flip this skill `lifecycle` from `draft` to `active` only after `mergedAt` is set.
+- [ ] Remove “absent on master” claims from `ss14-anti-hallucination` / `ss14-pr-workflow`.
+- [ ] Re-read component defaults; replace snapshot numbers with path + search cues if they churn.
+- [ ] Confirm HTN disable API and hostile prototype markers still match.
 
 ## Related skills
 
@@ -72,4 +80,4 @@ Notable fields (PR):
 - `ss14-combat-damage` — TryChangeDamage, DisarmedEvent
 - `ss14-physics-system` — PreventCollideEvent, shoves, throwing
 - `ss14-pr-workflow` — master PRs, CI names, changelog, auto-draft label
-- `ss14-pythagorius-workflow` — PR body shape, Can* gates, CodeRabbit agree/decline templates
+- `ss14-pythagorius-workflow` — PR body shape, Can* gates, CodeRabbit templates

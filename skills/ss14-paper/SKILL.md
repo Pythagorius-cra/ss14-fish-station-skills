@@ -9,17 +9,39 @@ lifecycle: active
 
 `PaperSystem` owns written content and stamps. Nuke codes, traitor papers, and station goals are separate systems that call into paper content APIs — do not hardcode codes into prototypes as player-facing text (`ss14-nuke`).
 
+## Timeless rules
+
+1. Mutate text via `SetContent`; stamps via `TryStamp` / `CopyStamps`.
+2. Honor `PaperWriteAttemptEvent` cancellation.
+3. Generate nuke codes with `NukeSystem.GenerateRandomNumberString` + paper systems — not hardcoded live codes in YAML.
+4. Stamp visuals need both stamp data and the sprite stamp state string.
+5. Prefer `PopupEntity` for write failures.
+
+## How to re-verify
+
+| Piece | Path / search |
+| --- | --- |
+| Content / stamps | `Content.Shared/Paper/PaperSystem.cs` |
+| Block writing / envelopes | `BlockWritingSystem.cs`, `EnvelopeSystem.cs` |
+| Nuke codes | `Content.Server/Nuke/NukeCodePaperSystem.cs` |
+| Traitor codes | `Content.Server/Traitor/Systems/TraitorCodePaperSystem.cs` |
+| Station goals | `Content.Server/_Sunrise/StationGoal/StationGoalPaperSystem.cs` |
+| Events | `PaperWriteEvent`, `PaperWriteAttemptEvent`, `PaperAfterWriteEvent` |
+| Locale | `rg StationGoal\|paper Resources/Locale -g '*.ftl'` |
+
 ## Source of truth
 
 | Path | Role |
 | --- | --- |
-| `Content.Shared/Paper/PaperSystem.cs` | Content / stamps |
-| `Content.Shared/Paper/BlockWritingSystem.cs` | Block writing |
-| `Content.Shared/Paper/EnvelopeSystem.cs` | Envelopes |
-| `Content.Server/Nuke/NukeCodePaperSystem.cs` | Nuke codes on paper |
-| Traitor / station-goal paper systems | Goal documents |
+| `Content.Shared/Paper/PaperSystem.cs` | `SetContent`, stamps, write events |
+| `PaperComponent.cs` / `StampComponent.cs` | Content + stamp data |
+| `BlockWritingSystem.cs` | Cancels `PaperWriteAttemptEvent` |
+| `EnvelopeSystem.cs` | Envelope open/seal flows |
+| `NukeCodePaperSystem.cs` | Round nuke code → paper |
+| `TraitorCodePaperSystem.cs` | Traitor code paper |
+| `StationGoalPaperSystem.cs` | Sunrise station goals |
 
-## Public API
+## Public API (shape — re-read signatures)
 
 ```csharp
 public bool TryStamp(Entity<PaperComponent> entity, StampDisplayInfo stampInfo, string spriteStampState)
@@ -30,15 +52,19 @@ public void SetContent(Entity<PaperComponent> entity, string content)
 
 Events: `PaperWriteEvent`, `PaperWriteAttemptEvent` (cancellable + `FailReason`), `PaperAfterWriteEvent`.
 
-## Fish-specific notes
+## Procedures
 
-Localization of paper Loc strings follows Fish locale rules. Station-goal / CC paperwork may interact with Obr/CC consoles (`ss14-obr-nadzor`) but paper content still goes through `SetContent`.
+1. **Write** — raise/honor `PaperWriteAttemptEvent`; on success `SetContent`; then `PaperAfterWriteEvent` subscribers may activate.
+2. **Stamp** — `TryStamp` with both `StampDisplayInfo` and `spriteStampState`; copy with `CopyStamps` when duplicating.
+3. **Nuke / traitor / goals** — generate text in those systems, then push into paper via `SetContent` — never bake live codes into YAML.
+4. **Blocked writing** — `BlockWritingComponent` cancels attempts; surface `FailReason` with `PopupEntity`.
+5. **UI** — paper BUI messages mutate through server handlers, not client-authoritative content writes (`ss14-ui-hud`).
 
 ## MUST
 
-1. Mutate text via `SetContent`; stamps via `TryStamp` / `CopyStamps`.
-2. Honor `PaperWriteAttemptEvent` cancellation.
-3. Generate nuke codes with `NukeSystem.GenerateRandomNumberString` + paper systems, not hardcoded prototype strings.
+1. `SetContent` / stamp APIs for mutations.
+2. Honor write-attempt cancellation.
+3. Random nuke codes via nuke + paper systems.
 
 ## MUST NOT
 
@@ -52,22 +78,10 @@ Localization of paper Loc strings follows Fish locale rules. Station-goal / CC p
 - `ss14-game-rules` — goal/traitor papers
 - `ss14-localization` — Loc strings
 - `ss14-access` — stamped clearance ≠ access tags alone
+- `ss14-obr-nadzor` — CC paperwork interactions if any
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — do not invent paper APIs
-
-## Notes for agents
-
-- Stamp visuals need both `TryStamp` data and the sprite stamp state string.
-- Traitor/station-goal generators should call `SetContent`, not mutate component fields in place.
-- Cross-link `ss14-localization` for Loc ids on paper templates.
 
 ## Antipatterns
 
 - Skipping `TryStamp` sprite state and wondering why the stamp visual is missing.
-- Using obsolete `PopupClient` for write failures; prefer `PopupEntity`.
-
-## Cross-checks
-
-- Route via `ss14-skill-router` when the symptom is ambiguous.
-- Refuse invented APIs with `ss14-anti-hallucination`.
-- Prefer `PopupEntity` over obsolete `PopupClient` in fail paths.

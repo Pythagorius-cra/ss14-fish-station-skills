@@ -9,6 +9,25 @@ lifecycle: active
 
 The implementation is `Content.Shared/DoAfter/SharedDoAfterSystem.cs` plus `SharedDoAfterSystem.Update.cs`. Arguments are `Content.Shared/DoAfter/DoAfterArgs.cs`. The event payload is a `DoAfterEvent` subclass serialized with the do-after.
 
+## Timeless rules
+
+1. **Start with `TryStartDoAfter`** — there is no `StartDoAfter`. Store `DoAfterId` when something else must cancel that bar.
+2. **Cancel the stored id**, not every do-after on the entity. Set interrupt flags **before** `Cancel` if the completion handler reads them synchronously.
+3. **A shove interrupt is `DisarmedEvent` after stamina with `Handled` true** — not `BreakOnDamage` and not every push (`ss14-combat-damage`).
+4. **Popups use `PopupEntity`** — obsolete `PopupPredicted` / `PopupClient` wrappers are not used on the Fish interrupt path.
+5. **Prototype times beat component defaults** — re-read cuff YAML for Cablecuffs/Zipties/cult; do not assume `60f` everywhere.
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Start / cancel | `SharedDoAfterSystem.cs` — `TryStartDoAfter`, `Cancel`, `IsRunning` |
+| Args defaults | `Content.Shared/DoAfter/DoAfterArgs.cs` |
+| Fish cuff interrupt | `Content.Shared/_Fish/Cuffs/SharedCuffableSystem.Fish.cs` — `TryInterruptSelfBreakout` |
+| Uncuff args | `SharedCuffableSystem.TryUncuff` — `DoAfterArgs` |
+| IPC APC multiplier | `Resources/Prototypes/_Fish/Ipc/Modules/modules.yml` — `FishIpcApcAdapterModule` |
+| Construction step timers | graph YAML `doAfter:` — `ss14-construction` |
+
 ## Start and cancel
 
 ```csharp
@@ -80,7 +99,7 @@ IPC APC adapter text in `Resources/Prototypes/_Fish/Ipc/Modules/modules.yml` say
 - `ss14-skill-router` — symptom → skill entry map
 - `ss14-actions` — AddAction / RemoveAction for ReleaseAction
 - `ss14-combat-damage` — TryChangeDamage, DisarmedEvent
-- `ss14-bugfix-patterns` — merged #687/#686/#654/#694 fix shapes
+- `ss14-bugfix-patterns` — merged cuff / push interrupt fix shapes
 - `ss14-interaction-system` — HandOfferSystem.CanHandOff
 - `ss14-gravity` — SharedGravitySystem, BreakOnWeightlessMove
 - `ss14-construction` — constructionGraph, flatpacks

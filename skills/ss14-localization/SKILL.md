@@ -7,61 +7,57 @@ lifecycle: active
 
 # Localization
 
-Fish strings live in two trees:
+Fish strings live under `Resources/Locale/en-US/` and `Resources/Locale/ru-RU/`. Entity prototypes use Fluent keys `ent-<PrototypeId>` with `.desc` / `.suffix`. YAML `name:` is the English fallback, not the Fluent key.
 
-- `Resources/Locale/en-US/`
-- `Resources/Locale/ru-RU/`
+## Timeless rules
 
-Entity prototypes use `ent-<PrototypeId>`. Attributes are `.desc` and `.suffix`. Both cultures need the same keys. CodeRabbit's `.coderabbit.yaml` rule for `Resources/Locale/**/*.ftl` requires `OOC:` on out-of-character hints, refuses duplicate keys in a touched file, and allows Russian comments in `ru-RU` files.
+1. New entity keys: `ent-<Id>`, `.desc`, and `.suffix = Fish` in **both** `en-US` and `ru-RU` (unless documenting a known legacy exception).
+2. Code `Loc.GetString` keys are kebab-case; argument names in FTL must match both cultures.
+3. English FTL value should match the YAML English fallback for entities.
+4. Match the existing folder layout of the feature (`_fish/...` vs `_strings/_fish/...`) — do not invent a third root.
+5. Popup text that tells the player which button to press is marked `OOC:` when CodeRabbit / project rules require it — re-read `.coderabbit.yaml` Locale rules before arguing.
 
-## Entity keys from the IPC modules
+## How to re-verify
 
-`Resources/Locale/en-US/_strings/_fish/ipc/modules.ftl`:
+| Piece | Path / search |
+| --- | --- |
+| Locale trees | `Resources/Locale/en-US/`, `Resources/Locale/ru-RU/` |
+| Fish entity examples | `rg '^ent-Fish' Resources/Locale -g '*.ftl'` |
+| IPC module strings | `Resources/Locale/en-US/_strings/_fish/ipc/` (+ `ru-RU` pair) |
+| Code keys | `rg Loc.GetString\(\"fish- Content.Shared Content.Server` |
+| CodeRabbit Locale rules | `.coderabbit.yaml` — `Resources/Locale/**/*.ftl` |
+| Fish suffix convention | `.agents/rules/` codebase prefix / suffix docs if present |
+| Parity check | Same key present in en-US and ru-RU for files you touch |
+
+## Source of truth
+
+| Path | Role |
+| --- | --- |
+| `Resources/Locale/en-US/` | English Fluent tree |
+| `Resources/Locale/ru-RU/` | Russian Fluent tree |
+| `Resources/Prototypes/_Fish/` | YAML English fallbacks for entities |
+| `.coderabbit.yaml` Locale rules | OOC button text / rejected header patterns |
+| `ss14-yaml-prototypes` | `ent-<Id>` pairing, Fish suffix |
+
+### Entity key shape
 
 ```ftl
-ent-FishBaseIpcModule = IPC chassis module
-    .desc = An upgrade board that slots into an open IPC chassis.
-    .suffix = Fish
-
-ent-FishIpcModuleToolHand = IPC omnitool hand module
-    .desc = While on, puts an omnitool in a free hand. Toggleable.
+ent-FishExample = Example name
+    .desc = Description.
     .suffix = Fish
 ```
 
-The YAML `name` is the English fallback, not this key. The key is derived from the id. `.suffix = Fish` is required for new Fish entities by `.agents/rules/ss14-codebase-prefix-detection.md`.
+### Durable code-key discovery
 
-PR #694 changed the tool-hand fallback and both cultures after CodeRabbit pointed at `modules.yml` still describing a multitool. The English and Russian files were updated together. A key that exists only in `en-US` is a failed parity check in review even though there is no workflow with that name.
+Do not memorize a closed table of popup keys. When editing a feature, `rg Loc.GetString` in that system and confirm both locale files. Examples historically used by Fish hand-offer / casing / cuff / IPC / FTL / nadzor paths are findable that way — treat any list in chat as a snapshot, not law.
 
-## Code keys
+## Procedures
 
-`Loc.GetString` looks up kebab-case keys. Real keys from merged code:
-
-| Key | Caller |
-| --- | --- |
-| `hand-offer-give-verb`, `hand-offer-take-verb`, `hand-offer-give-emote`, `hand-offer-take-emote` | `HandOfferSystem` |
-| `fish-spent-casing-no-pickup` | `SpentCasingSystem.CancelPickup` |
-| `fish-cuffable-breakout-interrupted` | `SharedCuffableSystem.OnCuffableDoAfter` |
-| `fish-cuffable-breakout-interrupted-by-other` | `TryInterruptSelfBreakout` |
-| `fish-ipc-module-too-many`, `fish-ipc-module-whitelist-deny`, `fish-ipc-module-duplicate`, `fish-ipc-module-exclusion` | `SharedFishIpcModuleSystem.CanInsertModule` |
-| `alert-level-fish-nadzor-code-announcement` | `ObrNadzorSystem.ActivateOversightLevel` |
-| `shuttle-console-in-ftl`, `shuttle-console-mass`, `shuttle-console-prevent` | `ShuttleSystem.CanFTL` |
-
-Casing files added by #686 are `Resources/Locale/en-US/_fish/weapons/casings.ftl` and `Resources/Locale/ru-RU/_fish/weapons/casings.ftl`. Cuff files are `Resources/Locale/en-US/_strings/_fish/cuffs/cuffable.ftl` and the `ru-RU` pair. Both layouts exist. Match the folder of the feature you are editing instead of inventing a third root.
-
-Arguments are named. `CanInsertModule` passes `("max", host.Comp.MaxModules)` into `fish-ipc-module-too-many`. `CanFTL` uses the loc id as the reason string returned to the console.
-
-## Fluent details CodeRabbit enforces
-
-- A value that starts on the next indented line and begins with a tag needs Fluent escaping. `key = [bold]text[/bold]` on the same line does not.
-- Do not add decorative `## Group Name` headers.
-- Comments follow the file culture.
-- A leading UTF-8 BOM is ignored. Do not open a PR just to strip it.
-
-## Related skills
-
-- `ss14-yaml-prototypes` — YAML prototypes, Fish ids, construction graphs
-- `ss14-pr-workflow` — master PRs, CI names, changelog, auto-draft label
-- `ss14-announcements-system` — ObrNadzor sound vs TTS-off radio text
+1. **New entity** — add YAML under `_Fish`, then `ent-<Id>` FTL in en-US **and** ru-RU with `.desc` / `.suffix = Fish`.
+2. **New popup / verb** — kebab-case key; mirror arguments in both cultures; mark `OOC:` when the string tells the player which button to press.
+3. **Rename** — update YAML fallback, both FTL files, and every `Loc.GetString` call site together.
+4. **Folder layout** — copy an existing neighbor under `_fish/` or `_strings/_fish/`; do not invent a third root.
+5. **Review** — refuse decorative `## Group Name` headers CodeRabbit rejects; refuse en-US-only keys.
 
 ## Checklist
 
@@ -69,5 +65,21 @@ Arguments are named. `CanInsertModule` passes `("max", host.Comp.MaxModules)` in
 - [ ] English FTL value matches the YAML fallback.
 - [ ] Every `Loc.GetString` argument name exists in both cultures.
 - [ ] No duplicate key in the files you touched.
-- [ ] Popup text that tells the player which button to press is marked `OOC:`.
-- [ ] The changelog `:cl:` line is not a copy of the FTL key.
+- [ ] Button-instruction popups marked `OOC:` when required.
+- [ ] Changelog `:cl:` line is not a copy of the FTL key.
+
+## Related skills
+
+- `ss14-yaml-prototypes` — YAML prototypes, Fish ids
+- `ss14-pr-workflow` — CI / changelog
+- `ss14-announcements-system` — announcement keys vs TTS
+- `ss14-anti-hallucination` — YAML `name:` ≠ FTL key
+- `ss14-skill-router` — symptom → skill map
+
+## Antipatterns
+
+- Adding decorative `## Group Name` headers CodeRabbit rejects.
+- A key that exists only in `en-US`.
+- Opening a PR only to strip a leading UTF-8 BOM.
+- Putting a Fluent key id into YAML `name:` for a normal `_Fish` entity (tiles are the known exception).
+- Shipping a `:cl:` changelog line that is just the FTL key with no player-facing English.

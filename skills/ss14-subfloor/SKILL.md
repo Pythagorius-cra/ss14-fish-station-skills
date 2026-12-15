@@ -7,40 +7,52 @@ lifecycle: active
 
 # Subfloor
 
-Entities under floor tiles use `SubFloorHideComponent` driven by `SharedSubFloorHideSystem`. T-ray scanners use `SharedTrayScannerSystem` / `TrayScannerComponent` to reveal them. Mapping subfloor flags interact with wire/pipe visibility (`ss14-wires`, `ss14-mapping`).
+Entities under floor tiles use `SubFloorHideComponent` driven by `SharedSubFloorHideSystem`. T-ray scanners use `SharedTrayScannerSystem` / `TrayScannerComponent` to reveal them. Tile flag `isSubfloor` on `ContentTileDefinition` decides whether a cell counts as cover.
+
+## Timeless rules
+
+1. Cover comes from tile `isSubfloor` / `HasFloorCover` — not from deleting sprites or inventing a second cover flag.
+2. Visibility updates go through `UpdateAppearance` / hide system; restore `OriginalDrawDepth` across hide/reveal.
+3. Reveal via tray scanner systems/components — do not client-only unhide while leaving server `BlockInteractions` stuck.
+4. Subfloor hide is not PVS invisibility and not admin ghost sight (`ss14-pvs-system`).
+5. Prefer `PopupEntity` for player-facing tray/tool fails.
 
 ## Source of truth
 
 | Path | Role |
 | --- | --- |
-| `Content.Shared/SubFloor/SharedSubFloorHideSystem.cs` | Hide / appearance |
-| `Content.Shared/SubFloor/SubFloorHideComponent.cs` | Hide flags |
-| `Content.Shared/SubFloor/SharedTrayScannerSystem.cs` | T-ray |
+| `Content.Shared/SubFloor/SharedSubFloorHideSystem.cs` | Cover detection + appearance |
+| `SubFloorHideComponent.cs` | Hide flags |
+| `SharedTrayScannerSystem.cs` | T-ray reveal |
 | `TrayScannerComponent` / `TrayScannerUserComponent` / `TrayScanRevealComponent` | Scanner state |
-| Tile prototypes / mapping | Subfloor covers |
+| `Content.Shared/Maps/ContentTileDefinition.cs` | `IsSubFloor` (`isSubfloor` YAML) |
+
+Re-find: `rg HasFloorCover\|IsSubFloor Content.Shared/SubFloor Content.Shared/Maps`.
 
 ## Public API
 
-From `SharedSubFloorHideSystem`:
-
 ```csharp
 public bool HasFloorCover(EntityUid gridUid, MapGridComponent grid, Vector2i position)
-public void UpdateAppearance(/* entity + cover state */)
+public void UpdateAppearance(EntityUid uid, SubFloorHideComponent? hideComp = null, AppearanceComponent? appearance = null)
 ```
 
-Enums: `SubFloorVisuals`, `SubfloorLayers`.
+`HasFloorCover` returns true when the tile definition is **not** subfloor (`!tileDef.IsSubFloor`). Enums: `SubFloorVisuals`, `SubfloorLayers`.
 
 `SubFloorHideComponent` fields: `IsUnderCover`, `BlockInteractions` (default true), `BlockAmbience` (default true), `VisibleLayers`, `OriginalDrawDepth`.
 
-Tray scanner: `SubfloorRevealAlpha = 0.8f`; component `Enabled`, `Mode` (`TrayScannerMode`), `Range` default `4f`.
+Tray scanner: `SubfloorRevealAlpha = 0.8f`; component `Enabled`, `Mode` (`TrayScannerMode`: All → Wiring → Piping cycle), `Range` default `4f`.
 
-## Fish-specific notes
+## Procedures
 
-Wire panels under floors still use wires systems once revealed (`ss14-wires`). Do not bypass `BlockInteractions` by inventing a second interaction path that ignores cover unless the tray reveal path already allows it.
+1. **Tile cover** — set `isSubfloor` on tile prototypes that should hide underfloor entities; do not invent a second cover flag in random systems.
+2. **Visibility updates** — always go through `UpdateAppearance` / hide system after cover changes; restore `OriginalDrawDepth` across hide/reveal cycles.
+3. **Reveal** — enable tray scanner components/modes; do not client-only unhide while leaving server `BlockInteractions` stuck.
+4. **Interactions under cover** — honor `BlockInteractions` unless the tray reveal path already allows the interaction.
+5. **Wires / pipes** — once revealed, use `ss14-wires` / atmos device systems; subfloor hide is not PVS invisibility (`ss14-pvs-system`).
 
 ## MUST
 
-1. Update cover visuals through `UpdateAppearance` / hide system, not by deleting sprites.
+1. Update cover visuals through `UpdateAppearance` / hide system.
 2. Reveal via tray scanner systems / components.
 3. Check `HasFloorCover` when deciding if something is under a tile.
 
@@ -48,7 +60,25 @@ Wire panels under floors still use wires systems once revealed (`ss14-wires`). D
 
 1. Client-only unhide that leaves server interactions blocked inconsistently.
 2. Setting `IsUnderCover` without appearance update.
-3. Using subfloor hide as a substitute for PVS invisibility (`ss14-pvs-system`).
+3. Using subfloor hide as a substitute for PVS invisibility.
+4. Hardcoding a reveal radius instead of `TrayScannerComponent.Range`.
+
+## How to re-verify
+
+| Concern | Search |
+| --- | --- |
+| Cover test | `HasFloorCover` + `ContentTileDefinition.IsSubFloor` |
+| Appearance | `UpdateAppearance` on `SharedSubFloorHideSystem` |
+| Tray | `SharedTrayScannerSystem`, `SubfloorRevealAlpha`, `TrayScannerMode` |
+| Defaults | `BlockInteractions` / `BlockAmbience` true; tray `Range` 4f |
+
+Subfloor hide is not admin sight and not PVS invisibility.
+
+## Invariants
+
+- Cover comes from tile `isSubfloor`, not from deleting sprites.
+- Under cover, interactions/ambience stay blocked by component defaults until properly revealed.
+- Tray modes cycle All/Wiring/Piping; range defaults to 4 tiles unless the component says otherwise.
 
 ## Related skills
 
@@ -56,16 +86,12 @@ Wire panels under floors still use wires systems once revealed (`ss14-wires`). D
 - `ss14-mapping` — tiles / grids
 - `ss14-device-linking` — linked underfloor devices
 - `ss14-atmos-system` — pipes under floors
+- `ss14-pvs-system` — visibility ≠ subfloor hide
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — do not invent subfloor APIs
-
-## Notes for agents
-
-- `BlockAmbience` default true — revealing may need ambience re-enable via appearance updates.
-- Tray `Range` default `4f`; do not hardcode a different reveal radius in random systems.
-- Cross-link `ss14-mapping` for tile subfloor flags.
 
 ## Antipatterns
 
 - Treating tray reveal as admin ghost sight.
 - Leaving `OriginalDrawDepth` unrestored after reveal/hide cycles.
+- Bypassing `BlockInteractions` with a second interaction path that ignores cover.

@@ -9,6 +9,24 @@ lifecycle: active
 
 Item/material stacks are `SharedStackSystem` (+ `.API`). Lathes and construction consume stacks through material storage / graph steps — do not hand-decrement beside those systems. Counts are networked; mutations must go through the API so `Dirty` happens correctly.
 
+## Timeless rules
+
+1. Change counts only via `SetCount` / `ReduceCount` / `TryUse` — never write `StackComponent` count fields by hand (misses Dirty/networking).
+2. Split with `UserSplit` / `Split` / `GetOne`; merge with `TryMergeStacks` / `MergeStacks` / contact helpers.
+3. Respect `GetMaxCount` / `GetAvailableSpace` before merges; do not merge different stack types.
+4. Lathe / construction material spend goes through those systems — not a parallel stack counter (`ss14-lathe`, `ss14-construction`).
+5. Prefer `PopupEntity` for cannot-split fails (obsolete `PopupClient` forbidden).
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Stack root | `Content.Shared/Stacks/SharedStackSystem.cs` — `UserSplit`, `Split` |
+| Count / merge API | `Content.Shared/Stacks/SharedStackSystem.API.cs` — `SetCount`, `TryUse`, `TryMergeStacks` |
+| Components / protos | `Content.Shared/Stacks/` |
+| Lathe materials | `SharedMaterialStorageSystem` (`ss14-lathe`) |
+| Construction steps | graph `material:` consumption (`ss14-construction`) |
+
 ## Source of truth
 
 | Path | Role |

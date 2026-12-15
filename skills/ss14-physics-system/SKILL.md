@@ -7,48 +7,65 @@ lifecycle: active
 
 # Physics
 
-The solver is engine `SharedPhysicsSystem` in RobustToolbox at the submodule commit in `.gitmodules` (`36905986f6809420dbc78168fc494f91723d356b` when checked). Fish adds collision rules via events/fixtures on top — not by forking solver partials into Content. `AtmosphereSystem` and `SharedGunSystem` call into physics; new gameplay should not edit `SharedPhysicsSystem.Solver.cs`.
+The solver is engine `SharedPhysicsSystem` in RobustToolbox at the submodule commit in `.gitmodules`. Fish adds collision rules via events/fixtures on top — not by forking solver partials into Content.
+
+## Timeless rules
+
+1. Prefer `PreventCollideEvent` / existing fixtures over rewriting grid fixture generation for gameplay rules.
+2. Use `TryThrow` / `PullingSystem` for throw/pull gameplay — not raw `LinearVelocity` from random systems.
+3. Keep shove→cuff coupling on **handled** `DisarmedEvent` (server-only cancel).
+4. Re-read the Robust `.gitmodules` pin before documenting solver internals or inventing engine APIs.
+5. Transparent tiles filter grid-grid collide — they do not delete tile physics (`ss14-mapping`).
+
+## How to re-verify
+
+| Piece | Path / search |
+| --- | --- |
+| Engine pin | `.gitmodules` → `RobustToolbox` commit; engine `SharedPhysicsSystem` / `PreventCollideEvent` |
+| Transparent collide filter | `Content.Shared/_Fish/Maps/GridTileCollisionSystem.cs` |
+| Tile field | `Content.Shared/Maps/ContentTileDefinition.cs` — `EnableGridCollision` |
+| Tile proto | `Resources/Prototypes/_Fish/Tiles/transparent.yml` |
+| Tests | `Content.IntegrationTests/Tests/_Fish/TransparentTileGridCollisionTest.cs` |
+| Throws | `Content.Shared/Throwing/ThrowingSystem.cs` (+ Sunrise modifiers if present) |
+| Pulls | `Content.Shared/Movement/Pulling/Systems/PullingSystem.cs` |
+| Shove / cuff | `rg DisarmedEvent Content.Shared` (stamina then Fish cuff) |
 
 ## Source of truth
 
 | Path | Role |
 | --- | --- |
-| Robust `SharedPhysicsSystem` (submodule pin) | Solver |
-| `Content.Shared/_Fish/Maps/GridTileCollisionSystem.cs` | Transparent tile collide filter |
-| `Content.Shared/Maps/ContentTileDefinition.cs` | `EnableGridCollision` (Fish-edit, default true) |
-| `Resources/Prototypes/_Fish/Tiles/transparent.yml` | `FloorTransparent` |
-| `Content.IntegrationTests/Tests/_Fish/TransparentTileGridCollisionTest.cs` | Test |
-| `Content.Shared/Throwing/ThrowingSystem.cs` | Content throw API |
-| `Content.Shared/Movement/Pulling/Systems/PullingSystem.cs` | Pulling |
-| Stamina / cuff Fish handlers | `DisarmedEvent` shove |
+| RobustToolbox `SharedPhysicsSystem` | Engine solver (pin via `.gitmodules`) |
+| `Content.Shared/_Fish/Maps/GridTileCollisionSystem.cs` | Transparent tile grid-grid filter |
+| `ContentTileDefinition.EnableGridCollision` | Tile stays on map; collision filtered |
+| `ThrowingSystem.TryThrow` | Content throw API |
+| `PullingSystem` | Pull / stop-pull |
+| Stamina / Fish cuff | Handled `DisarmedEvent` chain |
 
-## Public API
+## Content-facing patterns
 
-Content-facing patterns:
+- Subscribe to `PreventCollideEvent` (Fish grid-tile filter; dense blockers use `CollisionGroup.FullTileMask`).
+- Gun path may `Physics.SetLinearVelocity` when inheriting shooter velocity — follow gun system structure to avoid prediction jitter (`ss14-projectiles`).
+- Do not edit `SharedPhysicsSystem.Solver.cs` for a Content rule.
 
-- Subscribe to `PreventCollideEvent` (Fish grid-tile filter uses this; `DenseBlockerMask` = `CollisionGroup.FullTileMask`).
-- Gun path: `Physics.SetLinearVelocity` when inheriting shooter velocity onto projectiles.
-- Throws: `ThrowingSystem.TryThrow` (see `ss14-throwing`).
-- Pulls: `PullingSystem`, not raw `LinearVelocity` writes.
-- Shoves: `DisarmedEvent` handled by `SharedStaminaSystem` then Fish cuff interrupt (`ss14-combat-damage`).
+## Procedures
 
-`GridTileCollisionSystem` depends on `SharedMapSystem`, `SharedTransformSystem`, `SharedBroadphaseSystem`, `TurfSystem`.
-
-## Fish-specific notes
-
-Tiles with `enableGridCollision: false` stay on the map; only grid-grid collide is filtered — walls/closed airlocks still block. Cuff breakout interrupt requires `DisarmedEvent.Handled` after stamina (`UnhandledDisarm_DoesNotInterruptBreakout`). Sunrise throw modifiers: `ThrowingSystem.Modifiers.cs`. Do not invent a third Fish throw system.
+1. **Gameplay collide rule** — subscribe `PreventCollideEvent` or adjust fixtures; do not regenerate whole grid fixtures for one tile type.
+2. **Transparent tiles** — set `EnableGridCollision: false` on the tile proto; filter stays in `GridTileCollisionSystem`; tile physics remain.
+3. **Throw / pull** — `TryThrow` / `PullingSystem` only; re-verify signatures before documenting parameter names.
+4. **Shove → cuff** — only **handled** server `DisarmedEvent` interrupts cuff breakout (`ss14-combat-damage`, `ss14-doafter-system`).
+5. **Engine questions** — open the Robust commit pinned in `.gitmodules`; never invent engine method names from memory.
 
 ## MUST
 
-1. Prefer `PreventCollideEvent` / existing fixtures over rewriting grid fixture generation.
-2. Use `TryThrow` / `PullingSystem` for throw/pull gameplay.
-3. Keep shove→cuff coupling on handled `DisarmedEvent` (server-only cancel).
+1. Event/fixture-based Content rules.
+2. `TryThrow` / pulling APIs for those verbs.
+3. Handled `DisarmedEvent` for cuff interrupt coupling.
 
 ## MUST NOT
 
 1. Generating new grid fixtures solely for transparent tiles.
 2. Setting `EnableGridCollision` false and deleting tile physics.
-3. Calling `SetLinearVelocity` from predicted shared handlers without the gun system's structure (jitter).
+3. Calling `SetLinearVelocity` from predicted shared handlers without the gun system's structure.
 
 ## Related skills
 
@@ -60,15 +77,9 @@ Tiles with `enableGridCollision: false` stay on the map; only grid-grid collide 
 - `ss14-projectiles` — inherited velocity
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — engine pin / collide myths
-- `ss14-bugfix-patterns` — cuff shove fixes
-
-## Notes for agents
-
-- Re-read the Robust `.gitmodules` pin before documenting solver internals.
-- Transparent tile tests live under `_Fish` integration tests — follow that pattern.
-- Cross-link `ss14-mapping` and `ss14-shuttles` for grid contact bugs.
 
 ## Antipatterns
 
 - Cancelling cuff logic on every collision — only handled disarm on the server.
 - Editing engine solver files for a Content rule.
+- Treating `EnableGridCollision: false` as “delete this tile from physics” — the Fish filter keeps the tile on the map.
