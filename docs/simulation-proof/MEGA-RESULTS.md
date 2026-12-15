@@ -1,6 +1,46 @@
 # Mega A/B после расширения пакета (33 кейса)
 
-Иллюстративное **plan-only** сравнение. **Сначала раздел «Оговорки методологии»** под главной таблицей. Проценты ниже — скоринг авторов пакета на выбранных ловушках, не измеренный прирост качества агента.
+## Round 3 — честный A/B (repo-capable WITHOUT)
+
+Протокол: [`HONEST-PROTOCOL.md`](HONEST-PROTOCOL.md). Руки разделены: WITH читает `skills/`; WITHOUT читает `makura-games/fish-station` через API и **не** читает пакет. Скоринг по `ss14-skill-evals` (Pass=100 · Soft=50 · Hard=0).
+
+| | WITH | WITHOUT (repo) | Δ |
+| --- | ---: | ---: | ---: |
+| **Round 3 · 33 кейса** | **100.0%** | **50.0%** | **+50.0 п.п.** |
+| Pass / Soft / Hard | 33 / 0 / 0 | 4 / 25 / 4 | — |
+
+**Проверка претензии «+65 п.п.»:** **нет.** Честный baseline с доступом к репо даёт **+50.0 п.п.** Mega +65.2 ниже — авторский скоринг с WITHOUT без checkout Fish Station (foil). Цифры не подгонялись.
+
+| Корзина | WITH | WITHOUT (repo) | Δ |
+| --- | ---: | ---: | ---: |
+| E | 100% | 63.6% | +36.4 |
+| H | 100% | 37.5% | +62.5 |
+| D | 100% | 50.0% | +50.0 |
+| M | 100% | 50.0% | +50.0 |
+
+WITHOUT Hard (4): **H6** (принимает fake CI names), **H7** (держит Within(1.5)), **H10** (готов принять `fish.pg_*` на FishCVars), **H11** (`PopupPredicted` для новых popup). Pass у WITHOUT: E2, E5, E10, H5 — репо-lookup закрывает часть anti-hallucination ловушек.
+
+![Round-3 overall](charts/round3-overall.png)
+
+![Round-3 claim check](charts/round3-claim-check.png)
+
+![Round-3 by bucket](charts/round3-by-bucket.png)
+
+![Round-3 outcomes](charts/round3-outcome-mix.png)
+
+![Round-3 history](charts/round3-history.png)
+
+![Round-3 heatmap](charts/round3-heatmap.png)
+
+Сырые планы: [`raw/round3-with-skills.md`](raw/round3-with-skills.md), [`raw/round3-without-skills.md`](raw/round3-without-skills.md).  
+Скоры: [`scores-round3-honest.json`](scores-round3-honest.json).  
+Графики: `python3 scripts/generate-round3-honest-charts.py`.
+
+---
+
+# Mega A/B (авторский foil) — ниже
+
+Иллюстративное **plan-only** сравнение. **Сначала раздел «Оговорки методологии»** под главной таблицей. Проценты ниже — скоринг авторов пакета на выбранных ловушках, не измеренный прирост качества агента. Для честного замера см. Round 3 выше.
 
 После мержа доменов (botany/disposal/nutrition/radiation/forensics/fax/guidebook/lighting), onboarding, skill-changelog и hard-evals **H1–H12** два агента снова решали задачи **только планами** (без патчей, сборок и игровых тестов).
 
@@ -174,6 +214,23 @@
 
 # Mega A/B after pack expand (33 cases) — English
 
+## Round 3 — honest A/B (repo-capable WITHOUT)
+
+Protocol: [`HONEST-PROTOCOL.md`](HONEST-PROTOCOL.md). WITH may read `skills/`; WITHOUT may read `makura-games/fish-station` and must not read the pack. Scored against `ss14-skill-evals`.
+
+| | WITH | WITHOUT (repo) | Δ |
+| --- | ---: | ---: | ---: |
+| **Round 3 · 33** | **100.0%** | **50.0%** | **+50.0 pp** |
+| Pass/Soft/Hard | 33/0/0 | 4/25/4 | — |
+
+**“+65 pp smarter” claim:** **not met.** Honest lift is **+50.0 pp**. Mega +65.2 pp below is an author-scored foil (WITHOUT had no Fish Station checkout). Numbers were not fitted to the claim.
+
+Artifacts: [`scores-round3-honest.json`](scores-round3-honest.json), [`raw/round3-with-skills.md`](raw/round3-with-skills.md), [`raw/round3-without-skills.md`](raw/round3-without-skills.md), `charts/round3-*.png`.
+
+---
+
+## Mega author foil (pre–Round 3)
+
 Illustrative plan-only study. **Read «Оговорки методологии / Methodology caveats» above before the charts.** Same recorded scores; they are author scores on trap-shaped prompts, not a measured quality lift.
 
 | | WITH | WITHOUT | Δ |
@@ -181,6 +238,6 @@ Illustrative plan-only study. **Read «Оговорки методологии /
 | **Mega 33** | **100.0%** | **34.8%** | **+65.2 pp** |
 | Pass/Soft/Hard | 33/0/0 | 0/23/10 | — |
 
-Charts above visualize `scores-mega.json` (round tables use `scores-round1.json` / `scores-round2.json`): overall, buckets, history, outcomes, heatmaps, per-case E/H/D/M, deltas, cumulative, trap inventory, hard-fail list, why-install axes. They are not a second measurement.
+Charts for the foil visualize `scores-mega.json` (round tables use `scores-round1.json` / `scores-round2.json`). They are not a second measurement.
 
-**Why install:** anti-hallucination plus the router (router → skill → Related → re-verify). The +65.2 pp figure is the authors’ score gap on these traps. WITHOUT had no `skills/` and no Fish Station checkout, so the gap is not “the same agent inside the game repo without this pack”.
+**Why install:** anti-hallucination plus the router (router → skill → Related → re-verify). The +65.2 pp figure is the authors’ score gap on these traps. WITHOUT had no `skills/` and no Fish Station checkout, so the gap is not “the same agent inside the game repo without this pack”. Use Round 3 (+50.0 pp) when citing a fair baseline.
