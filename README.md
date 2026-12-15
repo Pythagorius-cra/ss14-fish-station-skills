@@ -8,6 +8,7 @@ Fish-specific code lives under `_Fish`. Vanilla edits use `Fish-edit` or `Fish-s
 
 ## Workflow
 
+- `ss14-pythagorius-workflow` — how Pythagorius-cra frames bugs, writes Russian PR bodies, picks one `Can*` gate, and answers CodeRabbit (agree + commit, or `Disagree — leaving as-is` / `Resolving`)
 - `ss14-pr-workflow` — PRs into `master`, changelog, YAML linter, Build & Test Debug, CodeRabbit, label `🍄 автодрафт: нужны исправления`
 - `ss14-ecs-systems` — `EntitySystem` order, `EntityQuery` injection, `_Fish` partials, Try/Can/Do
 - `ss14-bugfix-patterns` — merged fixes from `#687`, `#686`, `#654`, and `#694`
@@ -17,6 +18,8 @@ Fish-specific code lives under `_Fish`. Vanilla edits use `Fish-edit` or `Fish-s
 - `ss14-prediction-system` — `IGameTiming`, obsolete popups, `RandomPredictedSystem`
 - `ss14-cvars-system` — `FishCVars`, including `fish.casing_despawn_seconds`
 - `ss14-databases-migrations` — `fish_achievement_progress` and the Sqlite/Postgres pair
+
+Skills cross-link each other under **Related skills**. Follow those links when a system touches another (hand offer → virtual items → ObrNadzor session blockers, spent casings → guns → CVars → tests, and so on).
 
 ## Hands, combat, items
 
@@ -81,6 +84,8 @@ Fish-specific code lives under `_Fish`. Vanilla edits use `Fish-edit` or `Fish-s
 - `ss14-graphics-system` — `Appearance.SetData`, Fish bloom and vision overlays
 - `ss14-ui-hud` — BUI, XAML, CRT CVars, EUI
 - `ss14-alerts` — mob alerts versus station alert levels
+- `ss14-obr-nadzor` — hub for oversight console `#627` (observe, takeover, blackout, TTS-off text)
+- `ss14-actions` — `AddAction` / `RemoveAction`, including ObrNadzor `ReleaseAction`
 - `ss14-announcements-system` — ObrNadzor sound, delayed radio text, TTS left off
 - `ss14-speech-tts` — `SpeechSystem`, radio, Sunrise TTS
 - `ss14-jukebox` — `JukeboxSystem` and `JukeboxPrototype` (`#584`)
