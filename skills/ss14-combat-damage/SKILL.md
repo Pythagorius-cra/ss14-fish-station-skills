@@ -9,6 +9,24 @@ lifecycle: active
 
 `DamageSpecifier` is the dictionary of damage types. Writes go through `DamageableSystem` APIs. Melee/guns/projectiles feed that pipeline. A push is `DisarmedEvent` (stamina) — not `TryChangeDamage` — and Fish cuff breakout listens after stamina when `Handled` is true.
 
+## Timeless rules
+
+1. **Write damage through `TryChangeDamage` / `ChangeDamage`**, not by mutating `DamageSpecifier` dictionaries on components alone.
+2. **A shove is `DisarmedEvent` after `SharedStaminaSystem`**, not a damage write — cuff interrupt requires `Handled` true (`ss14-doafter-system`).
+3. **Default `interruptsDoAfters: true`** cancels do-afters that set `BreakOnDamage`; pass `false` only when damage must not cancel.
+4. **Keep Starlight extras** (`armorPenetration`, `canHeal` on `ChangeDamage`) when calling through — do not drop them.
+5. **Prefer `PopupEntity`** on fail paths; obsolete `PopupClient` is forbidden.
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Damage API | `Content.Shared/Damage/Systems/DamageableSystem.API.cs` |
+| Starlight params | `ChangeDamage` — `armorPenetration`, `canHeal` |
+| Disarm / stamina | `SharedStaminaSystem` — `DisarmedEvent` |
+| Fish cuff interrupt | `Content.Shared/_Fish/Cuffs/SharedCuffableSystem.Fish.cs` |
+| Fish client lunge | `Content.Client/_Fish/Weapons/Melee/MeleeWeaponSystem.Mk2Lunge.cs` |
+
 ## Source of truth
 
 | Path | Role |
@@ -22,7 +40,7 @@ lifecycle: active
 | `Content.Shared/CombatMode/SharedCombatModeSystem.cs` | Combat mode toggle |
 | `Content.Shared/Damage/Systems/SharedStaminaSystem.cs` | Disarm / stamina |
 | `Content.Shared/Stunnable/SharedStunSystem.cs` | Stun |
-| Fish cuff system | Breakout interrupt on handled disarm |
+| `Content.Shared/_Fish/Cuffs/SharedCuffableSystem.Fish.cs` | Breakout interrupt on handled disarm |
 
 ## Public API
 

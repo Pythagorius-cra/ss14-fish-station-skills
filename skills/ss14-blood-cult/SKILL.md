@@ -1,13 +1,32 @@
 ---
 name: ss14-blood-cult
-description: "Sunrise blood cult rules and the Fish cult pass from PRs #368 and #489. Use when a cult rune, structure, or cult item changes."
+description: "Sunrise blood cult rules, runes, and cult cuff breakout timing. Use when a cult rune, structure, or cult item changes."
 type: knowledge
 lifecycle: active
 ---
 
 # Blood cult
 
-Sunrise blood cult round logic is `BloodCultRuleSystem`. Runes/actions live under Sunrise BloodCult runes systems. Fish cult work landed as PRs `#368` and `#489`. Cult cuffs use `breakoutTime: 15` in Sunrise cult cuff YAML — not the default `60f` (`ss14-doafter-system`, `ss14-bugfix-patterns`).
+Sunrise blood cult round logic is `BloodCultRuleSystem`. Runes/actions live under Sunrise BloodCult runes systems. Cult cuffs use `breakoutTime: 15` in Sunrise cult cuff YAML — not the default `60f` (`ss14-doafter-system`, `ss14-bugfix-patterns`).
+
+## Timeless rules
+
+1. **Use rule APIs** (`MakeCultist`, target add/remove, `CultAwakened`, `TargetsKill`, `ChangeSacrificeCount`) — do not spawn cultists without `MakeCultist`.
+2. **Cult cuff breakout is prototype data** — re-read `cuff.yml`; do not assume the HandcuffComponent default `60f`.
+3. **Rune/structure behavior stays in Sunrise BloodCult systems**, not ad-hoc GameTicker branches.
+4. **Server owns the rule** — do not edit cult rule from the client.
+5. **Do not mix blood cult with revolutionary systems.**
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Rule API | `Content.Server/_Sunrise/BloodCult/GameRule/BloodCultRuleSystem.cs` |
+| Runes / actions | `Content.Server/_Sunrise/BloodCult/Runes/Systems/BloodCultSystem*.cs` |
+| Structures | `Content.Server/_Sunrise/BloodCult/Structures/` |
+| Objectives | `Content.Server/_Sunrise/BloodCult/Objectives/` |
+| Cult cuffs | `Resources/Prototypes/_Sunrise/BloodCult/Entities/Items/cuff.yml` — `breakoutTime` |
+| Ticker start/end | `ss14-game-rules` |
 
 ## Source of truth
 
@@ -18,7 +37,7 @@ Sunrise blood cult round logic is `BloodCultRuleSystem`. Runes/actions live unde
 | `BloodCultSystem.Actions.cs` / `BloodCultSystem.Rune.cs` | Actions / runes |
 | Structures under `_Sunrise/BloodCult/Structures/` | Runic door/girder/craft |
 | Objectives under `_Sunrise/BloodCult/Objectives/` | Kill targets |
-| `Resources/Prototypes/_Sunrise/BloodCult/Entities/Items/cuff.yml` | Cult cuffs `breakoutTime: 15` |
+| `Resources/Prototypes/_Sunrise/BloodCult/Entities/Items/cuff.yml` | Cult cuffs `breakoutTime` |
 
 ## Public API
 
@@ -37,12 +56,12 @@ public bool MakeCultist(EntityUid cultist, BloodCultRuleComponent rule, bool ass
 
 ## Fish-specific notes
 
-Start/stop the mode through `GameTicker` APIs (`ss14-game-rules`). Mind assignment uses `ss14-mind`. Do not mix blood cult with revolutionary systems. Prefer `PopupEntity` for cult feedback.
+Start/stop the mode through `GameTicker` APIs (`ss14-game-rules`). Mind assignment uses `ss14-mind`. Prefer `PopupEntity` for cult feedback. Fish may ship Sunrise cult content without a separate `_Fish` cult tree — verify under `_Sunrise/BloodCult/` before inventing `_Fish` cult paths.
 
 ## MUST
 
 1. Use rule APIs: `MakeCultist`, target add/remove, `CultAwakened`, `TargetsKill`, `ChangeSacrificeCount`.
-2. Keep cult cuff `breakoutTime: 15` when editing that prototype.
+2. Re-read cult cuff `breakoutTime` when editing that prototype.
 3. Put rune/structure behavior in Sunrise BloodCult systems, not ad-hoc GameTicker branches.
 
 ## MUST NOT
@@ -59,12 +78,6 @@ Start/stop the mode through `GameTicker` APIs (`ss14-game-rules`). Mind assignme
 - `ss14-bugfix-patterns` — cuff-related merged fixes
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — breakout time myths
-
-## Notes for agents
-
-- Cult structures (runic doors/girders) are Sunrise structure systems, not vanilla `DoorSystem` forks.
-- Objectives use cult objective systems under Sunrise BloodCult Objectives.
-- Cross-link `ss14-game-rules` for ticker start/end of the cult rule.
 
 ## Antipatterns
 

@@ -9,6 +9,24 @@ lifecycle: active
 
 Device link connects source ports to sink ports via `SharedDeviceLinkSystem`. Signals are not atmos pipes and not power cables. Overload / invoke counters protect sinks from spam.
 
+## Timeless rules
+
+1. **Register ports with `EnsureSourcePorts` / `EnsureSinkPorts`** before linking or invoking.
+2. **Invoke with `InvokePort`** (typed payload overload when needed) — do not invent a parallel signal bus.
+3. **Signals ≠ atmos pipes ≠ power cables** (`ss14-atmos-system`, `ss14-power-apc`).
+4. **Respect invoke counters** (`GetEffectiveInvokeCounter`) — do not spam sinks unboundedly.
+5. **`GetSinkPortIds` takes `Entity<DeviceLinkSinkComponent>`** — the parameter is named `source` in upstream; that is the sink entity wrapper, not a copy-paste error to “fix” inventively.
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Link / invoke API | `Content.Shared/DeviceLinking/SharedDeviceLinkSystem.cs` |
+| Source / sink comps | `DeviceLinkSourceComponent`, `DeviceLinkSinkComponent` |
+| Events | `Content.Shared/DeviceLinking/Events/` |
+| Sunrise partial | `Content.Shared/_Sunrise/DeviceLinking/SharedDeviceLinkSystem.Sunrise.cs` |
+| Example devices | `TwoWayLeverSystem`, door signal systems |
+
 ## Source of truth
 
 | Path | Role |

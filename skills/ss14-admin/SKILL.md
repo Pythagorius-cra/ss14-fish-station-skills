@@ -9,6 +9,25 @@ lifecycle: active
 
 Commands implement `IConsoleCommand` or a localized command base. They must not take `[Dependency] EntityQuery<T>`. Admin player list/erase APIs live on `AdminSystem`. Ghost-role forcing is `forceghostrole` (`ss14-ghost-roles`). Performance Guardian admin command is `PgAdminCommand` (`ss14-performance-guardian` / `ss14-cvars-system`).
 
+## Timeless rules
+
+1. **Admin-only commands need the correct `AdminFlags`.** Do not `Del` typed uids without a flag.
+2. **Commands inject systems**, never `[Dependency] EntityQuery<T>` — that injection is EntitySystem-only (`ss14-ecs-systems`).
+3. **FishCVars (`fish.*`) vs FishCCVars (`pg.*`)** — Performance Guardian is `pg.*`, not `fish.pg_*`.
+4. **Aghost restriction defaults are CVars**, not commands; do not unrestrict production on loopback by default.
+5. **Admin logs are English** + `ToPrettyString`. EORG popup CVars are not admin chat announcements — use `SendAdminAnnouncement` for the admin channel.
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Player list / erase | `Content.Server/Administration/Systems/AdminSystem.cs` |
+| Deferred bans / deadmin | `Content.Server/_Fish/Administration/` |
+| forceghostrole | `Content.Server/_Fish/GhostRoles/ForceMakeGhostRoleCommand.cs` |
+| Aghost / EORG CVars | `FishCVars.cs` — `fish.aghost_`, `fish.eorg_popup_` |
+| PG CVars | `FishCCVars` — `pg.` (`ss14-cvars-system`) |
+| Admin announce | `IChatManager.SendAdminAnnouncement` |
+
 ## Source of truth
 
 | Path | Role |

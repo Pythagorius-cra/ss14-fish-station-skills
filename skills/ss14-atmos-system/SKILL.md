@@ -9,6 +9,26 @@ lifecycle: active
 
 The class comment on `AtmosphereSystem` says this is the SSAir equivalent and that queries go through it. It extends `SharedAtmosphereSystem` and is `sealed partial`. Simulation is server-side; the client overlay reads networked appearance.
 
+## Timeless rules
+
+1. **Query/mutate tile air through `AtmosphereSystem` API partials**, not by poking `GridAtmosphere` from a second system.
+2. **Fish-only atmos behavior belongs in `_Fish` partials** (e.g. GridWelding) — do not edit LINDA/Processing for one machine.
+3. **Gas reactions are `GasReactionPrototype`**, not chemistry `ReactionPrototype` / `minTemp`.
+4. **Client does not simulate tile mixtures**; overlays read networked appearance.
+5. **Tests:** do not assert moles on the same tick as `SpawnEntity` without running atmos processing (`RunProcessingFull` / wait ticks).
+6. **PG atmos spike CVar is `pg.incident_atmos_spike`** on `FishCCVars`, not `fish.pg_*`.
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Tile API | `AtmosphereSystem.API.cs` — `GetTileMixture`, `InvalidateTile`, `HotspotExpose` |
+| Processing helpers | `AtmosphereSystem.BenchmarkHelpers.cs` — `RunProcessingFull` |
+| Fish welding air | `Content.Server/_Fish/Atmos/AtmosphereSystem.GridWelding.cs` |
+| Fish filter | `Content.Server/_Fish/Atmos/Filter/` |
+| PG spike | `pg.incident_atmos_spike` in `FishCCVars` |
+| Vents / alarms | `GasVentPumpSystem`, `AirAlarmSystem` |
+
 ## Source of truth
 
 | Path | Role |

@@ -7,7 +7,26 @@ lifecycle: active
 
 # EMP
 
-`SharedEmpSystem` applies area and per-entity EMP effects. IPC EMP protection uses modifier set `FishIpcEmpScreen` and Fish IPC EMP systems — not a second pulse API. Sunrise may add `EmpImmuneSystem`.
+`SharedEmpSystem` applies area and per-entity EMP effects. IPC EMP protection uses modifier set `FishIpcEmpScreen` and Fish IPC EMP systems — not a second pulse API. Sunrise ships `EmpImmuneSystem` / `EmpImmuneComponent` under `_Sunrise/Emp/`.
+
+## Timeless rules
+
+1. **Apply EMP through `EmpPulse` / `TryEmpEffects` / `DoEmpEffects`** — do not invent a second pulse API for IPC.
+2. **Resistance is `EmpResistanceComponent`** (and Sunrise `EmpImmune*` when present) — re-read those types before inventing immunity flags.
+3. **IPC screen protection is a modifier set + Fish systems**, not a fork of `SharedEmpSystem`.
+4. **Prefer `PopupEntity`** on EMP feedback; obsolete `PopupClient` is forbidden.
+5. **Xenoarch EMP effects stay in artifact systems** (`XAEEmpInAreaSystem`) calling into Emp APIs.
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Pulse API | `Content.Shared/Emp/SharedEmpSystem.cs` |
+| Resistance | `EmpResistanceComponent.cs` |
+| Sunrise immunity | `Content.Shared/_Sunrise/Emp/EmpImmuneSystem.cs` |
+| Fish IPC EMP | `Content.Server/_Fish/Ipc/FishIpcEmpSystem.cs` |
+| Fish vulnerable | `Content.Server/_Fish/Emp/EmpVulnerableSystem.cs` |
+| Modifier set | `Resources/Prototypes/_Fish/Ipc/Damage/modifier_sets.yml` — `FishIpcEmpScreen` |
 
 ## Source of truth
 

@@ -9,6 +9,24 @@ lifecycle: active
 
 Server `ExplosionSystem` queues and processes explosions. Nuke detonation calls `QueueExplosion` then deletes the bomb (`ss14-nuke`). Grenade systems and airtight partials live beside the explosion system.
 
+## Timeless rules
+
+1. **Prefer `QueueExplosion` / `TriggerExplosive`** over ad-hoc damage spheres.
+2. **Intensity helpers** (`RadiusToIntensity` / `IntensityToRadius`) own radius↔intensity math — do not hardcode parallel formulas.
+3. **Nuke order:** queue explosion, then delete the bomb (`ss14-nuke`) — do not reimplement nuke boom in a Fish partial.
+4. **Grenade systems stay beside ExplosionSystem** — do not fork a second processing loop.
+5. **Prefer `PopupEntity`** near blast UI feedback; obsolete `PopupClient` is forbidden.
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Queue / trigger / math | `Content.Server/Explosion/EntitySystems/ExplosionSystem.cs` |
+| Shared virtuals | `Content.Shared/Explosion/EntitySystems/SharedExplosionSystem.cs` |
+| Processing / grid / tile | `ExplosionSystem.Processing.cs`, `.GridMap.cs`, `.TileFill.cs`, `.Airtight.cs` |
+| Nuke order | `ss14-nuke` — `QueueExplosion` then delete |
+| Grenades | `ProjectileGrenadeSystem`, `ScatteringGrenadeSystem` |
+
 ## Source of truth
 
 | Path | Role |

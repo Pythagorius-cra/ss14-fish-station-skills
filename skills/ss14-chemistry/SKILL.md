@@ -9,6 +9,24 @@ lifecycle: active
 
 Solutions are entities with `SolutionComponent` under a `SolutionManagerComponent`. The API is `SharedSolutionContainerSystem`. Chemical reactions use `ReactionPrototype` (`minTemp` data field). Gas reactions are `GasReactionPrototype` under atmos — do not put beaker recipes there.
 
+## Timeless rules
+
+1. **Mutate solutions through `SharedSolutionContainerSystem`** (`TryAddReagent`, transfer/mix helpers, `UpdateChemicals`) — not by editing `Solution` lists in place from random systems.
+2. **Beaker recipes are `ReactionPrototype`**; gas recipes are `GasReactionPrototype` (`ss14-atmos-system`).
+3. **Amounts are `FixedPoint2`**, not raw floats.
+4. **YAML `minTemp` maps to reaction temperature fields** — re-read `ReactionPrototype` before inventing property names.
+5. **Overflow spills go through puddle/fluid systems** (`ss14-fluids`), not silent deletion.
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Solution API | `Content.Shared/Chemistry/EntitySystems/SharedSolutionContainerSystem.cs` |
+| Reaction proto | `Content.Shared/Chemistry/Reaction/ReactionPrototype.cs` |
+| Fish analyzer reagents | `Content.Server/_Fish/HealthAnalyzer/HealthAnalyzerSystem.Reagents.cs` |
+| Fish medication UI | `Content.Client/_Fish/HealthAnalyzer/UI/FishHealthAnalyzerControl.Medication.cs` |
+| Gas reactions | `GasReactionPrototype` — `ss14-atmos-system` |
+
 ## Source of truth
 
 | Path | Role |

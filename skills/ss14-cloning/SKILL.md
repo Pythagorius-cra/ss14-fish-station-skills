@@ -7,33 +7,52 @@ lifecycle: active
 
 # Cloning
 
-Server `CloningSystem` clones bodies and copies components/equipment/storage/implants. Mind transfer into the clone follows `SharedMindSystem` (`ss14-mind`). Cloning consoles are UI over this system — they must not invent a second clone pipeline.
+Server `CloningSystem` clones bodies and copies components/equipment/storage/implants. Shared virtuals live on `SharedCloningSystem`. Mind transfer into the clone follows `SharedMindSystem` (`ss14-mind`). Cloning consoles are UI over this system — they must not invent a second clone pipeline.
+
+## Timeless rules
+
+1. **Create clones through `TryCloning` and copy helpers** — do not invent a `ClonePlayer` helper.
+2. **Move the player mind** with `TransferTo` / related mind APIs after a successful body exists.
+3. **Copy implants via `CopyImplants`**, not by re-running implanter tools blindly.
+4. **Consoles must not invent a second clone pipeline** beside `CloningSystem` / pod APIs.
+5. **No client-predicted permanent clone creation.**
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Shared virtuals | `Content.Shared/Cloning/SharedCloningSystem.cs` |
+| Server overrides | `Content.Server/Cloning/CloningSystem.cs` |
+| Pod / console | `CloningPodSystem`, `CloningConsoleSystem` |
+| Mind transfer | `SharedMindSystem.TransferTo` — `ss14-mind` |
+| Settings | `CloningSettingsPrototype` |
 
 ## Source of truth
 
 | Path | Role |
 | --- | --- |
-| `Content.Server/Cloning/CloningSystem.cs` | TryCloning / copy APIs |
-| Shared cloning base if present | Shared overrides |
-| Cloning console / pod components | Machine UI |
+| `Content.Shared/Cloning/SharedCloningSystem.cs` | Shared TryCloning / copy virtuals |
+| `Content.Server/Cloning/CloningSystem.cs` | Server overrides |
+| `Content.Server/Cloning/CloningPodSystem.cs` | Pod machine |
+| `Content.Server/Cloning/CloningConsoleSystem.cs` | Console UI |
 | Mind systems | Transfer after clone |
 
 ## Public API
 
 ```csharp
-public override bool TryCloning(/* ... */)
-public override void CloneComponents(/* overloads */)
-public override void CopyEquipment(/* ... */)
-public override EntityUid? CopyItem(/* ... */)
-public override void CopyStorage(/* ... */)
-public override void CopyImplants(/* ... */)
+public virtual bool TryCloning(/* SharedCloningSystem / override */)
+public virtual void CloneComponents(/* overloads */)
+public virtual void CopyEquipment(/* ... */)
+public virtual EntityUid? CopyItem(/* ... */)
+public virtual void CopyStorage(/* ... */)
+public virtual void CopyImplants(/* ... */)
 ```
 
-Read the exact parameter lists in `CloningSystem.cs` before calling — do not invent a `ClonePlayer` helper name.
+Read the exact parameter lists in `SharedCloningSystem.cs` / `CloningSystem.cs` before calling — do not invent a `ClonePlayer` helper name.
 
 ## Fish-specific notes
 
-IPC / species cloning must respect species body prototypes (`ss14-species`, `ss14-body`). Do not claim open loadout PRs as cloning loadout behavior. Failed clones still need mind cleanup via wipe/transfer rules.
+IPC / species cloning must respect species body prototypes (`ss14-species`, `ss14-body`). Do not claim open loadout PRs as cloning loadout behavior — re-check loadout skills and master prototypes. Failed clones still need mind cleanup via wipe/transfer rules.
 
 ## MUST
 
@@ -57,19 +76,7 @@ IPC / species cloning must respect species body prototypes (`ss14-species`, `ss1
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — verify method signatures in-file
 
-## Notes for agents
-
-- After `TryCloning`, mind move still uses `TransferTo` / related mind APIs (`ss14-mind`).
-- `CopyImplants` is not a substitute for surgical organ insert (`ss14-body`).
-- Cross-link `ss14-species` when clone species/doll mismatch appears.
-
 ## Antipatterns
 
 - Copying equipment twice (CloneComponents + manual Spawn).
 - Using obsolete `PopupClient` on clone fail; prefer `PopupEntity`.
-
-## Cross-checks
-
-- Route via `ss14-skill-router` when the symptom is ambiguous.
-- Refuse invented APIs with `ss14-anti-hallucination`.
-- Prefer `PopupEntity` over obsolete `PopupClient` in fail paths.

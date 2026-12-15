@@ -9,6 +9,25 @@ lifecycle: active
 
 Engine playback is Robust `SharedAudioSystem`. Content lobby/round audio is `Content.Server/Audio/ContentAudioSystem.cs` (extends `SharedContentAudioSystem`). Jukebox tracks are prototypes (`ss14-jukebox`). ObrNadzor uses a dedicated announcement sting path (`ss14-obr-nadzor`).
 
+## Timeless rules
+
+1. **Pick the correct playback shape:** `PlayPvs` (local), `PlayPredicted` (shared interaction), or `PlayGlobal` + filter (station-wide).
+2. **Predicted paths must not double-fire.** Gate unguarded `PlayPvs` with first-time-predicted, or use `PlayPredicted`.
+3. **Custom announcement stings:** play audio yourself; keep alert `playSound: false` / `announce: false` so AlertLevel TTS does not double-sting (`ss14-announcements-system`).
+4. **Fish-only sounds live under `Resources/Audio/_Fish/`.**
+5. **Jukebox tracks are prototypes**, not hardcoded song lists in the system (`ss14-jukebox`).
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Engine playback | Robust `SharedAudioSystem` — `PlayPvs`, `PlayPredicted`, `PlayGlobal` |
+| Content lobby audio | `Content.Server/Audio/ContentAudioSystem.cs` |
+| Jukebox | `Content.Server/Audio/Jukebox/JukeboxSystem.cs` + prototypes |
+| Nadzor sting file | `Resources/Audio/_Fish/Announcements/nadzor.ogg` |
+| Oversight playback | `PlayOversightStartSound` in `Content.Server/_Fish/ObrNadzor/` |
+| Predicted audio hygiene | `ss14-prediction-system` |
+
 ## Source of truth
 
 | Path | Role |
@@ -27,7 +46,7 @@ Playback shapes used in Content:
 
 | Call | Example | Audience |
 | --- | --- | --- |
-| `Audio.PlayPvs` | `SharedGunSystem.EjectCartridge` (`EjectSound`, vol `-1`, `DefaultVariation`) | PVS around entity |
+| `Audio.PlayPvs` | `SharedGunSystem.EjectCartridge` (`EjectSound`) | PVS around entity |
 | `PlayPredicted` | Shared interactions (wield examples) | Predicted for user + server others |
 | `PlayGlobal(sound, filter, true)` | `ObrNadzorSystem.PlayOversightStartSound` | Station filter recipients |
 
@@ -35,7 +54,7 @@ Playback shapes used in Content:
 
 ## Fish-specific notes
 
-PR #627 ObrNadzor: `PlayOversightStartSound` resolves alert level `OversightAlertLevel` and `PlayGlobal`s `detail.Sound` to `_station.GetInOwningStation(station)`. `TryStartTakeover` plays sound only when oversight level is not already active and station not already in `_blackoutStates`. `ActivateOversightLevel` uses `TrySetAdditionalLevel(..., playSound: false, announce: false, force: true)` then radio text via `IChatManager.ChatMessageToManyFiltered` — announce false avoids AlertLevel TTS double-sting. Sound at takeover; text when level applies (after delay if any). Fish audio paths live under `Resources/Audio/_Fish/`. PR #584 restored jukebox prototypes.
+ObrNadzor: `PlayOversightStartSound` resolves the oversight alert level sound and `PlayGlobal`s it to the station filter. Activation uses `TrySetAdditionalLevel(..., playSound: false, announce: false, force: true)` then radio text — announce false avoids AlertLevel TTS double-sting. Sound at takeover; text when the level applies (after any delay). Durations/ids: re-read `ObrNadzorConsoleComponent` (`ss14-obr-nadzor`).
 
 ## MUST
 
@@ -59,12 +78,6 @@ PR #627 ObrNadzor: `PlayOversightStartSound` resolves alert level `OversightAler
 - `ss14-speech-tts` — TTS vs raw audio
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — double-sting myths
-
-## Notes for agents
-
-- Prefer this skill for playback shape choice; use `ss14-jukebox` for track prototype edits.
-- Predicted audio bugs often look like double-plays — check `IsFirstTimePredicted`.
-- Cross-link `ss14-prediction-system` for predicted side effects.
 
 ## Antipatterns
 

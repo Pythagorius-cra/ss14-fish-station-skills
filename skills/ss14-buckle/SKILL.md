@@ -9,6 +9,25 @@ lifecycle: active
 
 Buckling straps entities into chairs/beds via `SharedBuckleSystem` partials (Buckle/Strap/Interaction). Do-after events `BuckleDoAfterEvent` / `UnbuckleDoAfterEvent` use the do-after system. HUD uses alert category `"Buckled"`.
 
+## Timeless rules
+
+1. **Buckle/unbuckle through `TryBuckle` / `TryUnbuckle` / `Unbuckle`** — honor attempt-event cancellation.
+2. **Disable straps with `StrapSetEnabled`**, not by deleting strap components.
+3. **Do not parent a mob under a chair** without the buckle systems.
+4. **Buckle ≠ cryo insert ≠ mech entry** (`ss14-medical`, `ss14-mechs`).
+5. **File name quirk:** events live in `BuckleDoafterEvent.cs` (lowercase `a` in `Doafter`); class names are `BuckleDoAfterEvent` / `UnbuckleDoAfterEvent`.
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| TryBuckle / Unbuckle | `Content.Shared/Buckle/SharedBuckleSystem.Buckle.cs` |
+| Strap enable | `SharedBuckleSystem.Strap.cs` — `StrapSetEnabled` |
+| Interaction / do-after start | `SharedBuckleSystem.Interaction.cs` |
+| Event types | `Content.Shared/Buckle/BuckleDoafterEvent.cs` |
+| Timing defaults | `BuckleComponent.Delay`, `BuckleComponent.UnbuckleDoafterTime`, `StrapComponent.BuckleDoafterTime` |
+| Alert category | `BuckledAlertCategory` = `"Buckled"` |
+
 ## Source of truth
 
 | Path | Role |
@@ -35,7 +54,11 @@ public bool CanUnbuckle(Entity<BuckleComponent?> buckle, EntityUid user, bool po
 public void StrapSetEnabled(EntityUid strapUid, bool enabled, StrapComponent? strapComp = null)
 ```
 
-Events: `StrapAttemptEvent`, `BuckleAttemptEvent`, `UnstrapAttemptEvent`, `UnbuckleAttemptEvent` (cancellable); `StrappedEvent`, `BuckledEvent`, `UnstrappedEvent`, `UnbuckledEvent`. Default unbuckle do-after time on component: `2f` seconds; buckle delay default `0.25f`.
+Events: `StrapAttemptEvent`, `BuckleAttemptEvent`, `UnstrapAttemptEvent`, `UnbuckleAttemptEvent` (cancellable); `StrappedEvent`, `BuckledEvent`, `UnstrappedEvent`, `UnbuckledEvent`.
+
+## Current snapshot (re-check DataFields)
+
+Historically on master: `BuckleComponent.Delay` ≈ `0.25s`, `UnbuckleDoafterTime` ≈ `2s`, `StrapComponent.BuckleDoafterTime` ≈ `2f`. Re-read the components before asserting.
 
 ## Fish-specific notes
 
@@ -62,12 +85,6 @@ Cuff breakout move flags are independent (`ss14-doafter-system`). Mech entry is 
 - `ss14-interaction-system` — interaction gates
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — do not invent buckle APIs
-
-## Notes for agents
-
-- Default buckle delay `0.25f`; unbuckle do-after default `2f` on `BuckleComponent`.
-- Alert category id is `"Buckled"` — clear/show via alerts systems when needed.
-- Cross-link `ss14-doafter-system` for buckle/unbuckle do-after events.
 
 ## Antipatterns
 
