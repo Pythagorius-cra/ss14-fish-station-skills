@@ -7,22 +7,67 @@ lifecycle: active
 
 # Xenoarchaeology
 
-`Content.Shared/Xenoarchaeology/Artifact/SharedXenoArtifactSystem.cs` is partial. Graph code is `SharedXenoArtifactSystem.Graph.cs`. Unlocks are `SharedXenoArtifactSystem.Unlock.cs`. Sunrise adds `SharedXenoArtifactSystem.Sunrise.cs`.
+Artifacts are graph-driven via `SharedXenoArtifactSystem` (+ `.Graph`). Effects are `XAE*` systems; triggers are `XAT*` systems. Polymorph/EMP/temperature artifact effects call into those domains — do not reimplement them inside the artifact graph.
 
-Effects and triggers live under `Content.Server/Xenoarchaeology/Artifact/XAE` and `XAT`. Examples that exist: `XAEChargeBatteryComponent`, `XATTemperatureSystem`, `XAETemperatureSystem`. A new effect is a component plus a system in `XAE`, not a branch in the graph partial.
+## Source of truth
 
-Fish research UI does not replace the artifact graph. Points and unlocks stay on `SharedXenoArtifactSystem`. The closed PR #350 that wanted a destructive analyzer as a research source is not master. Do not add that analyzer inside `SharedXenoArtifactSystem.Unlock.cs` unless the file on master already has it.
+| Path | Role |
+| --- | --- |
+| `Content.Shared/Xenoarchaeology/Artifact/SharedXenoArtifactSystem.cs` | Artifact API |
+| `SharedXenoArtifactSystem.Graph.cs` | Graph partial |
+| `Content.Shared/Xenoarchaeology/Artifact/XAE/*.cs` | Effect systems (`BaseXAESystem`, damage, knock, EMP, …) |
+| `Content.Shared/Xenoarchaeology/Artifact/XAT/*.cs` | Trigger systems |
+| Server xenoarchaeology under `Content.Server/Xenoarchaeology/` | Server effects (e.g. `XAEPolymorphSystem`, `XAEEmpInAreaSystem`) |
 
-`Content.Server/_Sunrise/Research/Artifact/Effects/RandomTransformation/ArtifactRandomTransformationSystem.Transformation.cs` was touched by the Performance Guardian PR. Read it before changing a transformation effect. It is Sunrise, not `_Fish`.
+## Public API
+
+From `SharedXenoArtifactSystem`:
+
+```csharp
+public void SetSuppressed(Entity<XenoArtifactComponent> ent, bool val)
+```
+
+Graph partial exposes node unlock/activation helpers used by analysis consoles — read `SharedXenoArtifactSystem.Graph.cs` before inventing unlock methods. Effect systems inherit `BaseXAESystem` patterns.
+
+## Fish-specific notes
+
+Research point income from artifacts is the real path — closed PR #350 analyzer points are **not** master (`ss14-research`). Polymorph artifact effect uses `PolymorphSystem` (`ss14-polymorph`). EMP-in-area uses `SharedEmpSystem` (`ss14-emp`).
+
+## MUST
+
+1. Suppress/activate through artifact APIs (`SetSuppressed` and graph helpers in the Graph partial).
+2. Implement new effects as `XAE*` systems, new triggers as `XAT*`.
+3. Call domain systems (polymorph/EMP/temp) instead of copying their logic.
+
+## MUST NOT
+
+1. Documenting closed #350 as artifact research income.
+2. Unlocking nodes by writing graph fields without Dirty/events.
+3. Client-authoritative node unlocks.
 
 ## Related skills
 
-- `ss14-anomaly` — AnomalySystem
-- `ss14-research` — TechnologyDatabaseComponent
-- `ss14-construction` — constructionGraph, flatpacks
+- `ss14-research` — tech / points
+- `ss14-polymorph` — polymorph XAE
+- `ss14-emp` — EMP XAE
+- `ss14-temperature` — temperature XAE/XAT
+- `ss14-skill-router` — symptom → skill map
+- `ss14-anti-hallucination` — closed PR claims
+
+## Notes for agents
+
+- Read `SharedXenoArtifactSystem.Graph.cs` before documenting unlock method names.
+- Artifact research points are not closed PR #350 analyzer income (`ss14-research`).
+- Cross-link `ss14-skill-router` when artifact bugs are misfiled under chemistry.
 
 ## Antipatterns
 
-- Unlocking every node from a Fish admin command by writing the node list directly. Use the unlock partial.
-- Spawning an artifact effect entity that is also a networked deletion during prediction.
-- Treating `TechnologyDatabaseComponent` as the artifact graph. Research techs and artifact nodes are different prototypes.
+- Putting a one-off effect inside the analysis console UI.
+- Mixing chemistry `ReactionPrototype` with artifact triggers.
+- Using obsolete `PopupClient`; prefer `PopupEntity`.
+
+## Cross-checks
+
+- Route via `ss14-skill-router` when the symptom is ambiguous.
+- Refuse invented APIs with `ss14-anti-hallucination`.
+- Prefer `PopupEntity` over obsolete `PopupClient` in fail paths.

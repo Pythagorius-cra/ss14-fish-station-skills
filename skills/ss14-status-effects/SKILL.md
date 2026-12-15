@@ -7,28 +7,75 @@ lifecycle: active
 
 # Status effects
 
-Two stacks exist:
+There are two stacks: legacy `Content.Shared/StatusEffect/StatusEffectsSystem` (string keys) and newer `Content.Shared/StatusEffectNew/` (effect entity prototypes + container). Prefer the stack already used by the component you edit. Rejuvenate removes effects marked with `RejuvenateRemovedStatusEffectComponent`.
 
-- `Content.Shared/StatusEffect/StatusEffectsSystem.cs`
-- `Content.Shared/StatusEffectNew/StatusEffectsSystem.cs` and `PermanentStatusEffectsSystem.cs`
+## Source of truth
 
-Read the component on the entity before choosing a system. A new effect should use the stack the surrounding code already uses. Do not apply the same stun through both.
+| Path | Role |
+| --- | --- |
+| `Content.Shared/StatusEffect/StatusEffectsSystem.cs` | Legacy string-key API |
+| `Content.Shared/StatusEffectNew/StatusEffectsSystem.cs` | New container/apply |
+| `Content.Shared/StatusEffectNew/StatusEffectSystem.API.cs` | New public Try* API |
+| `StatusEffectSystem.Relay.cs` / alert / examinable / permanent | New partials |
+| Stun/drunk/flash status comps | Consumers |
 
-`SharedStunSystem` is the stun API (`Content.Shared/Stunnable/SharedStunSystem.cs`). `HandcuffComponent.StunBonus` shortens the cuff do-after when the target is stunned. It does not add a status effect by itself.
+## Public API
 
-Drunk and drowsiness have their own folders (`Content.Shared/Drunk`, `Content.Shared/Drowsiness`). They are not generic status-effect ids unless their systems say they are.
+Legacy (`Content.Shared.StatusEffect`):
 
-Status effects that deal damage should call `DamageableSystem.TryChangeDamage` and decide `interruptsDoAfters`. Leaving the default `true` cancels `BreakOnDamage` do-afters, including cuff breakout.
+```csharp
+public bool TryAddStatusEffect(EntityUid uid, string key, TimeSpan time, bool refresh, string component, /* ... */)
+public bool TryRemoveStatusEffect(EntityUid uid, string key, /* ... */)
+public bool TryRemoveAllStatusEffects(EntityUid uid, /* ... */)
+public bool HasStatusEffect(EntityUid uid, string key, /* ... */)
+public bool CanApplyEffect(EntityUid uid, string key, StatusEffectsComponent? status = null)
+public bool TryAddTime / TryRemoveTime / TrySetTime / TryGetTime
+```
+
+StatusEffectNew API partial:
+
+```csharp
+public bool CanAddStatusEffect(EntityUid uid, EntProtoId effectProto)
+public bool TryAddStatusEffectDuration(/* overloads */)
+public bool TrySetStatusEffectDuration(/* overloads */)
+public bool TryUpdateStatusEffectDuration(/* overloads */)
+public bool TryRemoveStatusEffect(EntityUid target, EntProtoId effectProto)
+public bool TryGetStatusEffect(EntityUid target, EntProtoId effectProto, out EntityUid? effect)
+public bool TryGetTime(/* ... */)
+public bool TryGetMaxTime<T>(/* ... */)
+public bool TryAddTime / TryRemoveTime / TrySetTime
+public bool TryEffectsWithComp<T>(/* ... */)
+public bool TryGetEffectsEndTimeWithComp<T>(/* ... */)
+```
+
+Events (new): `StatusEffectAppliedEvent`, `StatusEffectRemovedEvent`, `BeforeStatusEffectAddedEvent`, start/end time updated events.
+
+## Fish-specific notes
+
+Cuff stun bonus shortens cuff times via stun state — it does not replace status APIs (`ss14-combat-damage`). Zombie pending infection may use status-like comps (`ss14-zombies`). Prefer `PopupEntity` for player-facing effect fails.
+
+## MUST
+
+1. Add/remove using the stack already wired to that effect (legacy key vs EntProtoId).
+2. Honor `BeforeStatusEffectAddedEvent` / legacy can-apply checks.
+3. Use duration Try* helpers instead of writing end times by hand when API exists.
+
+## MUST NOT
+
+1. Mixing legacy string keys with StatusEffectNew proto ids interchangeably.
+2. Client-authoritative permanent stuns.
+3. Deleting the status container entity instead of `TryRemoveStatusEffect`.
 
 ## Related skills
 
-- `ss14-combat-damage` — TryChangeDamage, DisarmedEvent
-- `ss14-medical` — health analyzer, IPC welding heal
-- `ss14-chemistry` — solutions and ReactionPrototype
-- `ss14-alerts` — mob alerts vs station alert levels
+- `ss14-combat-damage` — stamina / disarm / stun bonus
+- `ss14-medical` — chem status effects
+- `ss14-chemistry` — reagent effects
+- `ss14-zombies` — pending infection
+- `ss14-skill-router` — symptom → skill map
+- `ss14-anti-hallucination` — two status stacks
 
 ## Antipatterns
 
-- A permanent effect added through the timed system so it never expires. `PermanentStatusEffectsSystem` is the other type.
-- Predicted random duration with `IRobustRandom`. Use `RandomPredictedSystem` or roll on the server only.
-- Removing all status effects in `EndSession` of ObrNadzor. That session removes an action, an eye, and virtual items. It does not clear stun.
+- Adding both stacks for the same effect “to be safe”.
+- Using obsolete `PopupClient`; prefer `PopupEntity`.

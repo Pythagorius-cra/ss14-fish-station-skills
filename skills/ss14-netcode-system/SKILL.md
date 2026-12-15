@@ -7,58 +7,76 @@ lifecycle: active
 
 # Netcode
 
-Fish does not wrap networking in a fork system. Fields replicate when the component is networked and something dirties them.
+Fish does not wrap networking in a fork system. Fields replicate when the component is `[NetworkedComponent]` and something dirties them. PVS still decides whether the entity exists on that client (`ss14-pvs-system`). Prediction timing is `ss14-prediction-system`.
 
-## Pattern from HandOffer
+## Source of truth
 
-`Content.Shared/_Fish/Hands/HandOfferComponent.cs`:
+| Path | Role |
+| --- | --- |
+| Engine networked component attributes | `[NetworkedComponent]`, `[AutoGenerateComponentState]`, `[AutoNetworkedField]` |
+| `Content.Shared/_Fish/Hands/HandOfferComponent.cs` | Canonical Dirty pattern |
+| `Content.Shared` virtual item / unremoveable comps | Auto state examples |
+| Gun cartridge spent path (`SharedGunSystem.SetCartridgeSpent`) | `DirtyField` example |
+| `SpentCasingComponent` + `FishCVars.CasingDespawnSeconds` | Intentionally server-only |
+| Borg hand id formatting (`SharedBorgSystem.IsBorgModuleContent`) | `GetNetEntity` |
+| `ObrNadzorConsoleComponent.RemoteEntity` | NetEntity round-trip |
+| `HTNSystem` + `RequestHTNMessage` | Network event + admin check |
+
+## Public API
+
+Patterns (not a single Fish wrapper type):
 
 ```csharp
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-[Access(typeof(HandOfferSystem))]
-public sealed partial class HandOfferComponent : Component
+[Access(typeof(SomeSystem))]
+public sealed partial class ExampleComponent : Component
 {
     [AutoNetworkedField]
-    public EntityUid Item;
-
-    [AutoNetworkedField]
-    public EntityUid Target;
+    public EntityUid SomeField;
 }
+
+// After mutation:
+Dirty(uid, component);
+// Or single field:
+DirtyField(uid, component, nameof(ExampleComponent.SomeField));
 ```
 
-`DoOffer` assigns both fields and calls `Dirty(user, offer)`. `[Access]` keeps other systems from writing the component. The client learns who may take the item because `Target` is networked. `CanTake` still re-checks `CanHandOff` because the offer can go stale.
+HandOffer: `DoOffer` assigns `Item`/`Target` then `Dirty(user, offer)`. `[Access]` keeps other systems from writing. Client still re-checks `CanHandOff` because offers go stale.
 
-`VirtualItemComponent` uses `[AutoGenerateComponentState(true)]` and `[DataField, AutoNetworkedField]` on `BlockingEntity`. `UnremoveableComponent` networks `DeleteOnDrop` the same way.
+`VirtualItemComponent` uses `[AutoGenerateComponentState(true)]` with `[DataField, AutoNetworkedField]` on `BlockingEntity`. `SetCartridgeSpent` calls `DirtyField` for `CartridgeAmmoComponent.Spent` when it changes.
 
-## DirtyField
+Net entities: borg module hand ids use `GetNetEntity(moduleEnt)` → `{netEntity}-hand-{index}`. ObrNadzor stores `RemoteEntity` with `GetNetEntity(eye)` in `TryStartTakeover`. Match the file you edit: some comps store `EntityUid` under `[AutoNetworkedField]`; session round-trips often need `NetEntity`.
 
-`SharedGunSystem.SetCartridgeSpent` calls `DirtyField(uid, cartridge, nameof(CartridgeAmmoComponent.Spent))` before the assignment when `Spent` changes. That is a single-field dirty, not `Dirty` of the whole gun. The appearance data and `SpentAmmoChangedEvent` are separate from the network field.
+## Fish-specific notes
 
-## What is intentionally not networked
+`SpentCasingComponent` has no `[NetworkedComponent]` — server adds it and `TimedDespawnComponent` outside containers. `FishCVars.CasingDespawnSeconds` is `CVar.SERVERONLY`; copy onto the component on the server. Do not network `SpentAt` unless a real client UI needs it. Network events: `RaiseLocalEvent` stays local; `SubscribeNetworkEvent` needs admin/gameplay checks (HTN debug uses `AdminFlags.Debug`). Server owns do-after start/cancel — do not trust client “breakout finished”.
 
-`SpentCasingComponent` has no `[NetworkedComponent]`. The server adds it and, once the casing is outside a container, adds `TimedDespawnComponent`. Clients do not need the timestamp. Do not network `SpentAt` just so a client UI can show a countdown unless a UI is actually being added.
+## MUST
 
-`FishCVars.CasingDespawnSeconds` is `CVar.SERVERONLY`. The number is copied onto the component on the server.
+1. Mark networked comps and dirty after writing `[AutoNetworkedField]`s.
+2. Use `GetNetEntity` for stable cross-wire entity ids in string keys / stored remote refs.
+3. Authorize `SubscribeNetworkEvent` handlers (admin flags or gameplay validation).
 
-## Net entities
+## MUST NOT
 
-Borg module hand ids use `GetNetEntity(moduleEnt)` in `SharedBorgSystem.IsBorgModuleContent`. The string is `{netEntity}-hand-{index}`. Do not format a raw `EntityUid` integer into that id. The uid is not stable across the network.
-
-`ObrNadzorConsoleComponent.RemoteEntity` is stored with `GetNetEntity(eye)` in `TryStartTakeover`. The session later resolves that net id. Store `NetEntity` on networked components when the field has to round-trip. `HandOfferComponent` stores `EntityUid` because `[AutoNetworkedField]` on an entity uid is the generated-state form used in that file. Match the file you are editing.
-
-## Events across the wire
-
-`RaiseLocalEvent` stays on one side. `HTNSystem` uses `SubscribeNetworkEvent<RequestHTNMessage>` for the admin debug view and checks `AdminFlags.Debug` before adding the session to `_subscribers`. A new client-to-server message needs the same admin or gameplay check. Do not trust a client that says a cuff breakout finished. The server owns `TryStartDoAfter` and `Cancel`.
+1. Calling `Dirty` on a non-`[NetworkedComponent]` and expecting replication.
+2. Building borg hand ids from raw `EntityUid` integers.
+3. Trusting the client as authority for cuff breakout completion.
 
 ## Related skills
 
-- `ss14-prediction-system` — IGameTiming, obsolete popups, predicted side effects
-- `ss14-pvs-system` — PvsSystem, ExpandPvsEvent, AddForceSend
-- `ss14-ecs-systems` — EntitySystem order, EntityQuery, _Fish partials, Try/Can/Do
+- `ss14-pvs-system` — visibility filter
+- `ss14-prediction-system` — timing / predicted side effects
+- `ss14-ecs-systems` — system order / `_Fish` partials
+- `ss14-obr-nadzor` — NetEntity eye storage
+- `ss14-doafter-system` — server-owned timers
+- `ss14-cvars-system` — SERVERONLY CVars
+- `ss14-skill-router` — symptom → skill map
+- `ss14-anti-hallucination` — networking myths
+- `ss14-bugfix-patterns` — HandOffer / cuff net shapes
 
 ## Antipatterns
 
-- `Dirty` on a component that is not `[NetworkedComponent]`. It does not replicate.
-- Forgetting `Dirty` after writing `[AutoNetworkedField]`s. `DoOffer` does both.
-- Putting pause timestamps on a networked field and also using `[AutoPausedField]`. `SpentAt` is server-local and auto-paused.
-- Building borg hand ids from `EntityUid` instead of `GetNetEntity`.
+- Forgetting `Dirty` after writing auto-networked fields.
+- Putting pause timestamps on a networked field and also `[AutoPausedField]` incorrectly (`SpentAt` is server-local).
+- Using obsolete `PopupClient` / `PopupPredicted` wrappers where `PopupEntity` is required.

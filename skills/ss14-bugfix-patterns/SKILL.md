@@ -113,6 +113,9 @@ Tests in `Content.IntegrationTests/Tests/_Fish/Cuffs/FishCuffBreakoutPushInterru
 
 ## Related skills
 
+- `ss14-skill-evals` — scenarios to verify an agent picked the right skill
+- `ss14-anti-hallucination` — known false claims agents must not invent
+- `ss14-skill-router` — symptom → skill entry map
 - `ss14-pythagorius-workflow` — PR body shape, Can* gates, CodeRabbit agree/decline templates
 - `ss14-interaction-system` — HandOfferSystem.CanHandOff
 - `ss14-virtual-items` — VirtualItem / Unremoveable vs borg hands

@@ -7,46 +7,69 @@ lifecycle: active
 
 # UI and HUD
 
-A machine window is a bound user interface. Examples that exist:
+Machine windows are bound user interfaces (BUI). Full-screen admin/ghost flows use EUI. Popups (`PopupEntity`) are floating text — not windows. Server owns success of actions; client sends messages and renders state.
 
-- `Content.Client/Power/APC/ApcBoundUserInterface.cs`
-- `Content.Client/_Fish/ObrNadzor/ObrNadzorBoundUserInterface.cs`
-- `Content.Client/_Fish/ObrCall/ObrCallBoundUserInterface.cs`
-- `Content.Client/_Fish/Research/UI/FishResearchWindow.xaml`
-- `Content.Client/_Fish/Medical/Surgery/FishSurgeryWindow.xaml`
-- `Content.Client/_Fish/HealthAnalyzer/UI/FishHealthAnalyzerControl.xaml`
+## Source of truth
 
-XAML files have a `.xaml.cs` code-behind. Fish nadzor also has `ObrNadzorWindow.xaml.cs` and `ObrNadzorConfirmWindow.xaml.cs`. The server sends state. The client does not decide that a takeover succeeded. `TryStartTakeover` returns bool and then `RefreshUiState`.
+| Path | Role |
+| --- | --- |
+| Example BUIs: APC, ObrNadzor, ObrCall, Fish research/surgery/analyzer | Client BUI/XAML |
+| `UserInterfaceSystem` (injected by systems like APC) | Push UI state |
+| `ActivatableUIRequiresPowerSystem` | Close on power loss |
+| `Content.Client/_Fish/UserInterface/Crt/` | CRT theme widgets |
+| `Content.Client/_Fish/UserInterface/Systems/Hotbar/` | Hotbar routing |
+| Ghost GUI Fish partial | Ghost HUD |
+| `Content.Server/EUI/EuiManager.cs` / client EuiManager | EUI |
+| `GhostRoleSystem` Open/Close Eui | Ghost role screens |
+| `Content.Server/_Fish/DmArena/DmArenaKitEui.cs` | Fish EUI |
+| Performance Guardian client window | Admin UI |
 
-`UserInterfaceSystem` is what `ApcSystem` injects to push `UpdateUIState`. `ActivatableUIRequiresPowerSystem` closes UIs when the APC receiver loses power. A window that stays open in a blackout is either on a receiver that is still powered or is not using that system.
+## Public API
 
-## HUD widgets
+Patterns:
 
-Fish hotbar routing is `Content.Client/_Fish/UserInterface/Systems/Hotbar/Widgets/HotbarGui.FunctionalRouting.cs`. Ghost GUI changes are `Content.Client/_Fish/UserInterface/Systems/Ghost/Widgets/GhostGui.xaml.Fish.cs`.
+- Server systems call UI update helpers (e.g. APC `UpdateUIState`, research/lathe/holopad `UpdateUserInterfaceState` variants) after mutating state.
+- Client BUI receives bound messages/state; must not decide takeover success locally (`TryStartTakeover` returns bool then `RefreshUiState` on nadzor).
+- EUI: `OpenEui` / `CloseEui` / `OpenMakeGhostRoleEui` / `CloseMakeGhostRoleEui` (`ss14-ghost-roles`).
+- Popups: `PopupEntity` (not obsolete `PopupClient`).
 
-CRT chrome is `Content.Client/_Fish/UserInterface/Crt/` (`FishCrtThemeScope`, `FishCrtPanel`, `FishCrtActionButton.xaml`, `FishCrtEffectRenderer`). It follows `fish.crt_theme_enabled` and `fish.crt_effects_enabled`. Those CVars are client archive flags. Do not replicate them.
+CRT CVars: `fish.crt_theme_enabled`, `fish.crt_effects_enabled` — `CLIENTONLY | ARCHIVE`, not replicated.
 
-Performance Guardian is an admin window: `Content.Client/_Fish/PerformanceGuardian/PerformanceGuardianUIController.cs` and `PerformanceGuardianWindow.xaml`. The launcher tab is `PerformanceGuardianLauncherTab.xaml`. It is not a player HUD.
+## Fish-specific notes
 
-## EUI
+ObrNadzor / ObrCall / Fish research / surgery / health analyzer windows are the BUI examples. Performance Guardian window is admin-only (`ss14-performance-guardian`) — not player HUD. PG CVars are `pg.*` on `FishCCVars`, not `fish.pg_*`. Window tests: `FishResearchWindowTest`, `FishSurgeryWindowTest` — assert UI in `WaitAssertion` after ticks, not inside `WaitPost`.
 
-Full-screen admin or ghost UI that is not a machine BUI goes through `Content.Server/EUI/EuiManager.cs` and `Content.Client/Eui/EuiManager.cs`. `GhostRoleSystem.OpenEui` and `OpenMakeGhostRoleEui` are the ghost-role screens. `Content.Server/_Fish/DmArena/DmArenaKitEui.cs` is a Fish EUI. The cleanup test is `Content.IntegrationTests/Tests/Cleanup/EuiManagerTest.cs`. Close the EUI when the session ends. `GhostRoleSystem.CloseEui` is the paired call.
+## MUST
 
-## Popups are not windows
+1. Mutate server state from BUI **messages**, then push state.
+2. Pair Open/Close for EUIs; close on session end.
+3. Use `PopupEntity` for simple deny text; windows for editable state.
 
-`PopupEntity` is the floating text API. Do not build a XAML window for "you cannot pick up a spent casing". `SpentCasingSystem` uses a popup. Windows are for state the player edits.
+## MUST NOT
+
+1. Mutating the server from XAML click code without a BUI message.
+2. Copying obsolete `PopupClient` into new UI.
+3. Putting CRT scanlines into world bloom overlays.
 
 ## Related skills
 
-- `ss14-actions` — AddAction / RemoveAction for ReleaseAction
-- `ss14-obr-nadzor` — oversight console hub (#627)
-- `ss14-netcode-system` — AutoNetworkedField, Dirty
-- `ss14-graphics-system` — Appearance, Fish bloom/vision overlays
-- `ss14-verbs` — AlternativeVerb / GetVerbsEvent
+- `ss14-actions` — hotbar actions
+- `ss14-obr-nadzor` — nadzor BUI
+- `ss14-netcode-system` — Dirty / networked state
+- `ss14-graphics-system` — appearance / bloom
+- `ss14-verbs` — context verbs
+- `ss14-ghost-roles` — EUI open/close
+- `ss14-cvars-system` — CRT / `pg.*`
+- `ss14-skill-router` — symptom → skill map
+- `ss14-anti-hallucination` — popup obsolescence / CVar names
+
+## Notes for agents
+
+- Achievement CRT chrome uses UI CRT widgets — not bloom (`ss14-graphics-system`, `ss14-achievements`).
+- Admin Performance Guardian window is not a player HUD (`ss14-performance-guardian`).
+- Cross-link `ss14-cvars-system` for `fish.crt_*` vs `pg.*` naming.
 
 ## Antipatterns
 
-- Mutating the server from a XAML click without a BUI message. The nadzor buttons send messages. `ObrNadzorBoundUserInterface` is the client side.
-- Asserting widget types inside `WaitPost`. UI reads belong in `WaitAssertion` after `RunTicksSync` when the state is predicted or networked. `FishResearchWindowTest` and `FishSurgeryWindowTest` are the existing window tests.
-- Copying `PopupClient` into a new window. It is obsolete.
-- Putting CRT scanlines into `FishBloomOverlay`. Bloom is the world overlay. CRT is the UI theme.
+- Windows that stay open through blackout without checking power-required UI systems.
+- Asserting widget types inside `WaitPost`.

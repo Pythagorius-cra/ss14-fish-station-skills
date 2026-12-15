@@ -7,46 +7,69 @@ lifecycle: active
 
 # Graphics
 
-Sprites are data on `Sprite` in YAML. `FishIpcModuleToolHand` points at `Objects/Specific/Robotics/borgmodule.rsi` state `generic`. Fish-only textures go under `Resources/Textures/_Fish/`. `FloorTransparent` uses `/Textures/_Fish/Tiles/transparent.png` and has `Resources/Textures/_Fish/Tiles/attributions.yml`. RSI changes are checked by `.github/workflows/validate-rsis.yml` and commented on by `sunrise-rsi-diff-comment.yml`.
+Sprites are YAML `Sprite` data. Runtime visuals often use `Appearance.SetData` + client visualizers. Fish bloom/vision overlays are client-only under `Content.Client/_Fish`. CRT chrome is UI theme, not a world shader (`ss14-ui-hud`).
 
-Runtime appearance is not a second sprite component. `SharedGunSystem.SetCartridgeSpent` calls `Appearance.SetData(uid, AmmoVisuals.Spent, spent)` after it writes `CartridgeAmmoComponent.Spent`. Visualizers read that data on the client. Execution also calls `_appearanceSystem.SetData` because it does not go through `SetCartridgeSpent`.
+## Source of truth
 
-## Fish client visuals that exist
+| Path | Role |
+| --- | --- |
+| Prototype `Sprite` / RSI under `Resources/Textures/` | Sprite data |
+| `Resources/Textures/_Fish/` (+ attributions) | Fish textures |
+| Appearance systems / `Appearance.SetData` call sites | Runtime visuals |
+| `Content.Client/_Fish/Graphics/Bloom/*` | Fish bloom |
+| `Content.Client/_Fish/*Vision*` / thermal overlays | Fish vision |
+| `.github/workflows/validate-rsis.yml` | RSI validation |
+| Integration tests under `_Fish/Graphics/` | Option tests |
 
-Bloom:
+## Public API
 
-- `Content.Client/_Fish/Graphics/Bloom/FishBloomOverlay.cs`
-- `FishBloomOverlay.Batching.cs`, `FishBloomOverlay.Occlusion.cs`
-- `FishBloomSystem.cs`
-- `BloomOverlayTreeSystem.Disabled.cs` and `LightingOverlaySystem.Disabled.cs` disable the stock overlays when the Fish path replaces them.
-- Tests: `FishBloomOptionsTest`, `FishBloomVisibilityTest` under `Content.IntegrationTests/Tests/_Fish/Graphics/`.
+Pattern (not a Fish wrapper type):
 
-Vision:
+```csharp
+Appearance.SetData(uid, AmmoVisuals.Spent, spent); // example from SharedGunSystem.SetCartridgeSpent
+```
 
-- `FishThermalWorldOverlay.cs`, `FishThermalContactOverlay.cs`, `FishNightVisionOverlay.cs`, `FishNaturalNightVisionOverlay.cs`, `FishVisionLightOverlay.cs`
-- `NightVisionSystem.Fish.cs`, `ThermalVisionSystem.Fish.cs`, `FishVisionSystem.cs`
-- Tests: `FishVisionTest`, `FishThermalImplantTest`, `FishNaturalNightVisionTest`, `FishVisionEyeProtectionTest`.
+Visualizers read appearance data on the client. Execution paths that skip `SetCartridgeSpent` must still `SetData` if they change spent visuals. Gun spent also raises `SpentAmmoChangedEvent` for despawn subscribers — visual and despawn are different listeners.
 
-Other client partials: `Content.Client/_Fish/ItemSwitch/ItemSwitchVisualsSystem.cs`, `Content.Client/_Fish/Silicons/Borgs/BorgSwitchableTypeSystem.Mk2Visuals.cs`, `Content.Client/_Fish/Weapons/Melee/MeleeWeaponSystem.Mk2Lunge.cs`, `Content.Client/_Fish/Clothing/VisorOverlay.cs`.
+## Fish-specific notes
 
-CRT is not a world shader. `fish.crt_theme_enabled` and `fish.crt_effects_enabled` are `CLIENTONLY | ARCHIVE` and apply to Fish UI such as the achievement window. The widgets are under `Content.Client/_Fish/UserInterface/Crt/`.
+Bloom: `FishBloomOverlay` (+ Batching/Occlusion), `FishBloomSystem`, stock overlays disabled via `BloomOverlayTreeSystem.Disabled` / `LightingOverlaySystem.Disabled`. Vision: thermal/night/natural/light overlays + `FishVisionSystem` / Fish night/thermal systems. Other client partials: item switch visuals, borg Mk2 visuals, melee Mk2 lunge, clothing visor overlay. CRT CVars `fish.crt_theme_enabled` / `fish.crt_effects_enabled` are `CLIENTONLY | ARCHIVE` for UI widgets under `UserInterface/Crt/`. Tests assert component/CVar state — not pixels (`FishBloomOptionsTest` pattern).
 
-## Rules
+## MUST
 
-- Client-only overlays stay in `Content.Client`. Do not reference `FishBloomOverlay` from `Content.Shared`.
-- A state enum written with `Appearance.SetData` needs a client visualizer or the sprite never changes. Setting the data on the server is not enough.
-- Integration tests can assert component data and CVars. They do not assert pixels. `FishBloomOptionsTest` is the pattern for a graphics option, not a screenshot test.
-- New RSI files need an attribution yaml next to them when the folder already uses one, as `_Fish/Tiles/attributions.yml` does.
+1. Keep world overlays in `Content.Client` — never reference `FishBloomOverlay` from Shared.
+2. Pair `Appearance.SetData` with a client visualizer.
+3. Put Fish-only textures under `Textures/_Fish/` with attribution yaml when the folder uses one.
+
+## MUST NOT
+
+1. Editing stock `LightingOverlaySystem` in place (Fish already disables/replaces).
+2. Putting world overlays in shared code “so the server has it”.
+3. Changing `AmmoVisuals.Spent` without the event `SpentCasingSystem` needs when despawn matters.
 
 ## Related skills
 
-- `ss14-ui-hud` — BUI, XAML, EUI
-- `ss14-surveillance` — SurveillanceCameraSystem vs nadzor eye
-- `ss14-ipc-borg-modules` — FishIpcModuleHost maxModules:4 vs BorgModule
-- `ss14-alerts` — mob alerts vs station alert levels
+- `ss14-ui-hud` — BUI / CRT
+- `ss14-surveillance` — camera view ≠ overlays
+- `ss14-ipc-borg-modules` — module RSI states
+- `ss14-alerts` — HUD icons ≠ world overlays
+- `ss14-weapons-guns` — spent visuals
+- `ss14-skill-router` — symptom → skill map
+- `ss14-anti-hallucination` — CRT ≠ bloom
+
+## Notes for agents
+
+- RSI validation workflows fail PRs with bad RSI metadata — run local checks before claiming sprite-only fixes.
+- Thermal/night vision overlays are client; do not network overlay class names.
+- Cross-link `ss14-examine` for visor examine text vs world overlays.
 
 ## Antipatterns
 
-- Editing `LightingOverlaySystem` in place. Fish already has `LightingOverlaySystem.Disabled.cs`.
-- Putting a world overlay in shared code so it "works on the server".
-- Changing `AmmoVisuals.Spent` without the `SpentAmmoChangedEvent` that `SpentCasingSystem` listens to. The visual and the despawn are different subscribers.
+- Screenshot-based integration assertions for bloom.
+- Mixing CRT scanlines into `FishBloomOverlay`.
+
+## Cross-checks
+
+- Route via `ss14-skill-router` when the symptom is ambiguous.
+- Refuse invented APIs with `ss14-anti-hallucination`.
+- Prefer `PopupEntity` over obsolete `PopupClient` in fail paths.

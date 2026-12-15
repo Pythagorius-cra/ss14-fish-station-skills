@@ -80,6 +80,9 @@ Predicted spawning uses the engine's predicted-spawn path and is rolled back by 
 
 ## Related skills
 
+- `ss14-skill-evals` — scenarios to verify an agent picked the right skill
+- `ss14-anti-hallucination` — known false claims agents must not invent
+- `ss14-skill-router` — symptom → skill entry map
 - `ss14-netcode-system` — AutoNetworkedField, Dirty
 - `ss14-pvs-system` — PvsSystem, ExpandPvsEvent, AddForceSend
 - `ss14-audio-system` — PlayPvs / PlayPredicted / PlayGlobal, nadzor.ogg

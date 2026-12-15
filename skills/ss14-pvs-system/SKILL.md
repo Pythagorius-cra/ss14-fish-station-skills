@@ -7,31 +7,28 @@ lifecycle: active
 
 # PVS
 
-PVS is the server filter that decides which entities a session receives. The implementation is in RobustToolbox, not in `Content.*`. Fish Station pins the submodule. At the commit checked for this skill (`36905986f6809420dbc78168fc494f91723d356b` in `.gitmodules`), the types are:
+PVS is the server filter that decides which entities a session receives. Implementation is in RobustToolbox (submodule pin), not `Content.*`. Content code should prefer normal transforms; use force-send overrides sparingly.
 
-- `Robust.Server/GameStates/PvsSystem.cs`, `internal sealed partial class PvsSystem`
-- `PvsSystem.Chunks.cs`, `PvsSystem.Overrides.cs`, `PvsSystem.Leave.cs`, `PvsSystem.Send.cs`, `PvsSystem.ToSendSet.cs`, and the other `PvsSystem.*.cs` partials next to them
-- `PvsChunk.cs`
-- `PvsOverrideSystem.cs`
+## Source of truth
 
-`PvsSystem.ChunkSize` is `ChunkEntitySystem.ChunkSize`. `GetChunkIndices` divides coordinates by that size and floors them. This skill does not record a numeric chunk size because the constant lives on `ChunkEntitySystem`, which was not re-read here. Do not hardcode `8` in new code. Use `PvsSystem.ChunkSize`.
+| Path | Role |
+| --- | --- |
+| `Robust.Server/GameStates/PvsSystem.cs` | Core PVS (`internal sealed partial`) |
+| `PvsSystem.Chunks.cs` / `.Overrides.cs` / `.Leave.cs` / `.Send.cs` / `.ToSendSet.cs` | Partials |
+| `PvsChunk.cs` | Chunk data |
+| `PvsOverrideSystem.cs` | Force-send / session overrides |
+| Fish `.gitmodules` Robust commit | Pin for API truth |
+| Content consumers (e.g. cuff `Filter.Pvs`) | Recipient filters ≠ overrides |
 
-`PvsSystem.DirtyBufferSize` is `20`.
+At the commit recorded for this skill (`36905986f6809420dbc78168fc494f91723d356b` in `.gitmodules`), types above apply. Re-read the pin before inventing new PVS APIs.
 
-## ExpandPvsEvent
+## Public API
 
-`PvsSystem.cs` defines `ExpandPvsEvent(ICommonSession session, int mask)`. The comment on the mask says it also affects global and session overrides from `PvsOverrideSystem` for that expand. Subscribe if a station-wide event must pull extra entities into one session for one send. Do not add those entities to a permanent override if the expand is temporary.
+`PvsSystem.ChunkSize` equals `ChunkEntitySystem.ChunkSize` — do not hardcode `8`; use `PvsSystem.ChunkSize`. `PvsSystem.DirtyBufferSize` is `20`. `GetChunkIndices` divides coordinates by chunk size and floors.
 
-## Overrides
+`ExpandPvsEvent(ICommonSession session, int mask)` — mask also affects global/session overrides from `PvsOverrideSystem` for that expand. Subscribe for temporary extra entities; do not convert temporary expands into permanent overrides.
 
-`PvsOverrideSystem` keeps:
-
-- `GlobalOverride`
-- `ForceSend`
-- `SessionOverrides`
-- `SessionForceSend`
-
-Public methods on that type:
+`PvsOverrideSystem` sets: `GlobalOverride`, `ForceSend`, `SessionOverrides`, `SessionForceSend`.
 
 ```csharp
 public void AddForceSend(EntityUid uid)
@@ -40,28 +37,36 @@ public void AddForceSend(EntityUid uid, ICommonSession session)
 public void RemoveForceSend(EntityUid uid, ICommonSession session)
 ```
 
-The debug command registered in `Initialize` is `pvs_override_info`.
+Debug command: `pvs_override_info`. Maps/grids hook `MapCreatedEvent` / `MapRemovedEvent` / `GridInitializeEvent` / `GridRemovalEvent`. Deleting an entity removes it from override sets.
 
-Maps and grids are hooked: `MapCreatedEvent`, `MapRemovedEvent`, `GridInitializeEvent`, `GridRemovalEvent`. Deleting an entity removes it from the override sets.
+## Fish-specific notes
 
-ObrNadzor does not use `AddForceSend` for the eye. It moves the operator's eye with the mover relay (`SetEye` / `RemoveRelay` in the observe partial). The operator sees what the eye's PVS sees. Forcing the whole station into one session would defeat PVS and is not what that PR did.
+ObrNadzor does **not** use `AddForceSend` for the eye — it moves the operator eye with mover relay (`SetEye` / `RemoveRelay`). The operator sees what the eye's PVS sees. Forcing the whole station into one session defeats PVS and is not what that PR did (`ss14-obr-nadzor`). `Filter.Pvs(target, entityManager: EntityManager)` (e.g. cuff uncuff popups) is a recipient set, not an override registration. Performance Guardian nearby-player range is `pg.nearby_player_range` on `FishCCVars` — related to diagnosis, not a PVS API.
 
-## What content should do
+## MUST
 
-- Prefer a normal parent and a normal transform. An entity on a grid near the player is in PVS without an override.
-- Use `AddForceSend` for an entity that must arrive even when it is far, such as a singleton the client UI is already subscribed to. Remove it when the UI closes.
-- `Filter.Pvs(target, entityManager: EntityManager)` is how `SharedCuffableSystem` picks bystanders for the uncuff popup. That filter is the recipient set, not a way to register an override.
+1. Prefer normal parent/transform so nearby grid entities enter PVS naturally.
+2. Use `AddForceSend` only for entities that must arrive when far; `RemoveForceSend` when the UI/session ends.
+3. Re-read the Robust pin before documenting numeric chunk sizes or new methods.
+
+## MUST NOT
+
+1. Calling `AddForceSend` on every mob on an expedition map.
+2. Leaving session force-send after `EndSession`.
+3. Copying `PvsSystem` into `Content.Server/_Fish` — partials are `internal` to the engine assembly.
 
 ## Related skills
 
-- `ss14-netcode-system` — AutoNetworkedField, Dirty
-- `ss14-obr-nadzor` — oversight console hub (#627)
-- `ss14-surveillance` — SurveillanceCameraSystem vs nadzor eye
-- `ss14-prediction-system` — IGameTiming, obsolete popups, predicted side effects
+- `ss14-netcode-system` — `Dirty` / networked fields
+- `ss14-obr-nadzor` — eye relay vs force-send
+- `ss14-surveillance` — camera viewers
+- `ss14-prediction-system` — client visibility limits
+- `ss14-cvars-system` — `pg.*` vs networking
+- `ss14-skill-router` — symptom → skill map
+- `ss14-anti-hallucination` — do not invent PVS APIs
 
 ## Antipatterns
 
-- Calling `AddForceSend` on every mob on an expedition map. `ExpeditionMobSystem` only scales HTN vision radii.
-- Leaving a session force-send in place after `EndSession`.
-- Assuming the client can query an entity that left PVS. The client deletes its local copy. A do-after on that entity is the server's.
-- Copying `PvsSystem` into `Content.Server/_Fish`. The partials are `internal` to the engine assembly.
+- Assuming the client can query an entity that left PVS (local copy deleted).
+- Using force-send as a substitute for parenting an eye correctly.
+- Hardcoding chunk size `8` in content code.

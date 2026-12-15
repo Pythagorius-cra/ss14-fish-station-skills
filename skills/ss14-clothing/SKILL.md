@@ -7,27 +7,82 @@ lifecycle: active
 
 # Clothing and inventory
 
-`Content.Shared/Inventory/InventorySystem.cs` is the slot API. Server and client subclasses are `Content.Server/Inventory/ServerInventorySystem.cs` and `Content.Client/Inventory/ClientInventorySystem.cs`. Loadouts place items into these slots. See `ss14-loadouts-system`.
+Clothing equip flows through `ClothingSystem` and `InventorySystem` (equip partial). Loadout gear helpers live on `LoadoutSystem` under clothing. Fish visors affect examine (`ss14-examine`). Role loadouts: `ss14-loadouts-system`.
 
-`AccessReaderSystem.FindAccessItemsInventory` searches equipped items. An ID in a backpack is not the same search as an ID in the ID slot. Use the access system rather than scanning slots in clothing code.
+## Source of truth
 
-Fish visors: `Content.Client/_Fish/Clothing/VisorOverlay.cs`, `VisorOverlaySystem.cs`, and `Content.Shared/_Fish/Clothing/VisorExamineSystem.cs`. Examine text for a visor goes through the examine system. The overlay is client-only.
+| Path | Role |
+| --- | --- |
+| `Content.Shared/Clothing/EntitySystems/ClothingSystem.cs` | Clothing visuals / slots |
+| `Content.Shared/Inventory/InventorySystem.Equip.cs` | TryEquip / TryUnequip |
+| `Content.Shared/Inventory/InventorySystem.cs` | Inventory root |
+| `Content.Shared/Inventory/InventorySystem.Slots.cs` | Slot helpers |
+| `Content.Shared/Inventory/InventorySystem.Relay.cs` | Inventory relay |
+| `Content.Shared/Clothing/LoadoutSystem.cs` | Gear equip helpers |
+| `Content.Shared/Clothing/ClothingSpeedModifierSystem.cs` | Speed modifiers |
+| `Content.Shared/Clothing/MagbootsSystem.cs` | Magboots |
+| `Content.Shared/Clothing/EntitySystems/FactionClothingSystem.cs` | Faction clothing |
+| `Content.Shared/Clothing/EntitySystems/AntiGravityClothingSystem.cs` | Anti-gravity clothing |
+| `Content.Shared/Clothing/Components/LoadoutComponent.cs` | Loadout component |
 
-Kitsune tails in hardsuits were PR #317. That change is a sprite layer on the suit, not a new species field. Look at the kitsune clothing prototype before adding a second tail component.
+## Public API
 
-`UnremoveableComponent` on a suit blocks `CanHandOff`. Equip and unequip still use inventory. Do not mark a normal jumpsuit unremoveable to keep a loadout from being dropped.
+From `ClothingSystem`:
 
-Tests: `Content.IntegrationTests/Tests/_Fish/Clothing/ClothingMedalsTest.cs`.
+```csharp
+public bool IsEquipped(Entity<ClothingComponent?> item)
+public void SetEquippedPrefix(EntityUid uid, string? prefix, ClothingComponent? clothing = null)
+public void SetSlots(EntityUid uid, SlotFlags slots, ClothingComponent? clothing = null)
+public void CopyVisuals(EntityUid uid, ClothingComponent otherClothing, ClothingComponent? clothing = null)
+public void SetVisuals(EntityUid uid, string rsiPath, ClothingComponent? clothing = null)
+public void SetLayerColor(ClothingComponent clothing, string slot, string mapKey, Color? color)
+public void SetLayerState(ClothingComponent clothing, string slot, string mapKey, string state)
+public void SetStripDelay(Entity<ClothingComponent> clothing, TimeSpan newDelay)
+```
+
+From `InventorySystem` equip partial:
+
+```csharp
+public bool TryEquip(/* overloads: uid/item/slot or actor/target/item/slot */)
+public bool CanAccess(EntityUid actor, EntityUid target, EntityUid itemUid)
+public bool CanEquip(/* overloads with out reason */)
+public bool TryUnequip(/* overloads */)
+public bool CanUnequip(/* overloads with out reason */)
+public bool TryGetSlotEntity(EntityUid uid, string slot, out EntityUid? entityUid, /* ... */)
+public void TriggerHandContactInteraction(EntityUid uid)
+```
+
+`LoadoutSystem` exposes job/profile gear helpers used at spawn (see that file + `ss14-loadouts-system`). `MagbootsSystem` includes `UpdateMagbootEffects`.
+
+## Fish-specific notes
+
+Do not grant open `#683` IPC role modules as if merged. Visor overlays that change examine text belong with examine systems, not by parenting sprites under the eye slot. Anti-gravity clothing raises `IsWeightlessEvent` (`ss14-gravity`).
+
+## MUST
+
+1. Equip/unequip through `TryEquip` / `TryUnequip` / clothing setters — not by parenting sprites.
+2. Keep slot constraints and magboot updates on the clothing/inventory systems.
+3. Respect `CanEquip` failure reasons (locale strings) for player feedback via `PopupEntity`.
+
+## MUST NOT
+
+1. Granting `#683` IPC role modules as if merged.
+2. Skipping locale for clothing names.
+3. Duplicating slot checks in a one-off verb when `CanEquip` already exists.
 
 ## Related skills
 
-- `ss14-storage` — storage insert vs hands / modules
-- `ss14-species` — SpeciesPrototype, IPC respirator
-- `ss14-loadouts-system` — roleLoadout; #683 IPC grants not merged
-- `ss14-ipc-borg-modules` — FishIpcModuleHost maxModules:4 vs BorgModule
+- `ss14-storage` — bags / storage slots
+- `ss14-species` — species clothing restrictions
+- `ss14-loadouts-system` — role loadout prototypes
+- `ss14-ipc-borg-modules` — modules vs clothing
+- `ss14-gravity` — anti-gravity clothing
+- `ss14-examine` — visor examine
+- `ss14-skill-router` — symptom → skill map
+- `ss14-anti-hallucination` — open PR claims
 
 ## Antipatterns
 
-- Spawning a loadout item into the hand and into the slot. `startingGear` plus `roleLoadout` duplicates gear. The loadout skill says hidden roles keep `startingGear` and visible roles should not list the same required item in both.
-- Drawing a visor overlay from `Content.Server`. The server sends the component. `VisorOverlaySystem` is the client.
-- Using `FishIpcModuleMeson` as a glasses prototype. The meson module is a chassis module whose description says it protects eyes from welding and does not show walls or block flashes.
+- Duplicating inventory slot checks in a one-off verb.
+- Ignoring species restrictions on clothing.
+- Force-equipping with `force: true` in gameplay without an admin/debug reason.

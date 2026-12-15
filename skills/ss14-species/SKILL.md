@@ -7,50 +7,66 @@ lifecycle: active
 
 # Species
 
-`Content.Shared/Humanoid/Prototypes/SpeciesPrototype.cs` is the prototype. Required data:
+`SpeciesPrototype` defines playable species. `roundStart` controls character editor visibility; `ExcludeFromRandomSpecies` (Fish) blocks random/ghost/antag humanoid picks. Doll prototype ≠ mob prototype. Kitsune transform is a Fish ability system, not `PolymorphSystem`.
 
-- `name`
-- `roundStart`
-- `prototype` (`EntProtoId` of the mob)
-- `dollPrototype`
-- `skinColoration`
+## Source of truth
 
-Optional: `descriptor` (default `"humanoid"`), `defaultSkinTone`, `defaultHumanSkinTone` (default `20`), `maleFirstNames` (default `NamesFirstMale`), `femaleFirstNames` (default `NamesFirstFemale`). Sunrise moved last names into a partial. The base file's single `LastNames` field is commented out between `Sunrise edit start` and `Sunrise edit end`. Do not restore that field in the base file.
+| Path | Role |
+| --- | --- |
+| `Content.Shared/Humanoid/Prototypes/SpeciesPrototype.cs` | Base species proto |
+| `Content.Shared/_Fish/Ipc/SpeciesPrototype.Fish.cs` | `ExcludeFromRandomSpecies` |
+| `Content.Shared/_Sunrise/Humanoid/SpeciesPrototype.Sunrise.cs` | Sunrise last-name partial |
+| `Resources/Prototypes/_Fish/Ipc/ipc.yml` | IPC mob |
+| `Content.Shared/_Fish/Humanoid/FishRandomHumanoidRestrictions.cs` | Random restrictions |
+| `Content.Shared/_Fish/Antag/SharedFishAntagRulesSystem.cs` | Antag species rules |
+| `Content.Server/_Fish/Kitsune/KitsuneTransformSystem.cs` | Kitsune transform |
+| `Content.Server/_Fish/PlanetWar/` | Planet-war species **rules** |
+| `Content.Shared/Preferences/Loadouts/Effects/SpeciesLoadoutEffect.cs` | Loadout gate |
+| `Content.Shared/Roles/JobRequirement/SpeciesRequirement.cs` | Job requirement |
 
-`roundStart` is whether the species appears in the character editor. It is not the same as `ExcludeFromRandomSpecies`.
+## Public API
 
-## Fish partial
+`SpeciesPrototype` required data fields: `name`, `roundStart`, `prototype` (`EntProtoId` mob), `dollPrototype`, `skinColoration`. Optional: `descriptor` (default `"humanoid"`), `defaultSkinTone`, `defaultHumanSkinTone` (default `20`), `maleFirstNames` / `femaleFirstNames` (defaults `NamesFirstMale` / `NamesFirstFemale`). Sunrise moved last names into a partial — base `LastNames` is commented between Sunrise edit markers; do not restore it in the base file.
 
-`Content.Shared/_Fish/Ipc/SpeciesPrototype.Fish.cs` adds:
+Fish partial:
 
 ```csharp
 [DataField]
 public bool ExcludeFromRandomSpecies { get; private set; }
 ```
 
-The comment says this blocks `RandomSpecies` and ghost-role or antag spawns. Set it on IPC if random humanoid code is handing out IPC bodies. Do not also remove `roundStart` unless IPC should leave the editor.
+Loadout/job gates use `SpeciesLoadoutEffect` and `SpeciesRequirement` (plus server `SpeciesRequirementSystem`). Store buyer gates: `BuyerSpeciesCondition`.
 
-The IPC mob YAML is `Resources/Prototypes/_Fish/Ipc/ipc.yml`. Battery, module host, and the zeroed respirator are documented in `ss14-ipc-borg-modules`. `Content.Shared/_Fish/Humanoid/FishRandomHumanoidRestrictions.cs` and `RandomHumanoidSettingsPrototype.Fish.cs` are the random-spawn restrictions. Antag profile loading has `Content.Shared/_Fish/Antag/SharedFishAntagRulesSystem.cs`.
+## Fish-specific notes
 
-## Other Fish species code that is on master
+Set `ExcludeFromRandomSpecies` on IPC if random humanoid code hands out IPC bodies — do not also clear `roundStart` unless IPC should leave the editor. Kitsune: four-minute fox transform so the player is not ejected — read `KitsuneTransformSystem` before changing duration. PR #317 = kitsune tails in EVA (clothing/sprite), not `SpeciesPrototype`. Planet-war species logic is game rules (`ss14-game-rules`), not `roundStart`. PR #581 closed without merge. Do not claim open `#681`/`#683` as merged species/loadout work.
 
-Kitsune is `Content.Server/_Fish/Kitsune/KitsuneTransformSystem.cs`, `KitsuneFireSystem.cs`, and `KitsuneFoxLightsSystem.cs`, with shared events in `Content.Shared/_Fish/Kitsune/`. Changelog entries describe a four-minute fox transform so the player is not ejected. Read the transform system before changing the duration. Do not invent a second timer.
+## MUST
 
-PR #317 made kitsune tails visible in EVA and hardsuits. That is a clothing/sprite change, not `SpeciesPrototype`.
+1. Distinguish `roundStart` (editor) from `ExcludeFromRandomSpecies` (random/antag).
+2. Spawn the mob via species `prototype`, appearance via doll/`HumanoidCharacterProfile` (`ss14-preferences`).
+3. Keep IPC asphyxiation zeroed via respirator immunity — do not add lungs by clearing immunity.
 
-Planet-war species rules are `Content.Server/_Fish/PlanetWar/`. They are game rules, not `roundStart` flags. PR #581 (free species plus a Discord bug batch) was closed without merge.
+## MUST NOT
+
+1. Using `ExcludeFromRandomSpecies` as the editor flag.
+2. Copying Sunrise last-name comments back into a required base `LastNames` field.
+3. Documenting kitsune as `PolymorphSystem`.
 
 ## Related skills
 
-- `ss14-ipc-borg-modules` — FishIpcModuleHost maxModules:4 vs BorgModule
-- `ss14-medical` — health analyzer, IPC welding heal
-- `ss14-body` — BodySystem, surgery organs
-- `ss14-preferences` — HumanoidCharacterProfile
-- `ss14-loadouts-system` — roleLoadout; #683 IPC grants not merged
+- `ss14-ipc-borg-modules` — IPC battery / modules / respirator
+- `ss14-medical` — analyzer / welding heal
+- `ss14-body` — body graphs
+- `ss14-preferences` — profiles
+- `ss14-loadouts-system` — species loadout effects; #683 not merged
+- `ss14-polymorph` — ≠ kitsune
+- `ss14-game-rules` — planet war / antag
+- `ss14-skill-router` — symptom → skill map
+- `ss14-anti-hallucination` — open PR / IPC myths
 
 ## Antipatterns
 
-- Spawning `prototype` from the species proto with `SpawnEntity` and skipping humanoid appearance. The doll and the mob are different ids (`DollPrototype` versus `Prototype`).
-- Using `ExcludeFromRandomSpecies` as the editor flag. Editors read `roundStart`.
-- Copying the Sunrise last-name comment back into a required `LastNames` field.
+- Spawning `prototype` and skipping humanoid appearance (doll vs mob ids).
 - Giving IPC a lung by clearing `RespiratorImmunity`.
+- Banning antags with `ExcludeFromRandomSpecies` instead of antag prototypes / `SharedFishAntagRulesSystem`.

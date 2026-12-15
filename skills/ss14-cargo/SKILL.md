@@ -7,28 +7,86 @@ lifecycle: active
 
 # Cargo
 
-`Content.Server/Cargo/Systems/CargoSystem.cs` is partial:
+Cargo funds, orders, bounties, and telepads are `CargoSystem` partials. Shared bank APIs live on `SharedCargoSystem`. Shuttle FTL for cargo is still `ss14-shuttles`. Pricing is `PricingSystem` / `PriceGunSystem`.
 
-- `CargoSystem.Funds.cs`
-- `CargoSystem.Bounty.cs`
-- `CargoSystem.Telepad.cs`
+## Source of truth
 
-Call the partial that owns the account. Do not spawn a crate in `Funds` and also charge the account in the telepad partial.
+| Path | Role |
+| --- | --- |
+| `Content.Server/Cargo/Systems/CargoSystem.cs` | Server partial root |
+| `Content.Server/Cargo/Systems/CargoSystem.Orders.cs` | Orders / approve |
+| `Content.Server/Cargo/Systems/CargoSystem.Bounty.cs` | Bounties |
+| `Content.Server/Cargo/Systems/CargoSystem.Funds.cs` | Funds init |
+| `Content.Server/Cargo/Systems/CargoSystem.Telepad.cs` | Telepad |
+| `Content.Server/Cargo/Systems/CargoSystem.TradeStation.cs` | Trade station / sold |
+| `Content.Shared/Cargo/SharedCargoSystem.cs` | Bank accounts |
+| `Content.Server/Cargo/Systems/PricingSystem.cs` | Entity/grid pricing |
+| `Content.Server/Cargo/Systems/PriceGunSystem.cs` | Price gun |
+| `Content.Shared/Cargo/Components/CargoOrderConsoleComponent.cs` | Order console |
+| `Content.Shared/CCVar/CCVars.Cargo.cs` | Cargo CVars |
 
-Fish central supply is separate: `Content.Server/_Fish/CentCommSupply/CentCommSupplyConsoleSystem.cs`, `Content.Shared/_Fish/CentCommSupply/CentCommSupplyConsoleComponent.cs`, `CentCommSupplyUi.cs`, and `CentCommSupplyProductPrototype.cs`. The client window is `Content.Client/_Fish/CentCommSupply/CentCommSupplyWindow.xaml` with order and product rows. The test is `Content.IntegrationTests/Tests/_Fish/CentCommSupply/CentCommSupplyTest.cs`.
+## Public API
 
-Obr call cryo versus shuttle is `ObrCallSystem`, not cargo. A supply order should not dock a shuttle.
+From `SharedCargoSystem`:
 
-PR #394 and #384 adjusted ERT console prices. Those consoles are the call consoles, not `CargoSystem.Funds`. Read `ObrCallSystem` before changing an ERT price in the cargo account.
+```csharp
+public int GetBalanceFromAccount(Entity<StationBankAccountComponent?> station, ProtoId<CargoAccountPrototype> account)
+public Dictionary<ProtoId<CargoAccountPrototype>, double> CreateAccountDistribution(Entity<StationBankAccountComponent> stationBank)
+public bool TryGetAccount(Entity<StationBankAccountComponent?> station, ProtoId<CargoAccountPrototype> accountPrototypeId, out int money)
+public IReadOnlyDictionary<ProtoId<CargoAccountPrototype>, int> GetAccounts(Entity<StationBankAccountComponent?> station)
+public bool TryAdjustBankAccount(/* station, account, amount, ... */)
+public bool TrySetBankAccount(/* ... */)
+public void UpdateBankAccount(/* overloads */)
+```
+
+From `CargoSystem` orders/bounty partials (selected):
+
+```csharp
+public int GetOutstandingOrderCount(Entity<StationCargoOrderDatabaseComponent> station, ProtoId<CargoAccountPrototype> account)
+public bool AddAndApproveOrder(/* ... */)
+public void RemoveOrder(EntityUid dbUid, ProtoId<CargoAccountPrototype> account, int index, StationCargoOrderDatabaseComponent orderDB)
+public void ClearOrders(StationCargoOrderDatabaseComponent component)
+public List<ProtoId<CargoProductPrototype>> GetAvailableProducts(Entity<CargoOrderConsoleComponent> ent)
+public void FillBountyDatabase(EntityUid uid, StationCargoBountyDatabaseComponent? component = null)
+public void RerollBountyDatabase(Entity<StationCargoBountyDatabaseComponent?> entity)
+public bool IsBountyComplete(/* many overloads */)
+public bool TryAddBounty(/* overloads */)
+public bool TryRemoveBounty(/* overloads */)
+public bool TryGetBountyFromId(/* ... */)
+public void UpdateBountyConsoles()
+public void SetupBountyLabel(/* ... */)
+```
+
+`PricingSystem`: `GetPrice`, `GetEstimatedPrice`, `GetLatheRecipePrice`, `AppraiseGrid`. Sold event: `EntitySoldEvent`.
+
+## Fish-specific notes
+
+Fish CentComm / Obr supply consoles use access prototypes under `_Fish` computers (`ss14-access`, `ss14-obr-nadzor`). Do not mix criminal-records status with cargo account ids.
+
+## MUST
+
+1. Change orders/bounties/funds through `CargoSystem` / `SharedCargoSystem` APIs.
+2. Price sellables with `PricingSystem`, not hardcoded crate values in the order console.
+3. Keep telepad delivery debugging on the telepad partial.
+
+## MUST NOT
+
+1. Spawning ordered crates by map edit mid-round without the order pipeline.
+2. Mixing cargo console access with criminal records.
+3. Client-authoritative bank adjustments.
 
 ## Related skills
 
-- `ss14-lathe` — SharedLatheSystem.CanProduce
-- `ss14-access` — AccessReaderSystem.IsAllowed
-- `ss14-shuttles` — CanFTL, docking, ObrCallSystem
+- `ss14-lathe` — recipe pricing / manufacturing
+- `ss14-access` — `AccessReaderSystem.IsAllowed`
+- `ss14-shuttles` — cargo shuttle FTL
+- `ss14-obr-nadzor` — CentComm supply / oversight consoles
+- `ss14-skill-router` — symptom → skill map
+- `ss14-anti-hallucination` — do not invent cargo APIs
 
 ## Antipatterns
 
-- Paying a CentComm product with the station cargo account. `CentCommSupplyProductPrototype` is the Fish catalog.
-- Approving an order on the client. `CentCommSupplyConsoleSystem` is the server system. The BUI sends a message.
-- Using `QueueExplosion` as a failed-delivery effect inside cargo. That is not what the telepad partial does.
+- Client-authoritative funds.
+- Ignoring telepad partial when debugging delivery.
+- Calling `TryAdjustBankAccount` without the station bank entity.
+- Using `PopupClient` on consoles; prefer `PopupEntity`.

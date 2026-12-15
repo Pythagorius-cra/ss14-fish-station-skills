@@ -34,7 +34,28 @@ var seconds = _cfg.GetCVar(FishCVars.CasingDespawnSeconds);
 | `AghostUnrestrictOnLocalhost` | `fish.aghost_unrestrict_on_localhost` | `false` | `SERVERONLY \| ARCHIVE` |
 | `CasingDespawnSeconds` | `fish.casing_despawn_seconds` | `60f` | `SERVERONLY` |
 
-Performance Guardian CVars are a second partial, `Content.Shared/_Fish/PerformanceGuardian/FishCCVars.PerformanceGuardian.cs`, not more fields in the list above. Read that file before adding a `fish.pg_*` name.
+Performance Guardian CVars are a **separate** `[CVarDefs]` class, not a partial of `FishCVars`:
+
+- `Content.Shared/_Fish/PerformanceGuardian/FishCCVars.cs` (empty shell, namespace `Content.Shared._Fish.PerformanceGuardian`)
+- `FishCCVars.PerformanceGuardian.cs` — the fields
+
+Config names use the `pg.` prefix (not `fish.pg_*`):
+
+| Field | Config name | Default | Flags |
+| --- | --- | --- | --- |
+| `PgEnabled` | `pg.enabled` | `true` | `SERVERONLY \| ARCHIVE` |
+| `PgSampleIntervalSeconds` | `pg.sample_interval_seconds` | `2.0f` | `SERVERONLY \| ARCHIVE` |
+| `PgIncidentPressureThreshold` | `pg.incident_pressure_threshold` | `1.55f` | `SERVERONLY \| ARCHIVE` |
+| `PgIncidentAtmosSpike` | `pg.incident_atmos_spike` | `2.2f` | `SERVERONLY \| ARCHIVE` |
+| `PgIncidentPhysicsSpike` | `pg.incident_physics_spike` | `2.2f` | `SERVERONLY \| ARCHIVE` |
+| `PgConfirmationsRequired` | `pg.confirmations_required` | `3` | `SERVERONLY \| ARCHIVE` |
+| `PgWarmupSamples` | `pg.warmup_samples` | `12` | `SERVERONLY \| ARCHIVE` |
+| `PgNearbyPlayerRange` | `pg.nearby_player_range` | `16f` | `SERVERONLY \| ARCHIVE` |
+| `PgTopEntityLimit` | `pg.top_entity_limit` | `8` | `SERVERONLY \| ARCHIVE` |
+| `PgDiagnoseBudgetMs` | `pg.diagnose_budget_ms` | `3.0f` | `SERVERONLY \| ARCHIVE` |
+| `PgUiRefreshSeconds` | `pg.ui_refresh_seconds` | `2.0f` | `REPLICATED \| ARCHIVE` |
+
+Read with `_cfg.GetCVar(FishCCVars.PgEnabled)` (correct namespace import). Do not add guardian knobs to `Content.Shared/_Fish/CCVars/FishCVars.cs`.
 
 ## Flag choice
 
@@ -54,6 +75,8 @@ Performance Guardian CVars are a second partial, `Content.Shared/_Fish/Performan
 - `ss14-bugfix-patterns` — merged #687/#686/#654/#694 fix shapes
 - `ss14-achievements` — prototypes, CVars, AchievementSystem
 - `ss14-admin` — admin flags, aghost CVars
+- `ss14-performance-guardian` — PgLoadClassifier, admin window, `pg.*` CVars
+- `ss14-anti-hallucination` — known false claims agents must not invent
 
 ## Antipatterns
 
@@ -61,3 +84,4 @@ Performance Guardian CVars are a second partial, `Content.Shared/_Fish/Performan
 - Changing the CVar and expecting casings that already have `SpentCasingComponent` to pick up the new lifetime. The value is copied at `AddComp`.
 - Putting player-facing text in a CVar and skipping FTL. `EorgPopupMessage` is an admin string, not a prototype name.
 - Registering the same config name twice. `CVarDef.Create` names are global.
+- Naming guardian CVars `fish.pg_*` or stuffing them into `FishCVars`. Use `FishCCVars` / `pg.*`.

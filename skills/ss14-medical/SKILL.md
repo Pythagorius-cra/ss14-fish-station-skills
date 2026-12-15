@@ -7,7 +7,29 @@ lifecycle: active
 
 # Medical
 
-Damage storage is `DamageableComponent`. The write API is `Content.Shared/Damage/Systems/DamageableSystem.API.cs`. Healing is negative damage through the same methods. `TryChangeDamage` returns whether `newDamage` is non-empty. `ChangeDamage` returns the specifier that was actually applied after resistances.
+Damage storage is `DamageableComponent`. Healing is negative damage through `DamageableSystem` APIs. Scanners report; they do not heal. Surgery is Starlight with Fish UI partials. IPC mechanical repair uses welding flags — not brute medkits.
+
+## Source of truth
+
+| Path | Role |
+| --- | --- |
+| `Content.Shared/Damage/Systems/DamageableSystem.API.cs` | `TryChangeDamage` / `ChangeDamage` |
+| `Content.Server/Medical/HealthAnalyzerSystem.cs` | Scanner base |
+| `Content.Server/_Fish/Ipc/HealthAnalyzerSystem.Fish.cs` | Fish IPC analyzer |
+| `Content.Server/_Fish/HealthAnalyzer/HealthAnalyzerSystem.Reagents.cs` | Reagent pane |
+| `Content.Shared/_Fish/Ipc/HealingSystem.Ipc.cs` | IPC healing |
+| `Content.Client/_Fish/HealthAnalyzer/UI/FishHealthAnalyzerControl.xaml` | Fish UI |
+| `Content.Server/_Starlight/Medical/Surgery/SurgerySystem.cs` | Surgery |
+| `SurgerySystem.Steps.cs` / `OrganSystem.cs` | Steps / organs |
+| `Content.Shared/_Starlight/Medical/Surgery/SharedSurgerySystem.NuBody.cs` | Shared surgery |
+| `Content.Client/_Fish/Medical/Surgery/FishSurgeryWindow.xaml` | Fish surgery UI |
+| `Content.Server/Medical/DefibrillatorSystem.cs` | Defib |
+| `Content.Server/Medical/CryoPodSystem.cs` | Cryo |
+| `Resources/Prototypes/_Fish/Ipc/Damage/modifier_sets.yml` | `FishIpcEmpScreen` |
+
+## Public API
+
+Damage (shared API file):
 
 ```csharp
 public bool TryChangeDamage(
@@ -20,50 +42,47 @@ public bool TryChangeDamage(
     bool ignoreVariance = false)
 ```
 
-`interruptsDoAfters` defaults to true. A heal-over-time that must not cancel surgery or cuff breakout passes `false`. `ignoreVariance` is a Sunrise parameter. `ChangeDamage` also takes `armorPenetration` and `canHeal` from Starlight. Do not drop those parameters when you add an overload. Call the existing method.
+`TryChangeDamage` returns whether `newDamage` is non-empty. `ChangeDamage` returns the specifier actually applied after resistances (also takes Starlight `armorPenetration` / `canHeal` — do not drop those when adding overloads). `SetDamageModifierSetId` points at a `DamageModifierSetPrototype`.
 
-`SetDamageModifierSetId` points the entity at a `DamageModifierSetPrototype`. IPC EMP screen data includes the set `FishIpcEmpScreen` in `Resources/Prototypes/_Fish/Ipc/Damage/modifier_sets.yml`.
+From `HealthAnalyzerSystem`:
 
-## Analyzer
+```csharp
+public void UpdateScannedUser(EntityUid healthAnalyzer, EntityUid target, bool scanMode)
+public HealthAnalyzerUiState GetHealthAnalyzerUiState(EntityUid? target)
+```
 
-`Content.Server/Medical/HealthAnalyzerSystem.cs` is the base scanner. Fish partials:
+## Fish-specific notes
 
-- `Content.Server/_Fish/Ipc/HealthAnalyzerSystem.Fish.cs`
-- `Content.Server/_Fish/HealthAnalyzer/HealthAnalyzerSystem.Reagents.cs`
-- `Content.Shared/_Fish/Ipc/HealingSystem.Ipc.cs`
+IPC does not breathe: `ipc.yml` keeps `Respirator` for gear resolution, zeroes asphyxiation damage/recovery, uses `RespiratorImmunity`. `FishWeldingHealable` is mechanical repair (weld brute-like / cable burns per `ipc.yml` comment) — not `HealingSystem` on a medkit. Analyzer tests: `FishHealthAnalyzerTreatmentUiTest`. Surgery tests: `FishSurgeryRegressionTest`, `FishSurgeryWindowTest`. Cancel surgery step do-afters by id (`ss14-doafter-system`).
 
-The client window is `Content.Client/_Fish/HealthAnalyzer/UI/FishHealthAnalyzerControl.xaml` plus `FishHealthAnalyzerControl.Treatment.cs`, `Comparison.cs`, and `Medication.cs`. The test is `Content.IntegrationTests/Tests/_Fish/HealthAnalyzer/FishHealthAnalyzerTreatmentUiTest.cs`.
+## MUST
 
-IPC does not breathe. `ipc.yml` keeps `Respirator` because `BaseSpeciesMob` resolves it when gear is equipped, and sets asphyxiation damage and recovery to `0` with `RespiratorImmunity`. A medical UI that lists asphyxiation on an IPC is reading that component, not a lung.
+1. Heal via `TryChangeDamage` / `ChangeDamage` with negative damage; pass `interruptsDoAfters: false` when HoT must not cancel surgery/cuffs.
+2. Keep scanner systems reporting-only.
+3. Edit Fish surgery UI under `Content.Client/_Fish/Medical/Surgery`, not Starlight step files for window bugs.
 
-`FishWeldingHealable` on the IPC body is the mechanical-repair flag. The comment in `ipc.yml` says welding fixes mechanical damage and cable fixes burns. That is not `HealingSystem` on a brute medkit.
+## MUST NOT
 
-## Surgery
-
-Surgery is Starlight, not a small Fish system:
-
-- `Content.Server/_Starlight/Medical/Surgery/SurgerySystem.cs`
-- `SurgerySystem.Steps.cs`
-- `Content.Shared/_Starlight/Medical/Surgery/SharedSurgerySystem.NuBody.cs`
-- `SharedSurgerySystem.Conditions.cs`
-- `OrganSystem.cs` in the same server folder
-
-Fish UI on top: `Content.Client/_Fish/Medical/Surgery/FishSurgeryWindow.xaml`, `SurgeryBui.BodyDiagram.cs`, `SurgeryBui.Refresh.cs`, `SurgerySystem.Invalidation.cs`. Tests: `FishSurgeryRegressionTest` and `FishSurgeryWindowTest`.
-
-A surgery step do-after is still a `DoAfter`. Cancelling it follows `ss14-doafter-system`. Do not cancel every do-after on the patient when one step fails.
+1. Removing `Respirator` from IPC YAML.
+2. Treating empty `DamageSpecifier` `false` from `TryChangeDamage` as “immune” — empty means empty dictionary.
+3. Letting a scanner apply healing damage.
 
 ## Related skills
 
-- `ss14-body` — BodySystem, surgery organs
-- `ss14-chemistry` — solutions and ReactionPrototype
-- `ss14-species` — SpeciesPrototype, IPC respirator
-- `ss14-ipc-borg-modules` — FishIpcModuleHost maxModules:4 vs BorgModule
-- `ss14-cloning` — CloningSystem and mind transfer
-- `ss14-status-effects` — StatusEffectsSystem / StatusEffectNew
+- `ss14-body` — organs / surgery body graph
+- `ss14-chemistry` — reagents on analyzer
+- `ss14-species` — IPC respirator / species
+- `ss14-ipc-borg-modules` — modules / EMP modifiers
+- `ss14-cloning` — mind + body
+- `ss14-status-effects` — medical statuses
+- `ss14-doafter-system` — surgery / cuff interrupt
+- `ss14-combat-damage` — damage pipeline
+- `ss14-skill-router` — symptom → skill map
+- `ss14-anti-hallucination` — IPC breathing myths
+- `ss14-bugfix-patterns` — merged medical-adjacent fixes
 
 ## Antipatterns
 
-- Using `TryChangeDamage` with an empty `DamageSpecifier` and treating `false` as "the entity is immune". The API comment says `Empty` means the dictionary is empty. A zero amount of a real type is not empty.
-- Removing `Respirator` from IPC.
-- Editing Starlight `SurgerySystem.Steps.cs` for a Fish window bug. The Fish partials are under `Content.Client/_Fish/Medical/Surgery`.
-- Letting a scanner heal. `HealthAnalyzerSystem` reports. Healing systems apply damage.
+- Editing Starlight `SurgerySystem.Steps.cs` for a Fish window bug.
+- Cancelling every do-after on the patient when one surgery step fails.
+- Using obsolete `PopupClient` on analyzer fail; prefer `PopupEntity`.

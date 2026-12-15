@@ -5,24 +5,67 @@ type: knowledge
 lifecycle: active
 ---
 
-# Anomalies
+# Anomaly
 
-`Content.Server/Anomaly/AnomalySystem.cs` is partial: `AnomalySystem.Generator.cs`, `AnomalySystem.Vessel.cs`, `AnomalySystem.Commands.cs`. Shared logic is `Content.Shared/Anomaly/SharedAnomalySystem.cs`.
+Shared anomaly pulse/stability/severity APIs live on `SharedAnomalySystem`. Effect systems (gravity, tiles, inner body, entity) are separate shared/server pairs. Research points from anomalies are not the closed analyzer PR #350 (`ss14-research`).
 
-Effects are separate systems under `Content.Server/Anomaly/Effects/`, including `ExplosionAnomalySystem`, `GravityAnomalySystem`, `ElectricityAnomalySystem`, `GasProducerAnomalySystem`, `PuddleCreateAnomalySystem`, `PyroclasticAnomalySystem`, `ProjectileAnomalySystem`, `TechAnomalySystem`, and `TempAffectingAnomalySystem`. Shared effect types include `SharedGravityAnomalySystem` and `SharedTileAnomalySystem`.
+## Source of truth
 
-A new effect is a new system subscribed to the anomaly pulse event, not a branch inside `AnomalySystem.cs`. Explosion effects call `ExplosionSystem.QueueExplosion` or the existing explosion anomaly system. Gravity effects go through the gravity anomaly system, not `SharedGravitySystem` alone, if the pulse is the anomaly.
+| Path | Role |
+| --- | --- |
+| `Content.Shared/Anomaly/SharedAnomalySystem.cs` | Pulse / severity API |
+| `Content.Shared/Anomaly/SharedAnomalyCoreSystem.cs` | Cores |
+| `Content.Shared/Anomaly/SharedAnomalyScannerSystem.cs` | Scanner |
+| `Content.Shared/Anomaly/AnomalySynchronizerSystem.cs` | Synchronizer |
+| `Content.Shared/Anomaly/Effects/SharedGravityAnomalySystem.cs` | Gravity effect |
+| `SharedTileAnomalySystem` / `SharedEntityAnomalySystem` / `SharedInnerBodyAnomalySystem` | Other effects |
+| Server `Content.Server/Anomaly/` | Server anomaly + effects |
 
-This is not xenoarchaeology. Artifact nodes are `SharedXenoArtifactSystem`.
+## Public API
+
+From `SharedAnomalySystem`:
+
+```csharp
+public void DoAnomalyPulse(EntityUid uid, AnomalyComponent? component = null)
+public void RefreshPulseTimer(EntityUid uid, AnomalyComponent? component = null)
+public void StartSupercriticalEvent(Entity<AnomalyComponent?> ent)
+public void DoAnomalySupercriticalEvent(EntityUid uid, AnomalyComponent? component = null)
+public void EndAnomaly(EntityUid uid, AnomalyComponent? component = null, bool supercritical = false, bool spawnCore = true, bool logged = false)
+public void ChangeAnomalyStability(EntityUid uid, float change, AnomalyComponent? component = null)
+public void ChangeAnomalySeverity(EntityUid uid, float change, AnomalyComponent? component = null)
+public void ChangeAnomalyHealth(EntityUid uid, float change, AnomalyComponent? component = null)
+public TimeSpan GetPulseLength(AnomalyComponent component)
+public List<TileRef>? GetSpawningPoints(EntityUid uid, float stability, float severity, AnomalySpawnSettings settings, float powerModifier = 1f)
+public bool TryGetStabilityVisual(Entity<AnomalyComponent?> ent, out AnomalyStabilityVisuals? visual)
+public AnomalyStabilityVisuals GetStabilityVisualOrStable(Entity<AnomalyComponent?> ent)
+```
+
+## Fish-specific notes
+
+Inner-body anomalies interact with `ss14-body`. Gravity anomalies relate to `ss14-gravity` but still call anomaly APIs for pulse/severity. Do not document closed PR #350 destructive-analyzer points as anomaly research income.
+
+## MUST
+
+1. Change stability/severity/health through the Change* APIs.
+2. Start/end supercritical via `StartSupercriticalEvent` / `DoAnomalySupercriticalEvent` / `EndAnomaly`.
+3. Keep effect behavior in the matching effect system, not inside pulse math.
+
+## MUST NOT
+
+1. Writing `AnomalyComponent` fields without the Change* helpers (misses side effects).
+2. Spawning cores by hand when `EndAnomaly(..., spawnCore: true)` already does it.
+3. Claiming closed research-point analyzer PRs as merged.
 
 ## Related skills
 
-- `ss14-xenoarchaeology` — SharedXenoArtifactSystem
-- `ss14-atmos-system` — AtmosphereSystem, vents, grid welding
-- `ss14-research` — TechnologyDatabaseComponent
+- `ss14-research` — tech points / closed #350
+- `ss14-gravity` — gravity anomaly effects
+- `ss14-body` — inner-body anomaly
+- `ss14-xenoarchaeology` — related science toys
+- `ss14-skill-router` — symptom → skill map
+- `ss14-anti-hallucination` — closed PR claims
 
 ## Antipatterns
 
-- Spawning every effect from `AnomalySystem.Vessel.cs`. The vessel partial is the vessel.
-- Predicted client pulses. The server system is the authority. The client system is `Content.Client/Anomaly/AnomalySystem.cs`.
-- Using a puddle anomaly to delete reagents from a beaker. `PuddleCreateAnomalySystem` creates puddles.
+- Client-authoritative supercritical triggers.
+- Mixing anomaly pulse timers with chemistry `minTemp`.

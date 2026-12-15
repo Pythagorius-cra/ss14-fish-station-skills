@@ -35,8 +35,25 @@ The comment says a caseless round must not stay in the cylinder. Do not also add
 
 See `ss14-bugfix-patterns` for `SpentAt`, `[AutoPausedField]`, and `fish.casing_despawn_seconds` (also `ss14-cvars-system`). Eject path uses `ss14-throwing` / `ss14-audio-system`. Pause-safe lifetime review replies: `ss14-pythagorius-workflow`. The timer component is `TimedDespawnComponent`, armed only outside a container. Live rounds that are ejected by a pump or a revolver stay. Tests: `Revolver_SpentCasingCountsFromShot_LiveEjectStays` and `Pump_SpentShellDespawnsAfterCycle_LiveShellStays`.
 
+Pickup of spent ammo is cancelled via `GettingPickedUpAttemptEvent` with popup `fish-spent-casing-no-pickup` through `PopupEntity` (not obsolete `PopupClient`).
+
+## MUST
+
+1. Raise `SpentAmmoChangedEvent` from every path that marks ammo spent (including execution).
+2. Arm despawn only when the casing is not contained; keep caseless `DeleteOnSpawn` on the Del path.
+3. Gate new casing tests with WaitPost mutations and WaitAssertion checks (`ss14-tests-authoring`).
+
+## MUST NOT
+
+1. Treat YAML `TimedDespawn` alone as the Fish spent-casing design.
+2. Delete caseless ammo on the client.
+3. Invent a second spent-ammo event type beside the existing Fish events.
+
 ## Related skills
 
+- `ss14-skill-evals` — scenarios to verify an agent picked the right skill
+- `ss14-anti-hallucination` — known false claims agents must not invent
+- `ss14-skill-router` — symptom → skill entry map
 - `ss14-bugfix-patterns` — merged #687/#686/#654/#694 fix shapes
 - `ss14-throwing` — TryThrow and casing eject
 - `ss14-projectiles` — ProjectileShotEvent, bluespace artillery tests

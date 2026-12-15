@@ -89,6 +89,9 @@ Switching beacon or console for the same actor must drop the previous observe ey
 
 ## Related skills
 
+- `ss14-skill-evals` — scenarios to verify an agent picked the right skill
+- `ss14-anti-hallucination` — known false claims agents must not invent
+- `ss14-skill-router` — symptom → skill entry map
 - `ss14-announcements-system` — ObrNadzor sound vs TTS-off radio text
 - `ss14-surveillance` — SurveillanceCameraSystem vs nadzor eye
 - `ss14-power-apc` — ApcSystem, ObrNadzor blackout set

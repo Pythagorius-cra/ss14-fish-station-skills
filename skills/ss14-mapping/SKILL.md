@@ -29,9 +29,16 @@ CI for map files is `.github/workflows/validate_mapfiles.yml`. The map renderer 
 
 `deconstructTools` is `[ Prying ]`. `itemDrop` is `SheetGlass1`. The locale key `tiles-transparent-floor` is a loc id, unlike entity prototypes that store English in `name`.
 
-`Content.Shared/_Fish/Maps/GridTileCollisionSystem.cs` cancels grid-grid `PreventCollideEvent` on those tiles unless a fixture in `CollisionGroup.FullTileMask` occupies the cell. The test is `Content.IntegrationTests/Tests/_Fish/TransparentTileGridCollisionTest.cs`. PR #318 added this.
+`Content.Shared/_Fish/Maps/GridTileCollisionSystem.cs` cancels grid-grid `PreventCollideEvent` on those tiles unless a fixture in `CollisionGroup.FullTileMask` occupies the cell. The system keeps query caches and a `PreventCollide` subscription instead of regenerating whole-grid fixtures every time — see `ss14-ecs-systems` hot-path notes. The test is `Content.IntegrationTests/Tests/_Fish/TransparentTileGridCollisionTest.cs` (empty transparent / wall / airlock open-close / steel). PR **`#318`** added this (engine hook also needs `ITileDefinition.EnableGridCollision` on the RobustToolbox commit Fish pins).
 
-Placing the tile on a map does not remove the grid. Two grids can occupy the same cells until a wall or a closed airlock is there. Mappers who want a window to still block shuttles need a dense blocker, not only the transparent turf.
+Placing the tile on a map does not remove the grid. Two grids can occupy the same cells until a wall or a closed airlock is there. Opening an airlock removes the dense blocker again so pass-through returns. Mappers who want a window to still block shuttles need a dense blocker, not only the transparent turf.
+
+### MUST / MUST NOT (transparent tiles)
+
+1. MUST keep `enableGridCollision: false` only on tiles that should be non-hard for empty cells.
+2. MUST rely on Impassable / HighImpassable anchored blockers for walls and closed airlocks.
+3. MUST NOT rename `FloorTransparent` without `MapMigrationSystem`.
+4. MUST NOT treat this flag as `PreventFTLComponent`.
 
 ## Grid welding
 
@@ -44,6 +51,10 @@ Welding two grids is not a tile flag. It is `Content.Server/_Fish/GridWelding/Gr
 - `ss14-subfloor` — SubFloorHideSystem
 - `ss14-construction` — constructionGraph, flatpacks
 - `ss14-atmos-system` — AtmosphereSystem, vents, grid welding
+- `ss14-doors` — DoorSystem and bolts (closed airlock as dense blocker)
+- `ss14-ecs-systems` — EntitySystem order, EntityQuery, _Fish partials, Try/Can/Do
+- `ss14-skill-router` — symptom → skill entry map
+- `ss14-pythagorius-workflow` — PR body shape, Can* gates, CodeRabbit agree/decline templates
 
 ## Antipatterns
 

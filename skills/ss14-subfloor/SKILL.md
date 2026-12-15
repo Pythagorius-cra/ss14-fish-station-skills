@@ -7,22 +7,65 @@ lifecycle: active
 
 # Subfloor
 
-`Content.Shared/SubFloor/SharedSubFloorHideSystem.cs`, `Content.Server/SubFloor/SubFloorHideSystem.cs`, and `Content.Client/SubFloor/SubFloorHideSystem.cs` hide entities under floor tiles.
+Entities under floor tiles use `SubFloorHideComponent` driven by `SharedSubFloorHideSystem`. T-ray scanners use `SharedTrayScannerSystem` / `TrayScannerComponent` to reveal them. Mapping subfloor flags interact with wire/pipe visibility (`ss14-wires`, `ss14-mapping`).
 
-`FloorTransparent` sets `isSubfloor: false` in `transparent.yml`. It is a floor you can see through for grid collision, not a subfloor tile. Do not set `isSubfloor: true` on it to "fix" cameras. The collision flag is `enableGridCollision`.
+## Source of truth
 
-Pipes and wires live in the subfloor layer. `NodeContainerSystem` is the pipe graph. Device linking is the signal graph. Subfloor hide is only visibility.
+| Path | Role |
+| --- | --- |
+| `Content.Shared/SubFloor/SharedSubFloorHideSystem.cs` | Hide / appearance |
+| `Content.Shared/SubFloor/SubFloorHideComponent.cs` | Hide flags |
+| `Content.Shared/SubFloor/SharedTrayScannerSystem.cs` | T-ray |
+| `TrayScannerComponent` / `TrayScannerUserComponent` / `TrayScanRevealComponent` | Scanner state |
+| Tile prototypes / mapping | Subfloor covers |
 
-`FishIpcModuleMeson` says it protects eyes from welding and does not show walls. It is not a subfloor reveal. Night vision and thermal overlays are `Content.Client/_Fish/Graphics/Vision/`.
+## Public API
+
+From `SharedSubFloorHideSystem`:
+
+```csharp
+public bool HasFloorCover(EntityUid gridUid, MapGridComponent grid, Vector2i position)
+public void UpdateAppearance(/* entity + cover state */)
+```
+
+Enums: `SubFloorVisuals`, `SubfloorLayers`.
+
+`SubFloorHideComponent` fields: `IsUnderCover`, `BlockInteractions` (default true), `BlockAmbience` (default true), `VisibleLayers`, `OriginalDrawDepth`.
+
+Tray scanner: `SubfloorRevealAlpha = 0.8f`; component `Enabled`, `Mode` (`TrayScannerMode`), `Range` default `4f`.
+
+## Fish-specific notes
+
+Wire panels under floors still use wires systems once revealed (`ss14-wires`). Do not bypass `BlockInteractions` by inventing a second interaction path that ignores cover unless the tray reveal path already allows it.
+
+## MUST
+
+1. Update cover visuals through `UpdateAppearance` / hide system, not by deleting sprites.
+2. Reveal via tray scanner systems / components.
+3. Check `HasFloorCover` when deciding if something is under a tile.
+
+## MUST NOT
+
+1. Client-only unhide that leaves server interactions blocked inconsistently.
+2. Setting `IsUnderCover` without appearance update.
+3. Using subfloor hide as a substitute for PVS invisibility (`ss14-pvs-system`).
 
 ## Related skills
 
-- `ss14-mapping` — FloorTransparent, enableGridCollision
-- `ss14-atmos-system` — AtmosphereSystem, vents, grid welding
-- `ss14-power-apc` — ApcSystem, ObrNadzor blackout set
+- `ss14-wires` — underfloor wires
+- `ss14-mapping` — tiles / grids
+- `ss14-device-linking` — linked underfloor devices
+- `ss14-atmos-system` — pipes under floors
+- `ss14-skill-router` — symptom → skill map
+- `ss14-anti-hallucination` — do not invent subfloor APIs
+
+## Notes for agents
+
+- `BlockAmbience` default true — revealing may need ambience re-enable via appearance updates.
+- Tray `Range` default `4f`; do not hardcode a different reveal radius in random systems.
+- Cross-link `ss14-mapping` for tile subfloor flags.
 
 ## Antipatterns
 
-- Toggling `SubFloorHideSystem` from `GridTileCollisionSystem`. One system filters `PreventCollideEvent`. The other hides entities.
-- Revealing subfloor on the server by deleting the tile. The client hide system is the visibility switch.
-- Using `Appearance.SetData` for subfloor if the hide system already has a component for it. Read `SharedSubFloorHideSystem` before adding a second visual path.
+- Treating tray reveal as admin ghost sight.
+- Leaving `OriginalDrawDepth` unrestored after reveal/hide cycles.

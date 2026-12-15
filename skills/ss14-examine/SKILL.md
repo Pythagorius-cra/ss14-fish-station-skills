@@ -7,22 +7,65 @@ lifecycle: active
 
 # Examine
 
-`Content.Shared/Examine/ExamineSystemShared.cs` and `ExamineSystemShared.Group.cs` build examine text. Server and client are `Content.Server/Examine/ExamineSystem.cs` and `Content.Client/Examine/ExamineSystem.cs`. Messages are `ExamineSystemMessages.cs`.
+`ExamineSystemShared` owns range checks and examine message aggregation (`PushText` / `PushMarkup` / groups). Verbs that only show info should still respect `CanExamine`. Fish visors may add examine text — keep that on clothing/visor systems, not by bypassing range.
 
-Damage text is `Content.Shared/Damage/Systems/DamageExamineSystem.cs`. Mind text is `Content.Shared/Mind/MindExamineSystem.cs` and `SharedMindSystem.SetExamineInfo`. Artifact examine is `XATExamineSystem`.
+## Source of truth
 
-Fish visor text is `Content.Shared/_Fish/Clothing/VisorExamineSystem.cs`. `FishIpcModuleWireInterface` says examining a panel reports whether it is open. That string is the module description in `modules.yml` and `ent-FishIpcModuleWireInterface`. The examine event still has to be raised by the module system. Changing only the FTL does not add a new examine line if the system never appends it.
+| Path | Role |
+| --- | --- |
+| `Content.Shared/Examine/ExamineSystemShared.cs` | CanExamine / messages |
+| `Content.Shared/Examine/ExamineSystemShared.Group.cs` | Groups |
+| `Content.Shared/Examine/ExamineSystemMessages.cs` | Net messages |
+| Clothing / Fish visor systems | Extra examine lines |
+| Callers across shared systems | `ExaminedEvent` subscribers |
 
-Examine is not a popup. Popups use `PopupEntity`. Examine is the tooltip from the examine event.
+## Public API
+
+```csharp
+public abstract void SendExamineTooltip(EntityUid player, /* ... */)
+public bool IsInDetailsRange(EntityUid examiner, EntityUid entity)
+public bool CanExamine(EntityUid examiner, EntityUid examined)
+public virtual bool CanExamine(EntityUid examiner, /* coordinates overload */)
+public float GetExaminerRange(EntityUid examiner, MobStateComponent? mobState = null)
+public bool IsOccluded(EntityUid uid)
+public bool InRangeUnOccluded(/* several overloads */)
+public FormattedMessage GetExamineText(EntityUid entity, EntityUid? examiner)
+```
+
+On the examine message builder: `GetTotalMessage`, `PushGroup`, `PushMessage`, `PushMarkup`, `PushText`, `AddMessage`, `AddMarkup`, `AddText`.
+
+## Fish-specific notes
+
+Visor overlays that change examine belong with clothing/examine subscribers (`ss14-clothing`). Mind examine info uses `SharedMindSystem.SetExamineInfo` (`ss14-mind`). Prefer `PopupEntity` for fail popups, not obsolete `PopupClient`.
+
+## MUST
+
+1. Gate detailed examine with `CanExamine` / `IsInDetailsRange`.
+2. Contribute text via examine events / Push* helpers, not by replacing the whole tooltip ad-hoc on the client.
+3. Respect occlusion helpers (`InRangeUnOccluded`).
+
+## MUST NOT
+
+1. Sending full entity dumps to clients outside examine range.
+2. Bypassing occlusion for “debug” examine in gameplay code.
+3. Putting permanent world text where examine markup belongs.
 
 ## Related skills
 
-- `ss14-interaction-system` — HandOfferSystem.CanHandOff
-- `ss14-verbs` — AlternativeVerb / GetVerbsEvent
-- `ss14-localization` — en-US + ru-RU, .suffix = Fish
+- `ss14-clothing` — visors
+- `ss14-verbs` — examine-related verbs
+- `ss14-mind` — examine info flags
+- `ss14-ui-hud` — tooltip presentation
+- `ss14-skill-router` — symptom → skill map
+- `ss14-anti-hallucination` — do not invent examine APIs
+
+## Notes for agents
+
+- Details range differs from basic examine range — use `IsInDetailsRange` when showing secrets.
+- Networked fields missing `Dirty` will not appear in examine (`ss14-netcode-system`).
+- Cross-link `ss14-clothing` for Fish visor examine lines.
 
 ## Antipatterns
 
-- Putting a long guide in examine without `OOC:` if it tells the player which button to press. CodeRabbit requires `OOC:` on those FTL values.
-- Duplicating the entity `description` as an examine event. The description is already shown. Append only the extra line.
-- Server-only examine text that the client never receives. Use the shared examine event.
+- Client-only examine that invents component fields not networked (`ss14-netcode-system`).
+- Using obsolete `PopupClient` instead of `PopupEntity`.

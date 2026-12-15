@@ -101,6 +101,9 @@ Name the method `Subject_Condition_Result` or the existing Fish style `Successfu
 
 ## Related skills
 
+- `ss14-skill-evals` — scenarios to verify an agent picked the right skill
+- `ss14-anti-hallucination` — known false claims agents must not invent
+- `ss14-skill-router` — symptom → skill entry map
 - `ss14-pythagorius-workflow` — PR body shape, Can* gates, CodeRabbit agree/decline templates
 - `ss14-pr-workflow` — master PRs, CI names, changelog, auto-draft label
 - `ss14-bugfix-patterns` — merged #687/#686/#654/#694 fix shapes

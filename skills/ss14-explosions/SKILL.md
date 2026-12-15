@@ -7,26 +7,66 @@ lifecycle: active
 
 # Explosions
 
-`Content.Server/Explosion/EntitySystems/ExplosionSystem.cs` queues work. The method on that file is:
+Server `ExplosionSystem` queues and processes explosions. Nuke detonation calls `QueueExplosion` then deletes the bomb (`ss14-nuke`). Grenade systems and airtight partials live beside the explosion system.
+
+## Source of truth
+
+| Path | Role |
+| --- | --- |
+| `Content.Server/Explosion/EntitySystems/ExplosionSystem.cs` | Queue / trigger / intensity math |
+| `ExplosionSystem.Processing.cs` | Processing |
+| `ExplosionSystem.GridMap.cs` | Grid map |
+| `ExplosionSystem.TileFill.cs` | Tile fill |
+| `ExplosionSystem.Airtight.cs` | Airtight interaction |
+| `ExplosionSystem.CVars.cs` | Explosion CVars |
+| `ProjectileGrenadeSystem.cs` / `ScatteringGrenadeSystem.cs` | Grenades |
+| Shared explosive components under `Content.Shared/Explosion/` | Explosive data |
+
+## Public API
 
 ```csharp
-public void QueueExplosion(MapCoordinates epicenter, ...)
+public override void TriggerExplosive(EntityUid uid, ExplosiveComponent? explosive = null, bool delete = true, float? totalIntensity = null, float? radius = null, EntityUid? user = null)
+public float RadiusToIntensity(float radius, float slope, float maxIntensity = 0)
+public float IntensityToRadius(float totalIntensity, float slope, float maxIntensity)
+public override void QueueExplosion(EntityUid uid, /* type, intensity, slope, maxIntensity, ... */)
+public void QueueExplosion(MapCoordinates epicenter, /* ... */)
 ```
 
-Processing is `ExplosionSystem.Processing.cs`. Grid traversal is `ExplosionSystem.GridMap.cs`. Sunrise RMC-specific behavior is `Content.Server/_Sunrise/Explosions/RMCExplosionSystem.cs`. A Fish grenade should call `QueueExplosion` rather than copying the tile loop.
+Intensity helpers convert between radius and total intensity using slope / max intensity caps. Prefer `QueueExplosion` over ad-hoc damage spheres.
 
-Explosions apply damage through `DamageableSystem`. They also break tiles and can interrupt do-afters when the damage path uses the default `interruptsDoAfters: true`. A cuff breakout with `BreakOnDamage` ends if the explosion damages the cuffed player. That is the damage flag, not a special explosion subscription.
+## Fish-specific notes
 
-`Content.Shared/Explosion` holds the shared types. Do not spawn the visual in shared code with `PlayPvs` unless it is gated. The server queue is the authority for what tiles break.
+Nuke uses `NukeSystem.ActivateBomb` → `QueueExplosion` with component intensity fields. Do not reimplement nuke boom math in a Fish partial. Atmos releases that explode still go through this system, not by deleting tiles in LINDA.
+
+## MUST
+
+1. Start blasts with `QueueExplosion` / `TriggerExplosive`.
+2. Use `RadiusToIntensity` / `IntensityToRadius` for consistent sizing.
+3. Let processing partials own tile/entity damage — do not double-apply damage in the caller after queueing.
+
+## MUST NOT
+
+1. Calling `Del` on the epicenter before queueing if the component still owns intensity data (nuke deletes after queue — follow that order).
+2. Client-predicted station-destroying explosions as authority.
+3. Editing airtight explosion handling inside atmos LINDA for a grenade bug.
 
 ## Related skills
 
-- `ss14-projectiles` — ProjectileShotEvent, bluespace artillery tests
-- `ss14-atmos-system` — AtmosphereSystem, vents, grid welding
-- `ss14-combat-damage` — TryChangeDamage, DisarmedEvent
+- `ss14-nuke` — arm/activate → explosion
+- `ss14-projectiles` — grenade projectiles
+- `ss14-atmos-system` — airtight / pressure side effects
+- `ss14-combat-damage` — damage types applied
+- `ss14-skill-router` — symptom → skill map
+- `ss14-anti-hallucination` — do not invent explosion APIs
+
+## Notes for agents
+
+- Grenade systems (`ProjectileGrenadeSystem`, `ScatteringGrenadeSystem`) queue through explosion APIs.
+- Airtight partial handles breach interactions — do not delete tiles from content for a “boom”.
+- Cross-link `ss14-nuke` when station nuke timing bugs are misfiled as generic explosions.
 
 ## Antipatterns
 
-- Nested `QueueExplosion` from an explosion event without a guard. Processing will recurse.
-- Deleting the grid inside the explosion event. `GridMap` is still walking it.
-- Using chem `ReactionPrototype` as the explosion prototype. Explosions have their own prototype path. Read `QueueExplosion`'s parameters on the file before adding a call.
+- Spawning visual-only boom entities and skipping `QueueExplosion`.
+- Hardcoding intensity without reading `ExplosiveComponent` fields.
+- Using obsolete `PopupClient` near blast UI; prefer `PopupEntity`.

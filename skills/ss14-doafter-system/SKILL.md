@@ -75,6 +75,9 @@ IPC APC adapter text in `Resources/Prototypes/_Fish/Ipc/Modules/modules.yml` say
 
 ## Related skills
 
+- `ss14-skill-evals` — scenarios to verify an agent picked the right skill
+- `ss14-anti-hallucination` — known false claims agents must not invent
+- `ss14-skill-router` — symptom → skill entry map
 - `ss14-actions` — AddAction / RemoveAction for ReleaseAction
 - `ss14-combat-damage` — TryChangeDamage, DisarmedEvent
 - `ss14-bugfix-patterns` — merged #687/#686/#654/#694 fix shapes

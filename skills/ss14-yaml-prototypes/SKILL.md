@@ -93,6 +93,9 @@ A one-line fork edit in YAML is `# Fish-edit`. A block is `# Fish-start` and `# 
 
 ## Related skills
 
+- `ss14-skill-evals` — scenarios to verify an agent picked the right skill
+- `ss14-anti-hallucination` — known false claims agents must not invent
+- `ss14-skill-router` — symptom → skill entry map
 - `ss14-localization` — en-US + ru-RU, .suffix = Fish
 - `ss14-construction` — constructionGraph, flatpacks
 - `ss14-pr-workflow` — master PRs, CI names, changelog, auto-draft label

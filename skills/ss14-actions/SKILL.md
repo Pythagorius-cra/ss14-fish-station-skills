@@ -7,43 +7,83 @@ lifecycle: active
 
 # Actions
 
-`Content.Shared/Actions/SharedActionsSystem.cs` owns the hotbar actions. Overloads that exist:
+Hotbar actions are `SharedActionsSystem`. Actions are entities with `ActionComponent`. ObrNadzor stores a `ReleaseAction` entity uid and removes that uid on `EndSession` (`ss14-obr-nadzor`).
+
+## Source of truth
+
+| Path | Role |
+| --- | --- |
+| `Content.Shared/Actions/SharedActionsSystem.cs` | Add/remove/perform/cooldown |
+| `Content.Shared/Actions/SharedActionsSystem.DoAfter.cs` | Action-linked do-afters (if present as partial) |
+| Action component folder under `Content.Shared/Actions/` | `ActionComponent`, target action comps |
+| `Content.Server/_Fish` ObrNadzor systems | Grant/remove release action uid |
+
+## Public API
+
+Selected methods from `SharedActionsSystem`:
 
 ```csharp
-public EntityUid? AddAction(EntityUid performer, ...)
-public bool AddAction(EntityUid performer, ...)
-public bool AddAction(Entity<ActionsComponent?> performer, ...)
-public bool AddActionDirect(Entity<ActionsComponent?> performer, ...)
+public Entity<ActionComponent>? GetAction(Entity<ActionComponent?>? action, bool logError = true)
+public void SetCooldown(Entity<ActionComponent?>? action, TimeSpan start, TimeSpan end)
+public void SetCooldown(Entity<ActionComponent?>? action, TimeSpan cooldown)
+public void RemoveCooldown(Entity<ActionComponent?>? action)
+public void ClearCooldown(Entity<ActionComponent?>? action)
+public void SetIfBiggerCooldown(Entity<ActionComponent?>? action, TimeSpan cooldown)
+public void StartUseDelay(Entity<ActionComponent?>? action)
+public void SetUseDelay(Entity<ActionComponent?>? action, TimeSpan? delay)
+public void ReduceUseDelay(Entity<ActionComponent?>? action, TimeSpan? lowerDelay)
+public void SetToggled(Entity<ActionComponent?>? action, bool toggled)
+public void SetEnabled(Entity<ActionComponent?>? action, bool enabled)
+public bool ValidateEntityTarget(EntityUid user, EntityUid target, Entity<EntityTargetActionComponent> ent)
+public bool ValidateWorldTarget(EntityUid user, EntityCoordinates target, Entity<WorldTargetActionComponent> ent)
+public void PerformAction(Entity<ActionsComponent?> performer, Entity<ActionComponent> action, BaseActionEvent? actionEvent = null, bool predicted = true)
+public EntityUid? AddAction(EntityUid performer, /* prototype / args overloads */)
+public bool AddAction(/* several overloads including Entity<ActionsComponent?> */)
+public bool AddActionDirect(Entity<ActionsComponent?> performer, /* ... */)
+public void GrantActions(Entity<ActionsComponent?> performer, /* ... */)
+public void GrantContainedActions(Entity<ActionsComponent?> performer, Entity<ActionsContainerComponent?> container)
+public void GrantContainedAction(Entity<ActionsComponent?> performer, Entity<ActionsContainerComponent?> container, EntityUid actionId)
+public IEnumerable<Entity<ActionComponent>> GetActions(EntityUid holderId, ActionsComponent? actions = null)
+public void RemoveProvidedActions(EntityUid performer, EntityUid container, ActionsComponent? comp = null)
+public void RemoveProvidedAction(EntityUid performer, EntityUid container, EntityUid actionId, ActionsComponent? comp = null)
 public void RemoveAction(Entity<ActionComponent?>? action)
 public void RemoveAction(Entity<ActionsComponent?> performer, Entity<ActionComponent?>? action)
+public bool ValidAction(Entity<ActionComponent> ent, bool canReach = true)
+public void SetEntityIcon / SetIcon / SetIconColor / SetEvent / GetEvent / SetEventTarget
+public bool IsCooldownActive(ActionComponent action, TimeSpan? curTime = null)
+public void SetTemporary(Entity<ActionComponent?> ent, bool temporary)
 ```
 
-`Content.Shared/Actions/SharedActionsSystem.DoAfter.cs` is the do-after partial. `SharedActionsSystem.Relay.cs` relays actions. Sunrise adds `Content.Shared/_Sunrise/Actions/SharedActionsSystem.Sunrise.cs`.
+## Fish-specific notes
 
-ObrNadzor stores the id it added:
+ObrNadzor release must remove the **stored action entity uid**, not every action on the body. Polymorph grants actions via `CreatePolymorphAction` which ultimately uses this system (`ss14-polymorph`). Do not grant nadzor release on the client.
 
-```csharp
-EntityUid? actionUid = null;
-_actions.AddAction(actor, ref actionUid, ReleaseAction);
-session.ReleaseAction = actionUid;
-```
+## MUST
 
-`EndSession` calls `_actions.RemoveAction(body.Value, sessionComp.ReleaseAction)`. If you add an action and store the uid, remove that uid. `RemoveAction` on a null action entity is the overload that takes `Entity<ActionComponent?>?`. Pass the stored id, not a new spawn.
+1. Add with `AddAction` overloads; remove the stored uid with `RemoveAction`.
+2. Cancel action do-afters by DoAfter id (`ss14-doafter-system`), not by wiping all actions.
+3. Validate targets with `ValidateEntityTarget` / `ValidateWorldTarget` before custom perform paths.
 
-Action prototypes for nadzor are `Resources/Prototypes/_Fish/ObrNadzor/actions.yml`. The field `ReleaseAction` on the session is the entity, not the prototype id.
+## MUST NOT
 
-Session map for that console: `ss14-obr-nadzor`. Action do-afters overlap `ss14-doafter-system` only when the action starts one; do not cancel unrelated bars from `EndSession`.
+1. Removing every action on the body in `EndSession`.
+2. Adding nadzor release action on the client.
+3. Storing a prototype id where an action **entity uid** is required for later `RemoveAction`.
 
 ## Related skills
 
 - `ss14-obr-nadzor` — oversight console hub (#627)
-- `ss14-doafter-system` — TryStartDoAfter, Cancel, cuff breakout id
-- `ss14-ui-hud` — BUI, XAML, EUI
-- `ss14-virtual-items` — VirtualItem / Unremoveable vs borg hands
-- `ss14-announcements-system` — ObrNadzor sound vs TTS-off radio text
+- `ss14-doafter-system` — `TryStartDoAfter`, Cancel, cuff breakout id
+- `ss14-ui-hud` — action hotbar UI
+- `ss14-polymorph` — `CreatePolymorphAction`
+- `ss14-ghost-roles` — actions granted on takeover
+- `ss14-skill-router` — symptom → skill map
+- `ss14-anti-hallucination` — do not invent action APIs
+- `ss14-bugfix-patterns` — merged fix shapes involving ReleaseAction
 
 ## Antipatterns
 
-- Adding the release action on the client. `TryStartTakeover` is server code.
-- Removing every action on the body. Other jobs and implants also use `ActionsComponent`.
-- Starting a do-after inside `AddAction`. The do-after partial runs when the action is used.
+- Storing prototype id where entity uid is required.
+- Starting a do-after inside `AddAction` itself.
+- Calling obsolete `PopupClient` from action fail paths; prefer `PopupEntity`.
+- Using `GrantContainedActions` when you only meant a single temporary action.

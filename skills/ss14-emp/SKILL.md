@@ -7,22 +7,68 @@ lifecycle: active
 
 # EMP
 
-`Content.Shared/Emp/SharedEmpSystem.cs` is the pulse. `ApcSystem` already subscribes to EMP-related types. Read `ApcSystem.Initialize` before adding another APC subscriber so the breaker is not toggled twice.
+`SharedEmpSystem` applies area and per-entity EMP effects. IPC EMP protection uses modifier set `FishIpcEmpScreen` and Fish IPC EMP systems — not a second pulse API. Sunrise may add `EmpImmuneSystem`.
 
-IPC protection that exists on master is the module `FishIpcModuleEmpScreen` with component `FishIpcEmpScreenModule` and the modifier set `FishIpcEmpScreen` in `Resources/Prototypes/_Fish/Ipc/Damage/modifier_sets.yml`. The module draws power and is toggleable, like the other modules in `modules.yml`.
+## Source of truth
 
-Giving that module to ERT and NukeOps automatically, plus a sealed syndicate battery, is PR #683 and is not merged. Spawn the module in a test the same way `MaxModulesCapIsEnforced` spawns `FishIpcModuleToolHand`. Do not add a role grant that the open PR owns.
+| Path | Role |
+| --- | --- |
+| `Content.Shared/Emp/SharedEmpSystem.cs` | Pulse / effects API |
+| `Content.Shared/Emp/EmpDisabledComponent.cs` | Disabled until |
+| `Content.Shared/Emp/EmpResistanceComponent.cs` | Strength/duration multipliers |
+| `Content.Server/Emp/EmpSystem.cs` | Server EMP |
+| `Content.Server/_Fish/Ipc/FishIpcEmpSystem.cs` | Fish IPC EMP |
+| `Content.Server/_Fish/Emp/EmpVulnerableSystem.cs` | Fish vulnerable path |
+| `Content.Shared/_Sunrise/Emp/EmpImmuneSystem.cs` | Sunrise immunity |
+| `Content.Server/Xenoarchaeology/Artifact/XAE/XAEEmpInAreaSystem.cs` | Artifact EMP |
+| `Resources/Prototypes/_Fish/Ipc/Damage/modifier_sets.yml` | `FishIpcEmpScreen` |
 
-`FishIpc` battery drain is separate. An EMP that empties a battery should go through the power cell or the IPC charge path in `SharedFishIpcSystem`, not by setting `drainPerSecond` for one tick.
+## Public API
+
+```csharp
+public void EmpPulse(MapCoordinates mapCoordinates, float range, float energyConsumption, TimeSpan duration, EntityUid? user = null)
+public void EmpPulse(EntityCoordinates coordinates, float range, float energyConsumption, TimeSpan duration, EntityUid? user = null, bool predicted = true)
+public bool TryEmpEffects(EntityUid uid, float energyConsumption, TimeSpan duration, EntityUid? user = null)
+public bool DoEmpEffects(EntityUid uid, float energyConsumption, TimeSpan duration, EntityUid? user = null)
+```
+
+Constants: `EmpPulseEffectPrototype` = `"EffectEmpPulse"`, `EmpDisabledEffectPrototype` = `"EffectEmpDisabled"`, `EmpSound` lightning bolt path.
+Events: `EmpAttemptEvent`, `EmpPulseEvent`, `EmpDisabledRemovedEvent`.
+`EmpResistanceComponent`: `StrengthMultiplier`, `DurationMultiplier` (default `1f`).
+
+## Fish-specific notes
+
+IPC EMP screen uses `FishIpcEmpScreen` (`ss14-ipc-borg-modules`, `ss14-medical`). Do not “fix” IPC EMP by deleting battery comps. Artifact area EMP goes through `XAEEmpInAreaSystem`.
+
+## MUST
+
+1. Fire pulses via `EmpPulse`; apply per-entity via `TryEmpEffects` / `DoEmpEffects`.
+2. Honor `EmpAttemptEvent` cancellation and resistance multipliers.
+3. Keep IPC EMP mitigation on Fish IPC / modifier-set paths.
+
+## MUST NOT
+
+1. Inventing a parallel EMP disable bool outside `EmpDisabledComponent`.
+2. Client-authoritative permanent disable without duration.
+3. Confusing chemistry reactions with EMP pulses.
 
 ## Related skills
 
-- `ss14-ipc-borg-modules` — FishIpcModuleHost maxModules:4 vs BorgModule
-- `ss14-power-apc` — ApcSystem, ObrNadzor blackout set
-- `ss14-device-linking` — signals vs pipes and power
+- `ss14-ipc-borg-modules` — IPC EMP screen / modules
+- `ss14-power-apc` — powered devices disabled by EMP
+- `ss14-xenoarchaeology` — artifact EMP effects
+- `ss14-medical` — damage modifiers
+- `ss14-skill-router` — symptom → skill map
+- `ss14-anti-hallucination` — do not invent EMP APIs
+
+## Notes for agents
+
+- `EmpPulseEvent` reports `Affected` / `Disabled` — listen instead of re-deriving from components alone.
+- Resistance multipliers stack on strength and duration separately.
+- Cross-link `ss14-power-apc` when EMP “breaks” APCs incorrectly.
 
 ## Antipatterns
 
-- Applying `FishIpcEmpScreen` to every species. It is a modifier set id on the module.
-- Calling `ChangeDamage` for EMP energy drain. Energy is the battery. Damage is `DamageSpecifier`.
-- Editing `SharedEmpSystem` to know about IPC. The module subscribes, or `FishIpcModuleInsertAttemptEvent` does.
+- Skipping `TryEmpEffects` and manually adding `EmpDisabledComponent` without events.
+- Using obsolete `PopupClient` for EMP feedback; prefer `PopupEntity`.
+- Applying EMP only on client prediction as the lasting authority.

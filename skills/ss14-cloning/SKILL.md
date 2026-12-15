@@ -7,23 +7,69 @@ lifecycle: active
 
 # Cloning
 
-`Content.Server/Cloning/CloningSystem.cs` and `CloningSystem.Subscriptions.cs` are the server. Shared types are `Content.Shared/Cloning/SharedCloningSystem.cs`. The client is `Content.Client/Cloning/CloningSystem.cs`. There is also `Content.Client/CloningConsole/`.
+Server `CloningSystem` clones bodies and copies components/equipment/storage/implants. Mind transfer into the clone follows `SharedMindSystem` (`ss14-mind`). Cloning consoles are UI over this system — they must not invent a second clone pipeline.
 
-A clone body is a new entity. The mind move uses `SharedMindSystem`, not a second copy of the player session. `GhostRoleSystem.GhostRoleInternalCreateMindAndTransfer` is the ghost-role path. Cloning should not call `forceghostrole`.
+## Source of truth
 
-IPC cloning has to respect `FishIpc` if the result is an IPC body: battery, `Respirator` with zero asphyxiation, and `FishIpcModuleHost`. Copying a human organ set onto that body conflicts with the chassis. Read `ipc.yml` before special-casing the pod.
+| Path | Role |
+| --- | --- |
+| `Content.Server/Cloning/CloningSystem.cs` | TryCloning / copy APIs |
+| Shared cloning base if present | Shared overrides |
+| Cloning console / pod components | Machine UI |
+| Mind systems | Transfer after clone |
 
-`IsCharacterDeadPhysically` and `IsCharacterUnrevivablePhysically` on `SharedMindSystem` are the checks for whether a body can return. Do not invent a third bool on the profile.
+## Public API
+
+```csharp
+public override bool TryCloning(/* ... */)
+public override void CloneComponents(/* overloads */)
+public override void CopyEquipment(/* ... */)
+public override EntityUid? CopyItem(/* ... */)
+public override void CopyStorage(/* ... */)
+public override void CopyImplants(/* ... */)
+```
+
+Read the exact parameter lists in `CloningSystem.cs` before calling — do not invent a `ClonePlayer` helper name.
+
+## Fish-specific notes
+
+IPC / species cloning must respect species body prototypes (`ss14-species`, `ss14-body`). Do not claim open loadout PRs as cloning loadout behavior. Failed clones still need mind cleanup via wipe/transfer rules.
+
+## MUST
+
+1. Create clones through `TryCloning` and copy helpers.
+2. Move the player mind with `TransferTo` / related mind APIs after a successful body exists.
+3. Copy implants via `CopyImplants`, not by re-running implanter tools blindly.
+
+## MUST NOT
+
+1. Spawning a mob and transferring mind without `TryCloning` when the machine path exists.
+2. Leaving the old mind on a deleted body.
+3. Client-predicted permanent clone creation.
 
 ## Related skills
 
-- `ss14-mind` — SharedMindSystem, objectives
-- `ss14-medical` — health analyzer, IPC welding heal
-- `ss14-body` — BodySystem, surgery organs
-- `ss14-species` — SpeciesPrototype, IPC respirator
+- `ss14-mind` — transfer / wipe
+- `ss14-body` — organs on clone
+- `ss14-implants` — implant copy
+- `ss14-species` — species prototype
+- `ss14-medical` — cloning medical machines
+- `ss14-skill-router` — symptom → skill map
+- `ss14-anti-hallucination` — verify method signatures in-file
+
+## Notes for agents
+
+- After `TryCloning`, mind move still uses `TransferTo` / related mind APIs (`ss14-mind`).
+- `CopyImplants` is not a substitute for surgical organ insert (`ss14-body`).
+- Cross-link `ss14-species` when clone species/doll mismatch appears.
 
 ## Antipatterns
 
-- Spawning the clone with `SpawnEntity` and skipping the mind transfer.
-- Wiping the mind before the transfer succeeds. `WipeMind` clears the character.
-- Giving the clone the original entity's `HandOfferComponent`. That component's `Item` uid may not exist on the new body. `Dirty` of a stale offer is a bad state. Unequip already removes offers when the item leaves the hand. A new body should not start with one.
+- Copying equipment twice (CloneComponents + manual Spawn).
+- Using obsolete `PopupClient` on clone fail; prefer `PopupEntity`.
+
+## Cross-checks
+
+- Route via `ss14-skill-router` when the symptom is ambiguous.
+- Refuse invented APIs with `ss14-anti-hallucination`.
+- Prefer `PopupEntity` over obsolete `PopupClient` in fail paths.

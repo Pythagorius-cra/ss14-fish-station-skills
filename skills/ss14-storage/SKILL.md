@@ -7,27 +7,65 @@ lifecycle: active
 
 # Storage
 
-`Content.Shared/Storage/EntitySystems/SharedStorageSystem.cs` inserts with `Insert` and `InsertAt`. Those methods are the storage grid. They are not `SharedHandsSystem.TryPickupAnyHand` and they are not `CanInsertModule`.
+Bags and storage containers use `SharedStorageSystem` insert/UI helpers. This is **not** hands, **not** borg module slots, and **not** `FishIpcModuleHost` (`ss14-ipc-borg-modules`). Implant storage uses implant systems that may wrap storage comps (`ss14-implants`).
 
-Hands: `Content.Shared/Hands/EntitySystems/SharedHandsSystem.*.cs`. Fish offer checks use `CanDrop` and `CanPickupAnyHand`.
+## Source of truth
 
-Borg parts: `BorgModuleComponent` containers. `IsBorgModuleContent` walks parents with `SharedContainerSystem.TryGetContainingContainer`.
+| Path | Role |
+| --- | --- |
+| `Content.Shared/Storage/EntitySystems/SharedStorageSystem.cs` | Insert / UI / grid |
+| Storage components under `Content.Shared/Storage/` | `StorageComponent` |
+| Item size / grid helpers | Fit checks |
+| Hands / virtual item systems | ≠ storage |
 
-IPC modules: `FishIpcModuleHost.ModuleContainerId`. `CanInsertModule` checks count, whitelist, duplicate prototype, exclusion group, and `FishIpcModuleInsertAttemptEvent`.
+## Public API
 
-A backpack that should accept an IPC module as an item uses storage whitelists. Installing that module into the chassis still goes through `CanInsertModule` after it is removed from the bag. Do not call `Insert` on the module host.
+```csharp
+public void CopyComponent(Entity<StorageComponent?> source, EntityUid target)
+public bool TryGetStorageLocation(Entity<ItemComponent?> itemEnt, out BaseContainer? container, out StorageComponent? storage, out ItemStorageLocation loc)
+public void OpenStorageUI(EntityUid uid, EntityUid actor, StorageComponent? storageComp = null, bool silent = true)
+public virtual void UpdateUI(Entity<StorageComponent?> entity)
+public void UpdateAppearance(Entity<StorageComponent?, AppearanceComponent?> entity)
+public void TransferEntities(EntityUid source, EntityUid target, EntityUid? user = null, /* ... */)
+public bool CanInsert(/* ... */)
+public bool InsertAt(/* ... */)
+public bool Insert(/* overloads */)
+public bool PlayerInsertHeldEntity(Entity<StorageComponent?> ent, Entity<HandsComponent?> player)
+public bool PlayerInsertEntityInWorld(Entity<StorageComponent?> uid, EntityUid player, EntityUid toInsert, bool playSound = true)
+public bool TrySetItemStorageLocation(/* ... */)
+public bool TryGetAvailableGridSpace(/* ... */)
+public bool FindSavedLocation(/* ... */)
+public void SaveItemLocation(/* ... */)
+public bool ItemFitsInGridLocation(/* overloads */)
+```
 
-`EntGotRemovedFromContainerMessage` is how `SpentCasingSystem` learns a casing left a gun. Storage removal raises container events too. A subscriber that assumes every removal is an eject onto the floor must check the container id.
+## Fish-specific notes
+
+IPC modules and borg modules have dedicated hosts — never “fix” module insert by stuffing entities into a bag storage. HandOffer and cuff flows use hands/do-after, not storage insert (`ss14-interaction-system`, `ss14-bugfix-patterns`).
+
+## MUST
+
+1. Insert via `CanInsert` / `Insert` / player insert helpers.
+2. Open/update UI through `OpenStorageUI` / `UpdateUI`.
+3. Transfer between storages with `TransferEntities`.
+
+## MUST NOT
+
+1. Using storage insert for borg/IPC modules.
+2. Writing grid locations without `TrySetItemStorageLocation` / fit checks.
+3. Client-only inserts as inventory authority.
 
 ## Related skills
 
-- `ss14-interaction-system` — HandOfferSystem.CanHandOff
-- `ss14-ipc-borg-modules` — FishIpcModuleHost maxModules:4 vs BorgModule
-- `ss14-stacks` — SharedStackSystem
-- `ss14-virtual-items` — VirtualItem / Unremoveable vs borg hands
+- `ss14-clothing` — worn bags
+- `ss14-stacks` — stacked inserts
+- `ss14-implants` — storage implants
+- `ss14-ipc-borg-modules` — module hosts ≠ storage
+- `ss14-interaction-system` — hand offer
+- `ss14-skill-router` — symptom → skill map
+- `ss14-anti-hallucination` — module vs bag myths
 
 ## Antipatterns
 
-- Using `TryDrop` to move an item from a bag into a hand. Drop places it in the world. Pickup is separate, which is what `DoTake` does after a successful drop from hands.
-- Bypassing `CanInsertModule` by calling `SharedContainerSystem.Insert` on the module container. The cap and the exclusion group never run.
-- Treating `VirtualItemComponent` as a storage item. `CanHandOff` rejects it because `TryDrop` deletes it.
+- Ignoring whitelist/size and force-parenting into the container.
+- Using obsolete `PopupClient` on insert fail; prefer `PopupEntity`.

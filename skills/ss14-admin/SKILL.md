@@ -7,30 +7,73 @@ lifecycle: active
 
 # Admin tools
 
-Commands implement `IConsoleCommand` or a localized command base. They must not take `[Dependency] EntityQuery<T>`. `ForceMakeGhostRoleCommand` uses `[Dependency] private ForceMakeGhostRoleSystem _forceMake` and `[AdminCommand(AdminFlags.Admin)]`. The command string is `forceghostrole`.
+Commands implement `IConsoleCommand` or a localized command base. They must not take `[Dependency] EntityQuery<T>`. Admin player list/erase APIs live on `AdminSystem`. Ghost-role forcing is `forceghostrole` (`ss14-ghost-roles`). Performance Guardian admin command is `PgAdminCommand` (`ss14-performance-guardian` / `ss14-cvars-system`).
 
-`PgAdminCommand` is the Performance Guardian command. `HTNSystem` checks `AdminFlags.Debug` before it accepts `RequestHTNMessage`.
+## Source of truth
+
+| Path | Role |
+| --- | --- |
+| `Content.Server/Administration/Systems/AdminSystem.cs` | Player list, erase |
+| `Content.Server/_Fish/Administration/BanManager.Deferred.cs` | Fish deferred bans |
+| `Content.Server/_Fish/Administration/AdminManager.Deadmin.cs` | Deadmin |
+| `Content.Server/_Fish/GhostRoles/ForceMakeGhostRoleCommand.cs` | `forceghostrole` |
+| `Content.IntegrationTests/Tests/_Fish/Administration/DeadminReconnectTest.cs` | Deadmin reconnect |
+| `Content.IntegrationTests/Tests/_Fish/Ghost/AdminGhostTests.cs` | Aghost tests |
+| `Content.Client/_Fish/RoundEnd/NoEorgPopup.xaml` | EORG popup UI |
+| Fish CVars under `Content.Shared/_Fish` | aghost + EORG + `FishCCVars` pg.* |
+
+## Public API
+
+From `AdminSystem`:
+
+```csharp
+public void UpdatePlayerList(ICommonSession player)
+public PlayerInfo? GetCachedPlayerInfo(NetUserId? netUserId)
+public void Erase(NetUserId uid) // nested erase path raises EraseEvent
+```
+
+`EraseEvent` is `record struct EraseEvent(NetUserId PlayerNetUserId)`.
+
+`ForceMakeGhostRoleCommand` uses `[Dependency] private ForceMakeGhostRoleSystem _forceMake` and `[AdminCommand(AdminFlags.Admin)]`. Command string: `forceghostrole`. `HTNSystem` checks `AdminFlags.Debug` before accepting `RequestHTNMessage`.
+
+## Fish-specific notes
 
 Aghost defaults are CVars, not commands:
 
 - `fish.aghost_default_interaction_restricted` default `true`, `SERVERONLY | ARCHIVE`
 - `fish.aghost_unrestrict_on_localhost` default `false`, same flags
 
-The comment on the localhost flag says a reverse proxy often looks like loopback, so the default stays restricted. Local servers enable the exception in `development.toml`.
+The localhost flag comment warns a reverse proxy often looks like loopback — default stays restricted; local servers enable the exception in `development.toml`.
 
-`Content.Server/_Fish/Administration/` contains `BanManager.Deferred.cs` and `AdminManager.Deadmin.cs`. The reconnect test is `Content.IntegrationTests/Tests/_Fish/Administration/DeadminReconnectTest.cs`. Ghost admin tests are `Content.IntegrationTests/Tests/_Fish/Ghost/AdminGhostTests.cs`.
+EORG popup: `fish.eorg_popup_message`, `fish.eorg_popup_link` (replicated), `fish.eorg_popup_time` default `5f`. That popup is not an admin announcement — use `SendAdminAnnouncement` for admin-only channel.
 
-EORG popup text is `fish.eorg_popup_message` and `fish.eorg_popup_link`, replicated, with `fish.eorg_popup_time` default `5f`. The client widget is `Content.Client/_Fish/RoundEnd/NoEorgPopup.xaml`. That popup is not an admin announcement. `SendAdminAnnouncement` is the admin-only channel.
+Performance Guardian CVars are `FishCCVars` with names `pg.*` (e.g. `pg.enabled`), **not** `fish.pg_*`.
+
+## MUST
+
+1. Flag admin-only commands with the correct `AdminFlags`.
+2. Inject systems (`ForceMakeGhostRoleSystem`), never `EntityQuery<T>`, in commands.
+3. Keep aghost restriction defaults; only opt into localhost unrestrict via CVar/config.
+
+## MUST NOT
+
+1. Unrestricting aghost on `127.0.0.1` by default in production configs.
+2. Logging admin actions in Russian — cuff interrupt style logs are English + `ToPrettyString`.
+3. Treating EORG popup CVars as admin chat announcements.
 
 ## Related skills
 
-- `ss14-achievements` — prototypes, CVars, AchievementSystem
-- `ss14-performance-guardian` — PgLoadClassifier, admin window
-- `ss14-cvars-system` — FishCVars including fish.casing_despawn_seconds
-- `ss14-mind` — SharedMindSystem, objectives
+- `ss14-ghost-roles` — `forceghostrole`, raffles
+- `ss14-achievements` — admin-facing achievement tools
+- `ss14-performance-guardian` — Pg admin window / classifier
+- `ss14-cvars-system` — FishCVars + `FishCCVars` `pg.*`
+- `ss14-mind` — erase/mind interactions
+- `ss14-skill-router` — symptom → skill map
+- `ss14-anti-hallucination` — CVar naming (`pg.*`)
+- `ss14-bugfix-patterns` — admin-related merged fixes
 
 ## Antipatterns
 
-- A command that calls `Del` on whatever uid the player types without the admin flag. `ForceMakeGhostRoleCommand` is already flagged.
-- Unrestricting aghost on `127.0.0.1` by default. The CVar comment explains why that is wrong in production.
-- Logging admin actions in Russian. The cuff interrupt log is English and uses `ToPrettyString`.
+- A command that `Del`s whatever uid the player types without an admin flag.
+- Naming PG CVars `fish.pg_*` — upstream uses `pg.*` on `FishCCVars`.
+- Using obsolete `PopupClient` in admin tools; prefer `PopupEntity`.

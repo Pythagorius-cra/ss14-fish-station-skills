@@ -7,43 +7,67 @@ lifecycle: active
 
 # Combat and damage
 
-`DamageSpecifier` is the dictionary of damage types. `DamageableSystem.ChangeDamage` applies resistances unless `ignoreResistances` is true, then writes the component. Group damage is split into types inside `DamageSpecifier` before that write. The file is `Content.Shared/Damage/Systems/DamageableSystem.API.cs`.
+`DamageSpecifier` is the dictionary of damage types. Writes go through `DamageableSystem` APIs. Melee/guns/projectiles feed that pipeline. A push is `DisarmedEvent` (stamina) — not `TryChangeDamage` — and Fish cuff breakout listens after stamina when `Handled` is true.
 
-`Content.Shared/Damage/Systems/DamageableSystem.Events.cs` applies damage from damage events and passes `interruptsDoAfters: false` at least at the call around the event origin path. Check the call you are editing. The default on `TryChangeDamage` is `interruptsDoAfters: true`, and cuff breakout sets `BreakOnDamage = true`, so a normal hit cancels the cuff bar. A push does not. A push is `DisarmedEvent`.
+## Source of truth
 
-## Melee and guns
+| Path | Role |
+| --- | --- |
+| `Content.Shared/Damage/Systems/DamageableSystem.API.cs` | `TryChangeDamage` / `ChangeDamage` |
+| `Content.Shared/Damage/Systems/DamageableSystem.Events.cs` | Event apply path |
+| `Content.Shared/Weapons/Melee/SharedMeleeWeaponSystem.cs` | Melee |
+| `Content.Client/_Fish/Weapons/Melee/MeleeWeaponSystem.Mk2Lunge.cs` | Fish client lunge |
+| `Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.cs` | Guns |
+| `Content.Shared/Projectiles/SharedProjectileSystem.cs` | Projectiles |
+| `Content.Shared/CombatMode/SharedCombatModeSystem.cs` | Combat mode toggle |
+| `Content.Shared/Damage/Systems/SharedStaminaSystem.cs` | Disarm / stamina |
+| `Content.Shared/Stunnable/SharedStunSystem.cs` | Stun |
+| Fish cuff system | Breakout interrupt on handled disarm |
 
-`Content.Shared/Weapons/Melee/SharedMeleeWeaponSystem.cs` is the melee swing path. Fish client lunge is `Content.Client/_Fish/Weapons/Melee/MeleeWeaponSystem.Mk2Lunge.cs`. Do not put the lunge in shared code.
+## Public API
 
-Ranged combat is `Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.cs` and its partials, including `SharedGunSystem.Revolver.cs`. Spent ammo is `ss14-weapons-guns`. Projectiles are `Content.Shared/Projectiles/SharedProjectileSystem.cs`. `SharedGunSystem` sets `ProjectileComponent.Weapon`, calls `Projectiles.SetShooter`, and raises `ProjectileShotEvent`.
+```csharp
+public bool TryChangeDamage(
+    Entity<DamageableComponent?> ent,
+    DamageSpecifier damage,
+    bool ignoreResistances = false,
+    bool interruptsDoAfters = true,
+    EntityUid? origin = null,
+    bool ignoreGlobalModifiers = false,
+    bool ignoreVariance = false)
+```
 
-`Content.Shared/CombatMode/SharedCombatModeSystem.cs` is the combat-mode toggle. It is not the damage applicator.
+`ChangeDamage` returns the specifier actually applied (Starlight also has `armorPenetration` / `canHeal` — do not drop them). Default `interruptsDoAfters: true` cancels cuff bars that set `BreakOnDamage`. Gun shot path sets `ProjectileComponent.Weapon`, `SetShooter`, raises `ProjectileShotEvent`.
 
-## Stamina and disarm
+## Fish-specific notes
 
-`Content.Shared/Damage/Systems/SharedStaminaSystem.cs` handles `DisarmedEvent` and sets `Handled` when the shove lands. `SharedCuffableSystem.Fish` subscribes after `typeof(SharedStaminaSystem)` and returns unless `Handled` is true. Tests:
+Tests: `SuccessfulPush_InterruptsSelfBreakoutDoAfter`, `UnhandledDisarm_DoesNotInterruptBreakout`. `HandcuffComponent.StunBonus` (`2f`) shortens cuff/uncuff via `ModifyUncuffDurationEvent` — does not change `BreakoutTime` alone. IPC welding heal is `FishWeldingHealable`, not a melee modifier; EMP uses `FishIpcEmpScreen` (`ss14-medical`). Prefer `PopupEntity`.
 
-- `SuccessfulPush_InterruptsSelfBreakoutDoAfter`
-- `UnhandledDisarm_DoesNotInterruptBreakout`
+## MUST
 
-`SharedStunSystem` is `Content.Shared/Stunnable/SharedStunSystem.cs`. `HandcuffComponent.StunBonus` (`2f` by default) shortens cuff and uncuff time when the target is stunned. It does not change `BreakoutTime` by itself. The duration math is in `TryUncuff` via `ModifyUncuffDurationEvent`.
+1. Apply damage through `TryChangeDamage` / `ChangeDamage` and use the returned specifier.
+2. Subscribe cuff interrupt `after: typeof(SharedStaminaSystem)` and require `Handled`.
+3. Keep Fish lunge client-only.
 
-## IPC and species modifiers
+## MUST NOT
 
-IPC mechanical and burn repair is `FishWeldingHealable`, not a melee modifier. EMP screen uses modifier set `FishIpcEmpScreen`. Species damage modifiers belong on `DamageModifierSetPrototype` or the species entity, not inside `SharedMeleeWeaponSystem`.
+1. Setting `DisarmedEvent.Handled` before stamina resolves the shove.
+2. Cancelling every do-after from stamina — cancel the stored cuff id on the server only.
+3. Using `IRobustRandom` for damage variance in shared code (`ignoreVariance` / predicted random systems).
 
 ## Related skills
 
-- `ss14-doafter-system` — TryStartDoAfter, Cancel, cuff breakout id
-- `ss14-weapons-guns` — SetCartridgeSpent, eject, execution raise
-- `ss14-physics-system` — PreventCollideEvent, shoves, throwing
-- `ss14-status-effects` — StatusEffectsSystem / StatusEffectNew
-- `ss14-medical` — health analyzer, IPC welding heal
-- `ss14-bugfix-patterns` — merged #687/#686/#654/#694 fix shapes
+- `ss14-doafter-system` — breakout cancel
+- `ss14-weapons-guns` — spent ammo
+- `ss14-physics-system` — shove / throw
+- `ss14-status-effects` — stun effects
+- `ss14-medical` — healing / IPC
+- `ss14-projectiles` — hit events
+- `ss14-bugfix-patterns` — merged cuff/combat fixes
+- `ss14-skill-router` — symptom → skill map
+- `ss14-anti-hallucination` — push ≠ damage
 
 ## Antipatterns
 
-- Calling `ChangeDamage` and ignoring the returned specifier. Resistances mean the returned value can be smaller than the request.
-- Setting `DisarmedEvent.Handled` in a new subscriber that runs before stamina, which makes the cuff interrupt see a shove that has not been resolved.
-- Cancelling do-afters from stamina. The cuff code cancels one stored id, and only on the server.
-- Using `IRobustRandom` for damage spread in shared code. Variance flags exist on `ChangeDamage` (`ignoreVariance`). Predicted rolls use `RandomPredictedSystem`.
+- Ignoring resistances by assuming request == applied.
+- Putting species modifiers inside `SharedMeleeWeaponSystem`.

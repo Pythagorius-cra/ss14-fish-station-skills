@@ -7,34 +7,76 @@ lifecycle: active
 
 # Chemistry
 
-Solutions are entities with `SolutionComponent`. The API is `Content.Shared/Chemistry/EntitySystems/SharedSolutionContainerSystem.cs`.
+Solutions are entities with `SolutionComponent` under a `SolutionManagerComponent`. The API is `SharedSolutionContainerSystem`. Chemical reactions use `ReactionPrototype` (`minTemp` data field). Gas reactions are `GasReactionPrototype` under atmos — do not put beaker recipes there.
 
-Methods to use:
+## Source of truth
 
-- `TryGetSolution` for an entity, and overloads that take an `EntProtoId` or an `EntityPrototype` when the solution is still prototype data
-- `TryAddReagent` for a `ReagentQuantity`, a prototype id plus `FixedPoint2`, or a `ReagentId`
-- `TryTransferSolution`
-- `TryAddSolution`
-- `TryMixAndOverflow`, which returns the overflow solution when the add passes `overflowThreshold`
+| Path | Role |
+| --- | --- |
+| `Content.Shared/Chemistry/EntitySystems/SharedSolutionContainerSystem.cs` | TryAdd / transfer / mix |
+| `Content.Shared/Chemistry/Components/SolutionComponent.cs` | Solution entity |
+| `Content.Shared/Chemistry/Components/SolutionManager/SolutionManagerComponent.cs` | Manager |
+| `Content.Shared/Chemistry/Components/Solution.cs` | Solution data |
+| `Content.Shared/Chemistry/Reaction/ReactionPrototype.cs` | Beaker reactions |
+| `Content.Server/_Fish/HealthAnalyzer/HealthAnalyzerSystem.Reagents.cs` | Fish analyzer reagents |
+| `Content.Client/_Fish/HealthAnalyzer/UI/FishHealthAnalyzerControl.Medication.cs` | Medication pane |
+| `Content.Shared/Fluids/SharedPuddleSystem.cs` | Overflow → puddle |
+| Guide/chem JSON under `Content.Server/Chemistry` / guide generator | Chem guide data |
 
-Quantities are `FixedPoint2`, not `float`. Temperature is an optional `float?` on `TryAddReagent`. Do not store moles as a raw float on a new component if the rest of the beaker uses `FixedPoint2`.
+## Public API
 
-`Content.Shared/Chemistry/Reaction/ReactionPrototype.cs` is `[Prototype]`. `Reactants` is `Dictionary<ProtoId<ReagentPrototype>, ReactantInfo>`. `MinimumTemperature` is the data field `minTemp` and defaults to `0`. `ConserveEnergy` defaults to true and keeps thermal energy when the reaction runs. Gas reactions are a different type, `GasReactionPrototype`, used by atmos. Do not put a beaker recipe there.
+Selected methods from `SharedSolutionContainerSystem`:
 
-Fish reads reagents from a health analyzer in `Content.Server/_Fish/HealthAnalyzer/HealthAnalyzerSystem.Reagents.cs`. The client pane is `FishHealthAnalyzerControl.Medication.cs`. A new reagent that should show on the scanner has to be visible to that partial, not only to the reaction prototype.
+```csharp
+public bool ResolveSolution(/* entity + name → SolutionComponent */)
+public bool TryGetSolution(/* entity / EntProtoId / EntityPrototype overloads */)
+public IEnumerable<(string? Name, Entity<SolutionComponent> Solution)> EnumerateSolutions(/* ... */)
+public FixedPoint2 GetTotalPrototypeQuantity(Entity<SolutionManagerComponent?> owner, string reagentId)
+public void UpdateChemicals(Entity<SolutionComponent> solution, bool needsReactionsProcessing = true, ReactionMixerComponent? mixerComponent = null)
+public EntityUid GetSolutionOwner(Entity<SolutionComponent> entity)
+public Solution SplitSolution / SplitStackSolution / SplitSolutionWithout
+public void RemoveAllSolution(Entity<SolutionComponent> soln)
+public void SetCapacity / SetCanReact
+public bool TryAddReagent(/* ReagentQuantity / prototype+FixedPoint2 / ReagentId overloads; optional temperature */)
+public FixedPoint2 RemoveReagent(/* overloads */)
+public bool TryTransferSolution(Entity<SolutionComponent> soln, Solution source, FixedPoint2 quantity)
+public bool TryAddSolution / FixedPoint2 AddSolution / bool ForceAddSolution
+public bool TryMixAndOverflow(Entity<SolutionComponent> soln, Solution toAdd, FixedPoint2 overflowThreshold, out Solution overflowingSolution)
+public void SetTemperature(Entity<SolutionComponent> soln, float temperature)
+```
 
-`TryMixAndOverflow` is the spill path when a beaker is full. `Content.Shared/Fluids/SharedPuddleSystem.cs` is what the overflow becomes in the world. Do not delete the overflow solution.
+`DefaultSolution` EntProtoId = `"Solution"`. Quantities are `FixedPoint2`, not `float`. `ReactionPrototype.Reactants` is `Dictionary<ProtoId<ReagentPrototype>, ReactantInfo>`; `MinimumTemperature` maps from YAML `minTemp` (default `0`); `ConserveEnergy` defaults true.
+
+## Fish-specific notes
+
+Fish health analyzer reagent reads live in `HealthAnalyzerSystem.Reagents.cs` with client `FishHealthAnalyzerControl.Medication.cs`. A new reagent that should show on the scanner must be visible to that partial. Syndicate PAI hypo injects use chemistry solutions via `ss14-pai`.
+
+## MUST
+
+1. Add/transfer reagents through `TryAddReagent` / `TryTransferSolution` / `TryMixAndOverflow`.
+2. Use `FixedPoint2` for volumes.
+3. Spill overflow into puddles (`ss14-fluids`) — do not delete overflow solutions.
+
+## MUST NOT
+
+1. Storing moles as raw `float` on a new beaker component when the rest uses `FixedPoint2`.
+2. Putting beaker recipes on `GasReactionPrototype`.
+3. Using `IRobustRandom` to pick reaction products in shared predicted code.
 
 ## Related skills
 
-- `ss14-medical` — health analyzer, IPC welding heal
-- `ss14-fluids` — SharedPuddleSystem
-- `ss14-body` — BodySystem, surgery organs
-- `ss14-status-effects` — StatusEffectsSystem / StatusEffectNew
+- `ss14-medical` — analyzer / healing
+- `ss14-fluids` — puddle overflow
+- `ss14-body` — metabolizer organs
+- `ss14-status-effects` — chem status effects
+- `ss14-atmos-system` — gas reactions ≠ chem
+- `ss14-pai` — syndicate hypo reagents
+- `ss14-skill-router` — symptom → skill map
+- `ss14-anti-hallucination` — do not invent solution APIs
 
 ## Antipatterns
 
-- Adding reagents with `float` math and a new solution dictionary. Call `TryAddReagent`.
-- A reaction with an empty `Reactants` dictionary. It never runs, and it can still load.
-- Using `IRobustRandom` to pick a reaction product in shared code. Both sides mix the same solution during prediction.
-- Confusing `minTemp` on a chemical reaction with atmos fire temperature. Hotspots are `AtmosphereSystem.Hotspot.cs`.
+- Adding reagents with `float` math and a custom dictionary.
+- A reaction with empty `Reactants` that never runs but still loads.
+- Confusing `minTemp` with atmos fire / hotspot temperature.
+- Using obsolete `PopupClient` for “beaker full”; prefer `PopupEntity`.

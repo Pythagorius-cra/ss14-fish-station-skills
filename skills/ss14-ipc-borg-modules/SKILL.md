@@ -50,6 +50,10 @@ Tests: `BorgMk2UpgradeTest`, `BorgMk2VisualsTest`, `BorgNoFallComponentReplicati
 
 ## Related skills
 
+- `ss14-fish-ipc-role-modules` — OPEN PR #683 draft — role IPC grants / sealed battery
+- `ss14-skill-evals` — scenarios to verify an agent picked the right skill
+- `ss14-anti-hallucination` — known false claims agents must not invent
+- `ss14-skill-router` — symptom → skill entry map
 - `ss14-interaction-system` — HandOfferSystem.CanHandOff
 - `ss14-virtual-items` — VirtualItem / Unremoveable vs borg hands
 - `ss14-species` — SpeciesPrototype, IPC respirator

@@ -5,24 +5,69 @@ type: knowledge
 lifecycle: active
 ---
 
-# Vending machines
+# Vending
 
-`Content.Server/VendingMachines/VendingMachineSystem.cs` is the server machine. Shared partials are `Content.Shared/VendingMachines/SharedVendingMachineSystem.cs`, `SharedVendingMachineSystem.Eject.cs`, and `SharedVendingMachineSystem.Restock.cs`. Sunrise random restock is `Content.Shared/_Sunrise/VendingMachines/SharedVendingMachineSystem.RandomRestock.cs`. The client is `Content.Client/VendingMachines/VendingMachineSystem.cs`.
+Shared inventory helpers live on `SharedVendingMachineSystem`. Server `VendingMachineSystem` handles eject/shooting/contraband flags. Restock from prototypes — do not invent a parallel vendor inventory dictionary in a Fish partial unless extending the system.
 
-Eject is the eject partial. Restock is the restock partial. Do not spawn the item in the server `Update` and also call eject.
+## Source of truth
 
-PR #336 (SS13-like ore redemption and a mining vendor) is not merged. Do not add mining points to `VendingMachineSystem` from that draft.
+| Path | Role |
+| --- | --- |
+| `Content.Shared/VendingMachines/SharedVendingMachineSystem.cs` | Inventory helpers |
+| `Content.Server/VendingMachines/VendingMachineSystem.cs` | Eject / flags |
+| Vending components / restock boxes | Data |
+| Access / emag paths | Unauthorized eject |
 
-A vendor that needs power uses the APC receiver. `ActivatableUIRequiresPowerSystem` closes the UI when power is lost. The eject should not run while the machine is unpowered if the existing system already checks that. Read the eject partial before adding a second power check that disagrees.
+## Public API
+
+From `SharedVendingMachineSystem`:
+
+```csharp
+public void RestockInventoryFromPrototype(EntityUid uid, /* ... */)
+public List<VendingMachineInventoryEntry> GetAllInventory(EntityUid uid, VendingMachineComponent? component = null)
+public List<VendingMachineInventoryEntry> GetAvailableInventory(EntityUid uid, VendingMachineComponent? component = null)
+```
+
+From `VendingMachineSystem`:
+
+```csharp
+public void SetShooting(Entity<VendingMachineEjectComponent?> entity, bool canShoot)
+public void SetContraband(Entity<VendingMachineComponent> entity, bool contraband)
+public void EjectRandom(/* ... */)
+```
+
+## Fish-specific notes
+
+Vendor access still goes through `AccessReaderSystem` (`ss14-access`). Emagged shooting uses `SetShooting` — do not hardcode projectile spam beside the eject path. Cargo/restock economy is separate (`ss14-cargo`). Prefer `PopupEntity` for “out of stock”.
+
+## MUST
+
+1. Restock via `RestockInventoryFromPrototype`.
+2. Read stock via `GetAvailableInventory` / `GetAllInventory`.
+3. Toggle dangerous eject with `SetShooting` / `SetContraband` intentionally.
+
+## MUST NOT
+
+1. Spawning vendor items with `Spawn` and skipping inventory decrement.
+2. Client-authoritative infinite stock.
+3. Ignoring access/emag checks the machine already has.
 
 ## Related skills
 
-- `ss14-access` — AccessReaderSystem.IsAllowed
-- `ss14-stacks` — SharedStackSystem
-- `ss14-cargo` — funds, bounties, telepad
+- `ss14-access` — vendor locks
+- `ss14-cargo` — restock economy
+- `ss14-stacks` — stacked products
+- `ss14-ui-hud` — vendor BUI
+- `ss14-skill-router` — symptom → skill map
+- `ss14-anti-hallucination` — do not invent eject APIs
+
+## Notes for agents
+
+- `GetAvailableInventory` may differ from `GetAllInventory` when items are locked/contraband.
+- Emagged shooting is an intentional flag via `SetShooting` — document it, do not surprise-add.
+- Cross-link `ss14-access` for vendor ID checks.
 
 ## Antipatterns
 
-- Charging cargo in `CargoSystem.Funds` from the vendor. Vendors have their own inventory.
-- Putting IPC modules in a vendor and expecting them to install. Installation is `CanInsertModule` after the item is in a hand or a module container.
-- Client-side eject. The client system displays. The server ejects.
+- Restocking by editing component lists without the restock helper.
+- Using obsolete `PopupClient`; prefer `PopupEntity`.

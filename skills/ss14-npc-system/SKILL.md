@@ -7,39 +7,64 @@ lifecycle: active
 
 # NPC
 
-Master combat AI is the HTN planner in `Content.Server/NPC/HTN/HTNSystem.cs`. It is server-only. `HTNSystem` subscribes `HTNComponent` to `MobStateChangedEvent`, `MapInitEvent`, `ComponentStartup`, `PlayerAttachedEvent`, and `PlayerDetachedEvent` through `NPCSystem`.
+Master combat AI is the HTN planner in `HTNSystem` (server-only). Fish expedition maps scale HTN blackboard vision via `ExpeditionMobSystem`. Open PR `#681` (`FishNpcBrain`) is **not** on master — do not document Hunt/Engage/Flee modes as shipped.
 
-`HTNComponent` (`Content.Server/NPC/HTN/HTNComponent.cs`) requires `rootTask`. The prototype field is an `HTNCompoundTask`. `checkServices` defaults to true and lets services retarget without a new plan. `planCooldown` defaults to `0.45f`. `Plan` is not described as save-game state. The file says full-game serialization is a TODO.
+## Source of truth
 
-Compound prototypes are `type: htnCompound` via `[Prototype("htnCompound")]` on `HTNCompoundPrototype`. `branches` is required. `AllowRecursion` defaults to false and exists so the compound-recursion integration test can skip a compound that is supposed to recurse. Do not set it to hide a cycle you did not mean to write.
+| Path | Role |
+| --- | --- |
+| `Content.Server/NPC/HTN/HTNSystem.cs` | Planner |
+| `Content.Server/NPC/HTN/HTNComponent.cs` | Requires `rootTask` |
+| `HTNCompoundPrototype` (`htnCompound`) | Compound branches |
+| `Content.Server/NPC/HTN/PrimitiveTasks/` | Operators (not EntitySystems) |
+| `Content.Server/_Fish/Salvage/ExpeditionMobSystem.cs` | Vision boost |
+| `Content.IntegrationTests/Tests/_Fish/Salvage/ExpeditionMobsTest.cs` | Tests |
+| Draft `ss14-fish-npc-brain` | Open #681 docs |
 
-The planner queue is `JobQueue _planQueue = new(0.004)`. Do not plan synchronously inside another entity's `Update`. Operators live under `Content.Server/NPC/HTN/PrimitiveTasks`. They are not `EntitySystem`s, so they must not take `[Dependency] EntityQuery<T>`.
+## Public API
 
-## What is not on master
+From `HTNSystem`:
 
-PR #681 (`FishNpcBrain`, modes Hunt / EngageRanged / EngageMelee / Reload / Search / Flee, Assault and Defense doctrines) is open. `Content.Server/_Fish/NPC/FishNpcBrainSystem.cs` is not in the master tree this skill was checked against. Do not document those modes as shipped, and do not disable `HTNComponent` in new code in order to "hand off" to that brain.
+```csharp
+public void SetHTNEnabled(Entity<HTNComponent> ent, bool state, float planCooldown = 0f)
+public void Replan(HTNComponent component)
+public void UpdateNPC(ref int count, int maxUpdates, float frameTime)
+public void ShutdownTask(HTNOperator currentOperator, NPCBlackboard blackboard, HTNOperatorStatus status)
+public void ShutdownPlan(HTNComponent component)
+public string GetDomain(HTNCompoundTask compound)
+```
 
-## Expedition vision, which did land
+`HTNComponent`: `checkServices` default true; `planCooldown` default `0.45f`. Planner queue `JobQueue _planQueue = new(0.004)`. Subscribes via `NPCSystem` to mob state / map init / player attach-detach.
 
-`Content.Server/_Fish/Salvage/ExpeditionMobSystem.cs` scales HTN blackboard radii on an expedition map:
+From `ExpeditionMobSystem`: `RadiusMultiplier = 1.5f`, `RadiusCap = 35f`, `BoostMobVision(mapUid)` — keys `VisionRadius` / `AggroVisionRadius`; uses `AllEntityQuery` for paused maps.
 
-- `RadiusMultiplier` is `1.5f`.
-- `RadiusCap` is `35f`. Pirates already sit above the cap and are left alone.
-- Keys are the strings `VisionRadius` and `AggroVisionRadius`.
-- `BoostMobVision` uses `AllEntityQuery<HTNComponent, TransformComponent>()` because the map is still paused. Call it once after the mobs exist.
+## Fish-specific notes
 
-The test file is `Content.IntegrationTests/Tests/_Fish/Salvage/ExpeditionMobsTest.cs`.
+Do **not** claim `#681` as merged. Draft skill: `ss14-fish-npc-brain`. Do not disable `HTNComponent` to “hand off” to an unmerged brain. `AllowRecursion` on compounds defaults false — do not set it to hide accidental cycles. Admin HTN debug messages require `AdminFlags.Debug` (`ss14-admin`, `ss14-netcode-system`).
+
+## MUST
+
+1. Plan asynchronously via HTN queue — do not plan synchronously inside another entity's `Update`.
+2. Call `BoostMobVision` once after expedition mobs exist.
+3. Keep operators free of `[Dependency] EntityQuery<T>`.
+
+## MUST NOT
+
+1. Writing a second combat brain beside HTN while `#681` is unmerged.
+2. Calling `BoostMobVision` every tick (read `ScaleRadius` before double-calling).
+3. Using `EntityQueryEnumerator` on paused expedition maps and concluding there is no AI.
 
 ## Related skills
 
-- `ss14-salvage` — magnet, expeditions, ExpeditionMobSystem
-- `ss14-combat-damage` — TryChangeDamage, DisarmedEvent
-- `ss14-physics-system` — PreventCollideEvent, shoves, throwing
-- `ss14-pythagorius-workflow` — PR body shape, Can* gates, CodeRabbit agree/decline templates
+- `ss14-salvage` — expeditions / magnet
+- `ss14-fish-npc-brain` — OPEN PR #681 draft
+- `ss14-combat-damage` — combat results
+- `ss14-physics-system` — movement/collide
+- `ss14-admin` — HTN debug flags
+- `ss14-anti-hallucination` — #681 not merged
+- `ss14-skill-router` — symptom → skill map
 
 ## Antipatterns
 
-- Writing a second combat brain beside HTN while #681 is unmerged.
-- Putting `[Dependency] EntityQuery<T>` on an HTN operator.
-- Calling `BoostMobVision` every tick. The multiplier would stack if the method is not idempotent. Read `ScaleRadius` before calling it twice.
-- Using `EntityQueryEnumerator` for paused expedition mobs and concluding the map has no AI.
+- Full-game serialization assumptions on `Plan` (file notes TODO).
+- Force-sending all mobs into PVS instead of HTN vision scaling.

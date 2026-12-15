@@ -74,6 +74,9 @@ public bool CanHandOff(EntityUid holder, EntityUid item)
 
 ## Related skills
 
+- `ss14-skill-evals` — scenarios to verify an agent picked the right skill
+- `ss14-anti-hallucination` — known false claims agents must not invent
+- `ss14-skill-router` — symptom → skill entry map
 - `ss14-virtual-items` — VirtualItem / Unremoveable vs borg hands
 - `ss14-verbs` — AlternativeVerb / GetVerbsEvent
 - `ss14-doafter-system` — TryStartDoAfter, Cancel, cuff breakout id

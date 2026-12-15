@@ -45,6 +45,9 @@ CodeRabbit also required `RemoveRelay` rather than deleting `RelayInputMoverComp
 
 ## Related skills
 
+- `ss14-skill-evals` — scenarios to verify an agent picked the right skill
+- `ss14-anti-hallucination` — known false claims agents must not invent
+- `ss14-skill-router` — symptom → skill entry map
 - `ss14-obr-nadzor` — oversight console hub (#627)
 - `ss14-audio-system` — PlayPvs / PlayPredicted / PlayGlobal, nadzor.ogg
 - `ss14-speech-tts` — SpeechSystem, radio, Sunrise TTS

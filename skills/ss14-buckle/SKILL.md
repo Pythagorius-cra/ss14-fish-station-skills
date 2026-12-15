@@ -5,24 +5,71 @@ type: knowledge
 lifecycle: active
 ---
 
-# Buckling
+# Buckle
 
-`Content.Shared/Buckle/SharedBuckleSystem.cs` straps an entity to a chair or bed. It is not pulling. Pulling is `Content.Shared/Movement/Pulling/Systems/PullingSystem.cs`.
+Buckling straps entities into chairs/beds via `SharedBuckleSystem` partials (Buckle/Strap/Interaction). Do-after events `BuckleDoAfterEvent` / `UnbuckleDoAfterEvent` use the do-after system. HUD uses alert category `"Buckled"`.
 
-Cuff breakout sets `BreakOnMove = true`. A buckle that moves the cuffed entity can cancel the bar because the do-after sees movement. Do not also cancel `SelfBreakoutDoAfter` from the buckle system. The do-after flag is the mechanism. The push interrupt is only for a handled `DisarmedEvent`.
+## Source of truth
 
-Hand offers require the target to fail `MobStateSystem.IsIncapacitated` in `CanOffer`. Buckled is not incapacitated. A buckled player can still be offered an item if the other checks pass.
+| Path | Role |
+| --- | --- |
+| `Content.Shared/Buckle/SharedBuckleSystem.cs` | Root |
+| `SharedBuckleSystem.Buckle.cs` | TryBuckle / Unbuckle |
+| `SharedBuckleSystem.Strap.cs` | Strap enable |
+| `SharedBuckleSystem.Interaction.cs` | Interaction |
+| `Content.Shared/Buckle/Components/BuckleComponent.cs` | Buckle state + events |
+| `BuckleDoafterEvent.cs` | Do-after events |
+| `Content.Server/Buckle/Systems/BuckleSystem.cs` | Server |
+| `Content.Shared/_Sunrise/Buckle/SharedBuckleSystem.Sunrise.cs` | Sunrise |
 
-Beds used for surgery are the surgery BUI, not `SharedBuckleSystem` alone. See `ss14-medical`.
+## Public API
+
+```csharp
+public static ProtoId<AlertCategoryPrototype> BuckledAlertCategory = "Buckled";
+public bool IsBuckled(EntityUid uid, BuckleComponent? component = null)
+public bool TryBuckle(EntityUid buckle, EntityUid? user, EntityUid strap, BuckleComponent? buckleComp = null, bool popup = true)
+public bool TryUnbuckle(EntityUid buckleUid, /* ... */)
+public bool TryUnbuckle(Entity<BuckleComponent?> buckle, EntityUid? user, bool popup)
+public void Unbuckle(Entity<BuckleComponent?> buckle, EntityUid? user)
+public bool CanUnbuckle(Entity<BuckleComponent?> buckle, EntityUid user, bool popup)
+public void StrapSetEnabled(EntityUid strapUid, bool enabled, StrapComponent? strapComp = null)
+```
+
+Events: `StrapAttemptEvent`, `BuckleAttemptEvent`, `UnstrapAttemptEvent`, `UnbuckleAttemptEvent` (cancellable); `StrappedEvent`, `BuckledEvent`, `UnstrappedEvent`, `UnbuckledEvent`. Default unbuckle do-after time on component: `2f` seconds; buckle delay default `0.25f`.
+
+## Fish-specific notes
+
+Cuff breakout move flags are independent (`ss14-doafter-system`). Mech entry is not buckle (`ss14-mechs`). Prefer `PopupEntity` when `popup: true` paths fire. Cryo/medical beds may add eject locks (`ss14-medical`).
+
+## MUST
+
+1. Buckle/unbuckle through `TryBuckle` / `TryUnbuckle` / `Unbuckle`.
+2. Honor attempt-event cancellation.
+3. Use `StrapSetEnabled` to disable straps instead of deleting strap comps.
+
+## MUST NOT
+
+1. Parenting a mob under a chair without buckle systems.
+2. Using buckle as a substitute for cryo insert / mech entry.
+3. Client-authoritative buckle that skips attempt events.
 
 ## Related skills
 
-- `ss14-interaction-system` — HandOfferSystem.CanHandOff
-- `ss14-physics-system` — PreventCollideEvent, shoves, throwing
-- `ss14-doafter-system` — TryStartDoAfter, Cancel, cuff breakout id
+- `ss14-doafter-system` — buckle/unbuckle do-afters
+- `ss14-medical` — beds / cryo
+- `ss14-mechs` — entry ≠ buckle
+- `ss14-alerts` — Buckled category
+- `ss14-interaction-system` — interaction gates
+- `ss14-skill-router` — symptom → skill map
+- `ss14-anti-hallucination` — do not invent buckle APIs
+
+## Notes for agents
+
+- Default buckle delay `0.25f`; unbuckle do-after default `2f` on `BuckleComponent`.
+- Alert category id is `"Buckled"` — clear/show via alerts systems when needed.
+- Cross-link `ss14-doafter-system` for buckle/unbuckle do-after events.
 
 ## Antipatterns
 
-- Setting `Incapacitated` on buckle. That blocks `CanOffer` and other interactions that share the mob-state check.
-- Using `PullingSystem` to implement a chair. The buckle component is the strap.
-- Cancelling do-afters inside `SharedBuckleSystem` "to be safe". `BreakOnMove` already lists which bars care.
+- Ignoring `CanUnbuckle` when adding forced eject verbs.
+- Silent fails without popup when `popup: true` is expected.

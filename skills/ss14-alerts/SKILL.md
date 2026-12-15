@@ -7,23 +7,65 @@ lifecycle: active
 
 # Alerts
 
-HUD alert icons are `Content.Shared/Alert/AlertsSystem.cs`, `Content.Server/Alert/ServerAlertsSystem.cs`, and `Content.Client/Alerts/ClientAlertsSystem.cs`. Those are the icons on the player, not the station code level.
+HUD alert icons are `AlertsSystem` (`ShowAlert` / `ClearAlert`). Station alert **levels** (green/blue/…) are a different alert-level system used by nuke arming etc. — do not confuse icon alerts with station codes. Weightless uses alert prototype id `"Weightless"` (`ss14-gravity`).
 
-Station alert levels are the communications console and `AlertLevelSystem`. ObrNadzor calls `_alertLevel.TrySetAdditionalLevel` and `_alertLevel.IsLevelActive`. The level id is `ObrNadzorConsoleComponent.OversightAlertLevel`. Prototypes are `Resources/Prototypes/_Fish/ObrNadzor/alert_levels.yml` and the edited `Resources/Prototypes/Entities/Stations/alert_levels.yml`. Locale keys include `alert-level-fish-nadzor-code-announcement` in `Resources/Locale/en-US/_strings/_fish/alert-levels/alert-levels.ftl` and `ru-RU`.
+## Source of truth
 
-`FishNadzor` is not selectable. `TrySetAdditionalLevel` needs `force: true`. `playSound` and `announce` are false because the sound and the text are sent by `ObrNadzorSystem.Blackout`. See `ss14-announcements-system`.
+| Path | Role |
+| --- | --- |
+| `Content.Shared/Alert/AlertsSystem.cs` | HUD alerts API |
+| Alert prototypes under `Content.Shared/Alert/` | `AlertPrototype`, categories |
+| Station alert-level systems | Station codes (nuke, etc.) |
+| Fish Nadzor-related alert prototypes | FishNadzor icons if present |
 
-Fish also has `Content.Client/_Fish/Communications/UI/Widgets/AlertLevelControls.Fish.cs` for the communications console widget.
+## Public API
+
+```csharp
+public IReadOnlyDictionary<AlertKey, AlertState>? GetActiveAlerts(Entity<AlertsComponent?> entity)
+public short GetSeverityRange(ProtoId<AlertPrototype> alertType)
+public short GetMaxSeverity(ProtoId<AlertPrototype> alertType)
+public short GetMinSeverity(ProtoId<AlertPrototype> alertType)
+public bool IsShowingAlert(Entity<AlertsComponent?> entity, ProtoId<AlertPrototype> alertType)
+public bool IsShowingAlertCategory(Entity<AlertsComponent?> entity, ProtoId<AlertCategoryPrototype> alertCategory)
+public bool TryGetAlertState(Entity<AlertsComponent?> entity, AlertKey key, out AlertState alertState)
+public void ShowAlert(Entity<AlertsComponent?> entity, /* alert + severity overloads */)
+public void ShowAlert(Entity<AlertsComponent?> entity, AlertState state)
+public void UpdateAlert(Entity<AlertsComponent?> entity, /* ... */)
+public void ClearAlertCategory(Entity<AlertsComponent?> entity, ProtoId<AlertCategoryPrototype> category)
+public void ClearAlert(Entity<AlertsComponent?> entity, ProtoId<AlertPrototype> alertType)
+public bool TryGet(ProtoId<AlertPrototype> alertType, out AlertPrototype? alert)
+public bool ActivateAlert(EntityUid user, AlertPrototype alert)
+```
+
+Temperature damage uses category `"Temperature"` (`ss14-temperature`).
+
+## Fish-specific notes
+
+ObrNadzor may show Fish-specific HUD/alert affordances — keep them on alert prototypes + `ShowAlert`, not by drawing free-floating HUD widgets that ignore `AlertsComponent`. Station level changes on nuke arm use alert-level APIs (`ss14-nuke`).
+
+## MUST
+
+1. Show/clear HUD icons via `ShowAlert` / `ClearAlert` / category clears.
+2. Clamp severity with min/max helpers.
+3. Distinguish HUD alerts from station alert levels.
+
+## MUST NOT
+
+1. Writing alert UI state only on the client without server `ShowAlert`.
+2. Reusing weightless alert ids for unrelated warnings.
+3. Clearing all alerts by deleting `AlertsComponent`.
 
 ## Related skills
 
-- `ss14-announcements-system` — ObrNadzor sound vs TTS-off radio text
-- `ss14-obr-nadzor` — oversight console hub (#627)
-- `ss14-status-effects` — StatusEffectsSystem / StatusEffectNew
-- `ss14-ui-hud` — BUI, XAML, EUI
+- `ss14-gravity` — Weightless alert
+- `ss14-temperature` — temperature alert category
+- `ss14-ui-hud` — HUD presentation
+- `ss14-nuke` — station alert levels
+- `ss14-obr-nadzor` — Fish nadzor UX
+- `ss14-skill-router` — symptom → skill map
+- `ss14-anti-hallucination` — HUD vs station alerts
 
 ## Antipatterns
 
-- Showing the nadzor code as a mob `AlertsSystem` icon only. The station level is the alert-level prototype.
-- Setting the level with `announce: true` and also sending the radio message.
-- Adding the level without `selectable: false` and then forgetting `force`, or the reverse. The code comment says the prototype is not selectable and the call passes `force: true`.
+- Spamming `ShowAlert` every tick instead of `UpdateAlert` when only severity changes.
+- Using obsolete `PopupClient` where an alert icon is the right signal.

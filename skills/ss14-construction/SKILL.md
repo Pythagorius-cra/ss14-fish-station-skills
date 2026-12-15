@@ -7,57 +7,75 @@ lifecycle: active
 
 # Construction
 
-Graphs are prototypes. The runtime is `Content.Server/Construction/ConstructionSystem.cs`, a `sealed partial` of `SharedConstructionSystem`. Partials next to it include `ConstructionSystem.Graph.cs`, `ConstructionSystem.Guided.cs`, and `ConstructionSystem.Machine.cs`. Flatpacks are `Content.Server/Construction/FlatpackSystem.cs` and `Content.Shared/Construction/SharedFlatpackSystem.cs`, with `FlatpackComponent` and `FlatpackCreatorComponent`. The Fish test is `Content.IntegrationTests/Tests/_Fish/Construction/FlatpackTest.cs`. Crafting coverage is `Content.IntegrationTests/Tests/_Fish/FishCraftingTests.cs`.
+Graphs are prototypes (`ConstructionGraphPrototype`). Runtime is server `ConstructionSystem` (`sealed partial` of `SharedConstructionSystem`) with Graph/Guided/Machine partials. Flatpacks are `FlatpackSystem` / `SharedFlatpackSystem`. Step `doAfter` seconds use the construction do-after path, not cuff `UnCuffDoAfterEvent`.
 
-`ConstructionGraphPrototype` is `Content.Shared/Construction/Prototypes/ConstructionGraphPrototype.cs`. `start` defaults to `"start"`. `AfterDeserialization` throws `InvalidDataException` if a node name is null or empty, and the message includes the graph id.
+## Source of truth
 
-## A graph that is wired to an entity
+| Path | Role |
+| --- | --- |
+| `Content.Server/Construction/ConstructionSystem.cs` | Root |
+| `ConstructionSystem.Graph.cs` | Node/edge/change API |
+| `ConstructionSystem.Guided.cs` | Guided construction |
+| `ConstructionSystem.Machine.cs` | Machine frames |
+| `Content.Shared/Construction/SharedConstructionSystem.cs` | Shared helpers |
+| `Content.Shared/Construction/Prototypes/ConstructionGraphPrototype.cs` | Graph proto |
+| `Content.Shared/Construction/Prototypes/ConstructionPrototype.cs` | Construction proto |
+| `Content.Shared/Construction/Steps/*.cs` | Step types (material/tool/tag/…) |
+| `Content.Server/Construction/FlatpackSystem.cs` | Flatpacks |
+| `Content.Shared/Construction/SharedFlatpackSystem.cs` | Shared flatpack |
+| `Content.IntegrationTests/Tests/_Fish/Construction/FlatpackTest.cs` | Flatpack test |
+| `Content.IntegrationTests/Tests/_Fish/FishCraftingTests.cs` | Crafting tests |
 
-`Resources/Prototypes/Recipes/Crafting/Graphs/improvised/makeshifthandcuffs.yml`:
+## Public API
 
-```yaml
-- type: constructionGraph
-  id: makeshifthandcuffs
-  start: start
-  graph:
-    - node: start
-      edges:
-        - to: cuffscable
-          steps:
-            - material: Cable
-              amount: 15
-              doAfter: 5
-    - node: cuffscable
-      entity: Cablecuffs
+From `ConstructionSystem.Graph`:
+
+```csharp
+public bool AddContainer(EntityUid uid, string container, ConstructionComponent? construction = null)
+public ConstructionGraphPrototype? GetCurrentGraph(EntityUid uid, ConstructionComponent? construction = null)
+public ConstructionGraphNode? GetCurrentNode / GetCurrentEdge / GetCurrentStep / GetTargetNode / GetTargetEdge
+public (ConstructionGraphNode?, ConstructionGraphEdge?) GetCurrentNodeAndEdge(...)
+public (ConstructionGraphEdge? edge, ConstructionGraphStep? step) GetCurrentEdgeAndStep(...)
+public ConstructionGraphNode? GetNodeFromGraph(ConstructionGraphPrototype graph, string id)
+public ConstructionGraphEdge? GetEdgeFromNode(ConstructionGraphNode node, int index)
+public ConstructionGraphStep? GetStepFromEdge(ConstructionGraphEdge edge, int index)
+public bool ChangeNode(EntityUid uid, EntityUid? userUid, string id, bool performActions = true, ConstructionComponent? construction = null)
+public bool ChangeGraph(EntityUid uid, EntityUid? userUid, string graphId, string nodeId, bool performActions = true, ConstructionComponent? construction = null)
 ```
 
-`Cablecuffs` in `Resources/Prototypes/Entities/Objects/Misc/handcuffs.yml` has:
+Events: `ConstructionChangeEntityEvent(New, Old)`, `AfterConstructionChangeEntityEvent(Graph, CurrentNode, PreviousNode)`.
 
-```yaml
-- type: Construction
-  graph: makeshifthandcuffs
-  node: cuffscable
-```
+Shared: `GetPredicate`, `GetExamineName`. Graph `start` defaults to `"start"`; empty node names throw `InvalidDataException` including the graph id.
 
-The node string on the entity has to be a key in `Nodes`. Deconstruction walks back along edges. `doAfter: 5` is seconds for that step and uses the construction do-after, not `UnCuffDoAfterEvent`. `Cablecuffs` also sets `breakoutTime: 3`, which is independent of the craft time.
+## Fish-specific notes
 
-## Fish files
+Example graph `makeshifthandcuffs` (vanilla id — do not rename): Cable×15 `doAfter: 5` → node `cuffscable` entity `Cablecuffs`. Entity `Construction` component must set `graph` + `node` matching a key in `Nodes`. `Cablecuffs` `breakoutTime: 3` is independent of craft time. New Fish graphs under `Resources/Prototypes/_Fish/` with Fish id prefix. Preferences store construction favorites via `SetConstructionFavorites` (`ss14-preferences`).
 
-New graphs go under `Resources/Prototypes/_Fish/` with an id that starts with `Fish` when the prototype is new. The makeshift graph is vanilla and keeps the id `makeshifthandcuffs`. Do not rename it.
+## MUST
 
-`FishCraftingTests` is the place to assert a new Fish recipe spawns the entity named by the target node. Follow `ss14-tests-authoring`: spawn materials in `WaitPost`, assert the result in `WaitAssertion`.
+1. Advance machines/crafts with `ChangeNode` / `ChangeGraph`, not by spawning the finished machine ad-hoc.
+2. Keep entity `Construction.node` equal to a real graph node key.
+3. Assert new Fish recipes in `FishCraftingTests` (spawn materials in `WaitPost`, assert in `WaitAssertion`).
+
+## MUST NOT
+
+1. Empty graph node names.
+2. Changing `Handcuff.breakoutTime` inside the graph YAML.
+3. Completing a machine frame by spawning the machine outside `ConstructionSystem.Machine`.
 
 ## Related skills
 
-- `ss14-yaml-prototypes` — YAML prototypes, Fish ids, construction graphs
-- `ss14-doafter-system` — TryStartDoAfter, Cancel, cuff breakout id
-- `ss14-stacks` — SharedStackSystem
-- `ss14-lathe` — SharedLatheSystem.CanProduce
-- `ss14-interaction-system` — HandOfferSystem.CanHandOff
+- `ss14-yaml-prototypes` — graph YAML / Fish ids
+- `ss14-doafter-system` — step timers vs cuff do-after
+- `ss14-stacks` — material stacks
+- `ss14-lathe` — machine recipes vs craft graphs
+- `ss14-preferences` — construction favorites
+- `ss14-interaction-system` — interaction gates
+- `ss14-skill-router` — symptom → skill map
+- `ss14-anti-hallucination` — do not invent graph APIs
 
 ## Antipatterns
 
-- A graph node with an empty name. Deserialization throws.
-- `entity:` on a node pointing at a prototype that does not exist. The linter catches missing parents. A missing entity id on a node fails when the step completes.
-- Changing `Cablecuffs` breakout time inside the graph file. That field is on the `Handcuff` component.
-- Completing a machine frame by spawning the machine in a system instead of advancing the graph node. `ConstructionSystem.Machine.cs` is the path that already does this.
+- `entity:` on a node pointing at a missing prototype.
+- Treating construction `doAfter` as `UnCuffDoAfterEvent`.
+- Skipping `performActions: true` when node actions must run, then wondering why the entity did not swap.

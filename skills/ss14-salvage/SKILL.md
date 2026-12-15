@@ -5,25 +5,67 @@ type: knowledge
 lifecycle: active
 ---
 
-# Salvage and expeditions
+# Salvage
 
-`Content.Server/Salvage/SalvageSystem.cs` is partial. The other files are `SalvageSystem.Runner.cs`, `SalvageSystem.Magnet.cs`, and `SalvageSystem.ExpeditionConsole.cs`. Magnet UI state types include `SalvageMagnetBoundUserInterfaceState`.
+Salvage magnets/expeditions are server salvage systems. Fish `ExpeditionMobSystem` scales HTN vision radii on expedition maps after mobs exist. Do **not** force-send every mob into PVS (`ss14-pvs-system`, `ss14-npc-system`).
 
-Fish expedition AI is `Content.Server/_Fish/Salvage/ExpeditionMobSystem.cs`. `BoostMobVision(EntityUid mapUid)` multiplies blackboard keys `VisionRadius` and `AggroVisionRadius` by `RadiusMultiplier` (`1.5f`) up to `RadiusCap` (`35f`). It enumerates with `AllEntityQuery<HTNComponent, TransformComponent>()` because the map is paused when mobs have just spawned. The comment says to call it once.
+## Source of truth
 
-The test is `Content.IntegrationTests/Tests/_Fish/Salvage/ExpeditionMobsTest.cs`.
+| Path | Role |
+| --- | --- |
+| `Content.Server/Salvage/SalvageSystem.cs` | Salvage root |
+| Salvage expedition / magnet systems under `Content.Server/Salvage/` | Expeditions |
+| `Content.Server/_Fish/Salvage/ExpeditionMobSystem.cs` | Vision boost |
+| `Content.IntegrationTests/Tests/_Fish/Salvage/ExpeditionMobsTest.cs` | Tests |
+| Shared salvage modifiers (temperature etc.) | Expedition mods |
 
-PR #681's `FishNpcBrain` is not this system and is not on master. Expedition mobs still run HTN. The boost only changes two blackboard floats.
+## Public API
+
+`SalvageSystem` initializes/updates salvage flows — read partials beside it for magnet/expedition entry points before inventing `StartExpedition` names.
+
+From `ExpeditionMobSystem`:
+
+```csharp
+public const float RadiusMultiplier = 1.5f;
+public const float RadiusCap = 35f;
+public void BoostMobVision(EntityUid mapUid)
+```
+
+Scale formula: `Min(radius * RadiusMultiplier, Max(radius, RadiusCap))` — radii already above the cap stay put. Keys: `VisionRadius`, `AggroVisionRadius`. Uses `AllEntityQuery` because the map may be paused.
+
+## Fish-specific notes
+
+PR `#681` FishNpcBrain is **not** on master — do not disable HTN to hand off to it (`ss14-npc-system`, `ss14-anti-hallucination`). Call `BoostMobVision` once after mobs exist; do not stack every tick.
+
+## MUST
+
+1. Boost expedition vision through `BoostMobVision` after spawn.
+2. Keep mob AI on HTN until a merged replacement exists.
+3. Use salvage systems for magnet/expedition console behavior.
+
+## MUST NOT
+
+1. Calling `BoostMobVision` every tick.
+2. `AddForceSend` on every expedition mob.
+3. Documenting open `#681` brain modes as shipped.
 
 ## Related skills
 
-- `ss14-npc-system` — HTN on master; FishNpcBrain #681 open
-- `ss14-shuttles` — CanFTL, docking, ObrCallSystem
-- `ss14-game-rules` — GameTicker, antag selection
+- `ss14-npc-system` — HTN + open #681 warning
+- `ss14-pvs-system` — do not force-send mobs
+- `ss14-shuttles` — salvage shuttle FTL
+- `ss14-mapping` — expedition maps
+- `ss14-skill-router` — symptom → skill map
+- `ss14-anti-hallucination` — #681 not merged
+- `ss14-fish-npc-brain` — draft open PR skill
+
+## Notes for agents
+
+- Expedition temperature modifiers are salvage mods — not mob `TemperatureSystem` shortcuts.
+- Keep HTN enabled; open `#681` brain is draft-only (`ss14-fish-npc-brain`).
+- Cross-link `ss14-shuttles` when magnet/FTL bugs are misfiled under salvage AI.
 
 ## Antipatterns
 
-- Calling `BoostMobVision` from `Update`. Radii scale again if `ScaleRadius` is not guarded.
-- Using `EntityQueryEnumerator` and missing paused mobs, then spawning a second set.
-- Raising the cap above `35f` to affect pirates. The cap exists so large pirate radii stay put.
-- Replacing `HTNComponent` on expedition prototypes while the boost still queries that component.
+- Using `EntityQueryEnumerator` on paused expedition maps and concluding there is no AI.
+- Mixing salvage temperature mods with mob `TemperatureSystem` incorrectly.

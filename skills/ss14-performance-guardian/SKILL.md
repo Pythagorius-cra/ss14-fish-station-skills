@@ -35,16 +35,23 @@ The unit test is `Content.Tests/Shared/_Fish/PerformanceGuardian/PgLoadClassifie
 
 Locale: `Resources/Locale/en-US/_fish/performance-guardian.ftl` and `ru-RU`.
 
+CVars live on **`FishCCVars`** (namespace `Content.Shared._Fish.PerformanceGuardian`), config prefix **`pg.`** — full table in `ss14-cvars-system`. Example: `pg.enabled`, `pg.diagnose_budget_ms`, `pg.ui_refresh_seconds` (replicated for the open window).
+
 The admin command class is `PgAdminCommand`. Do not expose the collector to non-admins. `HTNSystem` checks `AdminFlags.Debug` for its own debug subscription. Follow that pattern for any new network event in `PgNetEvents`.
+
+PR `#321` is merged. Admin menu tab wiring: `AdminMenuWindow` tab title + `PerformanceGuardianLauncherTab`.
 
 ## Related skills
 
-- `ss14-cvars-system` — FishCVars including fish.casing_despawn_seconds
+- `ss14-cvars-system` — FishCVars + separate FishCCVars (pg.*)
 - `ss14-admin` — admin flags, aghost CVars
 - `ss14-ui-hud` — BUI, XAML, EUI
+- `ss14-anti-hallucination` — known false claims agents must not invent
+- `ss14-tests-authoring` — WaitPost / WaitAssertion, Fish integration tests
 
 ## Antipatterns
 
 - Running `PgCollectorSystem` work inside `AtmosphereSystem.Processing`. The collector is its own system.
 - Asserting UI text in `PgLoadClassifierTests`. That test is pure.
-- Putting guardian CVars in `FishCVars.cs`. They already have a partial file.
+- Putting guardian CVars in `Content.Shared/_Fish/CCVars/FishCVars.cs` or naming them `fish.pg_*`. Use the separate `FishCCVars` class and `pg.*` names.
+- Treating the launcher tab as a player-facing HUD.

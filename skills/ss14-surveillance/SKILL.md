@@ -5,26 +5,67 @@ type: knowledge
 lifecycle: active
 ---
 
-# Surveillance cameras
+# Surveillance
 
-`Content.Server/SurveillanceCamera/Systems/SurveillanceCameraSystem.cs` and `SurveillanceCameraSystem.Collide.cs` are the camera. Shared types are `Content.Shared/SurveillanceCamera/SharedSurveillanceCameraSystem.cs`. The client is `Content.Client/SurveillanceCamera/SurveillanceCameraSystem.cs`.
+Station cameras/monitors are `SurveillanceCameraSystem` (extends shared). ObrNadzor eyes are a different path — mover relay / eye entity, **not** `AddActiveViewer` on cameras (`ss14-obr-nadzor`, `ss14-pvs-system`). Holopad remote viewers are also separate (`ss14-holopad`).
 
-For the Fish oversight console eye (observe + takeover), read `ss14-obr-nadzor` — it deliberately does **not** ride this camera network. ObrNadzor does not use this system for the takeover eye. `TryStartTakeover` spawns `RemoteEntityProto`, adds `ObrNadzorEyeComponent`, and calls `SetEye` with the mover relay. `EndSession` calls `RemoveEye`. CodeRabbit asked that relay teardown use `RemoveRelay` rather than deleting `RelayInputMoverComponent` by itself. The observe partial is `ObrNadzorSystem.Observe.cs`.
+## Source of truth
 
-A security camera that should appear on the camera monitor stays on `SurveillanceCameraSystem`. A one-session admin eye stays on the nadzor eye. Mixing them leaves a camera network entity in the operator's eye.
+| Path | Role |
+| --- | --- |
+| `Content.Server/SurveillanceCamera/Systems/SurveillanceCameraSystem.cs` | Camera viewers |
+| Shared surveillance camera systems/comps | Shared base |
+| Monitors / camera consoles | UI consumers |
+| ObrNadzor eye systems | ≠ cameras |
 
-PVS still applies to whichever eye is active. Do not `AddForceSend` the whole station.
+## Public API
+
+```csharp
+public const int CameraNameLimit = 32;
+public bool IsGettingViewed(Entity<SurveillanceCameraComponent?> ent)
+public override void SetActive(EntityUid camera, bool setting, SurveillanceCameraComponent? component = null)
+public void AddActiveViewer(EntityUid camera, EntityUid player, EntityUid? monitor = null, SurveillanceCameraComponent? component = null, ActorComponent? actor = null)
+public void AddActiveViewers(EntityUid camera, HashSet<EntityUid> players, EntityUid? monitor = null, SurveillanceCameraComponent? component = null)
+public void SwitchActiveViewers(EntityUid oldCamera, EntityUid newCamera, HashSet<EntityUid> players, EntityUid? monitor = null, /* comps */)
+public void RemoveActiveViewer(EntityUid camera, EntityUid player, EntityUid? monitor = null, /* ... */)
+public void RemoveActiveViewers(EntityUid camera, HashSet<EntityUid> players, EntityUid? monitor = null, SurveillanceCameraComponent? component = null)
+```
+
+Events: `OnSurveillanceCameraViewerAddEvent`, `OnSurveillanceCameraViewerRemoveEvent`, `SurveillanceCameraDeactivateEvent`, `SurveillanceCameraSetActiveAttemptEvent`.
+
+## Fish-specific notes
+
+Never parent an ObrNadzor eye to a camera as a shortcut. Do not `AddForceSend` the whole station for camera UI (`ss14-pvs-system`). Prefer `PopupEntity` for monitor access fails (`ss14-access`).
+
+## MUST
+
+1. Add/remove viewers through the ActiveViewer APIs.
+2. Activate cameras with `SetActive` and honor set-active attempt cancellation.
+3. Keep surveillance distinct from nadzor eyes and holopad remote view.
+
+## MUST NOT
+
+1. Using surveillance APIs for ObrNadzor observe sessions.
+2. Leaving viewers registered after monitor close / player detach.
+3. Exceeding `CameraNameLimit` without validation.
 
 ## Related skills
 
-- `ss14-obr-nadzor` — oversight console hub (#627)
-- `ss14-announcements-system` — ObrNadzor sound vs TTS-off radio text
-- `ss14-pvs-system` — PvsSystem, ExpandPvsEvent, AddForceSend
-- `ss14-graphics-system` — Appearance, Fish bloom/vision overlays
-- `ss14-virtual-items` — VirtualItem / Unremoveable vs borg hands
+- `ss14-obr-nadzor` — eye relay
+- `ss14-holopad` — remote holopad view
+- `ss14-pvs-system` — visibility
+- `ss14-access` — console access
+- `ss14-ui-hud` — monitor UI
+- `ss14-skill-router` — symptom → skill map
+- `ss14-anti-hallucination` — nadzor ≠ camera
+
+## Notes for agents
+
+- Always remove viewers on monitor close / player detach to avoid leaked view subscriptions.
+- Camera names are limited to `CameraNameLimit` (32).
+- Cross-link `ss14-obr-nadzor` and `ss14-holopad` when eyes/viewers are confused.
 
 ## Antipatterns
 
-- Parenting the nadzor eye to the camera router.
-- Leaving `RelayInputMoverComponent` after `EndSession`.
-- Subscribing the camera system to `DisarmedEvent`. That event is the shove used by cuffs.
+- Switching cameras without `SwitchActiveViewers` and leaking old viewer sets.
+- Using obsolete `PopupClient`; prefer `PopupEntity`.

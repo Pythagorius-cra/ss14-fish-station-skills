@@ -42,6 +42,18 @@ PR #734 (`Feature/small fix apc`) was closed without merge. Do not cite it as AP
 
 Devices that need the APC net use `ApcPowerReceiver`. `Content.Server/Power/EntitySystems/ActivatableUIRequiresPowerSystem.cs` closes a UI when power is lost. A new console that must die in the nadzor blackout should use that receiver. The nadzor console itself is the thing causing the blackout, so it must not depend on the station LV net it is shutting off.
 
+## MUST
+
+1. Toggle breakers through `ApcToggleBreaker` / cancel via `ApcToggleMainBreakerAttemptEvent`.
+2. After mutating `MainBreakerEnabled`, call `UpdateApcState` (and UI update as the system does).
+3. ObrNadzor restore only the tracked APC set (`ss14-obr-nadzor`).
+
+## MUST NOT
+
+1. Cite `#734` as APC behavior.
+2. Put IPC APC-adapter multipliers on `ApcComponent.MaxLoad`.
+3. Power the oversight console from the LV net it blacks out.
+
 ## Related skills
 
 - `ss14-obr-nadzor` — oversight console hub (#627)
@@ -49,6 +61,8 @@ Devices that need the APC net use `ApcPowerReceiver`. `Content.Server/Power/Enti
 - `ss14-device-linking` — signals vs pipes and power
 - `ss14-ipc-borg-modules` — FishIpcModuleHost maxModules:4 vs BorgModule
 - `ss14-wires` — SharedWiresSystem, IPC wire module
+- `ss14-skill-router` — symptom → skill entry map
+- `ss14-anti-hallucination` — known false claims agents must not invent
 
 ## Antipatterns
 
