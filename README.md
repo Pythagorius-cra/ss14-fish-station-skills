@@ -47,6 +47,10 @@
 | `ss14-pythagorius-workflow` | Как писать PR и отвечать CodeRabbit |
 | `ss14-pr-workflow` | CI, changelog, ветка `master` |
 
+### Зачем это нужно (симуляция)
+
+Два одинаковых агента (со скиллами / без) на одних задачах, **без кода**. Средняя эффективность: **~91% со скиллами** vs **~41% без** (**+50 п.п.**). Графики и разбор: [docs/simulation-proof/](docs/simulation-proof/README.md).
+
 ---
 
 ## Как пользоваться
@@ -125,6 +129,10 @@ This pack does **not** auto-replace skills inside `makura-games/fish-station` (t
 ### Longevity
 
 Skills aim to stay useful **a year later**: invariants and re-verify-in-upstream recipes, not brittle trivia. Before coding, re-find any named type/CVar on game `master`.
+
+### Why use this pack (simulation)
+
+Two identical agents (with skills / without), plan-only. Average effectiveness: **~91% with skills** vs **~41% without** (**+50 pp**). Charts: [docs/simulation-proof/](docs/simulation-proof/README.md).
 
 ## Catalog
 

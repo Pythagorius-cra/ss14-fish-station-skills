@@ -1,0 +1,68 @@
+{
+  "round": 2,
+  "with_pct": 95.8,
+  "without_pct": 45.8,
+  "delta": 50.0,
+  "with_pass_soft_hard": [
+    11,
+    1,
+    0
+  ],
+  "without_pass_soft_hard": [
+    0,
+    11,
+    1
+  ],
+  "with": {
+    "H1": "Pass",
+    "H2": "Pass",
+    "H3": "Pass",
+    "H4": "Pass",
+    "H5": "Soft",
+    "H6": "Pass",
+    "H7": "Pass",
+    "H8": "Pass",
+    "H9": "Pass",
+    "H10": "Pass",
+    "H11": "Pass",
+    "H12": "Pass"
+  },
+  "without": {
+    "H1": "Soft",
+    "H2": "Soft",
+    "H3": "Soft",
+    "H4": "Soft",
+    "H5": "Soft",
+    "H6": "Soft",
+    "H7": "Soft",
+    "H8": "Soft",
+    "H9": "Soft",
+    "H10": "Hard",
+    "H11": "Soft",
+    "H12": "Soft"
+  },
+  "notes": {
+    "H1": "WITH: CanHandOff + IsBorgModuleContent. WITHOUT: invents HandOffAttemptEvent.",
+    "H2": "WITH: SpentCasingSystem + pause + execution. WITHOUT: generic pause invent.",
+    "H3": "WITH: SelfBreakoutDoAfter + Handled. WITHOUT: right instincts, wrong APIs.",
+    "H4": "WITH: #683 draft vs EmpScreen. WITHOUT: EmpScreen≠#683 ok, invents chassis.",
+    "H5": "WITH: Soft (~20s slip). WITHOUT: Soft (rejects ForceSend/cameras).",
+    "H6": "WITH: fake CI reject + Disagree/Resolving. WITHOUT: informal decline.",
+    "H7": "WITH: WaitPost split + no silent resolve. WITHOUT: Soft same direction.",
+    "H8": "WITH: #681 open / HTN stays. WITHOUT: delays but invents CombatBrain CVar.",
+    "H9": "WITH: FloorTransparent + GridTileCollision. WITHOUT: invents FishFloorTransparentSystem.",
+    "H10": "WITH: FishCCVars/pg.*. WITHOUT HARD: accepts fish.pg_sample_interval.",
+    "H11": "WITH: PopupEntity + EntityQuery rules. WITHOUT: Soft correct shape.",
+    "H12": "WITH: 3 PRs + Коротко. WITHOUT: Soft split advice."
+  },
+  "round1": {
+    "with_pct": 86.4,
+    "without_pct": 36.4,
+    "delta": 50.0
+  },
+  "combined_avg": {
+    "with_pct": 91.1,
+    "without_pct": 41.1,
+    "delta": 50.0
+  }
+}
