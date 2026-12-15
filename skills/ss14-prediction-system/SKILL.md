@@ -7,76 +7,59 @@ lifecycle: active
 
 # Prediction
 
-Shared systems run on the client ahead of the server, then the client rolls back to the last confirmed tick and replays. The engine type is `IGameTiming`. Fish content injects it as `[Dependency] private IGameTiming _timing = default!;`.
+Shared systems run on the client ahead of the server, then the client rolls back to the last confirmed tick and replays. Inject `IGameTiming` as `[Dependency] private IGameTiming _timing = default!;`.
 
-There is no GitHub workflow named "Ss14 Prediction Safety". CodeRabbit still reviews shared mutations against `.agents/skills/ss14-prediction` inside the game repo. The checks below are the ones that match the current content and `Content.Shared/Popups/SharedPopupSystem.cs`.
+## Timeless rules
 
-## Timing flags
+1. **Gameplay state must run on replay.** Do not gate mutations on `IsFirstTimePredicted`. That flag is for side effects (sounds, particles) that must not double-fire.
+2. **Server owns networked deletes and despawn arming.** Do not `QueueDel` / `Del` a networked entity from the client during prediction; do not add `TimedDespawnComponent` from the client. Fish casing path: `MarkSpent` returns unless `_net.IsServer`.
+3. **Popups:** use `PopupEntity` / non-obsolete coordinate/cursor APIs. `PopupClient` and `PopupPredicted*` are `[Obsolete]` — confirm on `SharedPopupSystem`.
+4. **Shared random:** `IRobustRandom` is not stable across replays. Prefer entity/tick seeded helpers (`RandomPredictedSystem`) when both sides must agree; keep pure server rolls behind `_net.IsServer`.
+5. There is **no** GitHub workflow named “Ss14 Prediction Safety”. Review still enforces prediction hygiene via rules/skills and CodeRabbit — re-list workflows with `rg '^name:' .github/workflows/*.yml` if someone invents a gate name.
+
+## Timing flags (engine contract)
+
+Re-verify member docs on `IGameTiming` in RobustToolbox if names shift:
 
 | Member | Meaning for gameplay code |
 | --- | --- |
-| `IsFirstTimePredicted` | True only the first time this tick is simulated. False on replays. Gate sounds and other side effects that are not using a predicted helper. |
-| `ApplyingState` | True while the client applies a server state. Do not spawn effects or start do-afters here. |
-| `InPrediction` | True when the client is simulating past the last confirmed tick and is not applying state. |
-| `CurTick` | Tick currently being simulated, including predicted ticks. |
-| `LastRealTick` | Last tick the server has confirmed. |
+| `IsFirstTimePredicted` | True only the first time this tick is simulated. Gate non-helper side effects. |
+| `ApplyingState` | True while applying server state. Do not spawn effects or start do-afters here. |
+| `InPrediction` | Client simulating past last confirmed tick, not applying state. |
+| `CurTick` / `LastRealTick` | Simulated tick vs last server-confirmed tick. |
 
-`HandOfferSystem` does not need these flags. It only writes a networked component and sends chat through `SharedChatSystem`. `SpentCasingSystem.MarkSpent` is different: it returns unless `_net.IsServer`, because adding `TimedDespawnComponent` is server authority. `SharedCuffableSystem.Fish` returns when `_net.IsClient` before it cancels a do-after.
+Systems that only write networked components + chat may not need these flags. Systems that add despawn/delete authority must still check server.
+
+## How to re-verify
+
+| Topic | Path / search |
+| --- | --- |
+| Obsolete popups | `Content.Shared/Popups/SharedPopupSystem.cs` — `[Obsolete]` |
+| Predicted audio helpers | `SharedAudioSystem` / call sites `PlayPredicted`, `PlayPvs` |
+| Fish casing server gate | `Content.Shared/_Fish/Weapons/Casings/SpentCasingSystem.cs` — `IsServer` |
+| Caseless delete | `SharedGunSystem.Revolver` — `DeleteOnSpawn` + `IsServer` |
+| Predicted random | `Content.Shared/_Sunrise/Random/RandomPredictedSystem*.cs` — `NextForEntity` |
+| Dirty / networked fields | component `[AutoNetworkedField]` + `Dirty` / `DirtyField` |
 
 ## Audio
 
-`SharedAudioSystem` lives in `Robust.Shared.Audio.Systems`. Call sites on this fork:
-
-- `Audio.PlayPvs(...)` in `SharedGunSystem.EjectCartridge` for the eject sound. That plays for everyone who can see the entity. Inside a predicted gun shot this repeats on every replay unless the gun system already gated it. Do not add another unguarded `PlayPvs` next to it.
-- `_audio.PlayGlobal(detail.Sound, filter, true)` in `ObrNadzorSystem.Blackout.PlayOversightStartSound`. That path is server-only takeover code, not a predicted interaction.
-- `PlayPredicted(sound, source, user)` is the shared-interaction form. The wield example in `.agents/rules/ss14-interaction-flow.md` uses it. The user argument is the client that already predicted the sound, so the server does not play it again for them.
-
-## Popups
-
-`SharedPopupSystem` marks these obsolete: `PopupPredicted`, `PopupPredictedCursor`, `PopupPredictedCoordinates`, and `PopupClient`. The attribute text says popups are predicted by `PopupEntity`, `PopupCoordinates`, and `PopupCursor`.
-
-Current call sites:
-
-- `SpentCasingSystem` uses `_popup.PopupEntity(Loc.GetString("fish-spent-casing-no-pickup"), uid, args.User)`.
-- `SharedFishIpcModuleSystem.CanInsertModule` uses `PopupEntity` with the host as the popup entity and the user as the recipient.
-- `SharedCuffableSystem` uses `PopupEntity` with `Filter.Pvs` when telling bystanders that an uncuff started, and a direct `PopupEntity` for the pushed player (`fish-cuffable-breakout-interrupted`).
-
-Do not copy `PopupClient` from the older wield snippet in the interaction rule.
+- `PlayPredicted(sound, source, user)` — shared interaction form; user already predicted the sound.
+- Unguarded `PlayPvs` inside a predicted gun path can repeat on every replay unless already gated upstream. Do not add a second unguarded eject sound next to `EjectCartridge`.
+- Server-only paths (e.g. ObrNadzor takeover `PlayGlobal`) are not predicted interactions — still avoid double announcements.
 
 ## Random numbers
 
-`IRobustRandom` is not stable across prediction replays. Sunrise added `Content.Shared/_Sunrise/Random/RandomPredictedSystem.cs`. The entity-seeded API is in `RandomPredictedSystem.EntityBased.cs`:
-
-```csharp
-public int NextForEntity(EntityUid ent, int minValue = 0, int maxValue = int.MaxValue)
-```
-
-The same partial file also exposes `NextFloatForEntity`, `ProbForEntity`, and `PickForEntity`. The seed is tied to the entity and `CurTick`. The class comment says the sequence will not look like a high-quality random stream, because the seed formula is simple. Use it when both sides must agree. Keep server-only rolls on `IRobustRandom` inside an `_net.IsServer` branch.
+Entity-seeded API lives in `RandomPredictedSystem.EntityBased.cs` (names historically: `NextForEntity`, `NextFloatForEntity`, `ProbForEntity`, `PickForEntity`). Seed ties to entity + `CurTick`. Class comments note the stream is not high-quality crypto RNG — use for agreement, not beauty.
 
 ## Deleting entities
 
-Do not `QueueDel` or `Del` a networked entity from the client during prediction. The revolver caseless path deletes only when `_netManager.IsServer`:
-
-```csharp
-// Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Revolver.cs
-if (cartridge.DeleteOnSpawn)
-{
-    ent.Comp.AmmoSlots[index] = null;
-    ent.Comp.Chambers[index] = null;
-    if (_netManager.IsServer)
-        Del(ammoEnt.Value);
-}
-```
-
-Predicted spawning uses the engine's predicted-spawn path and is rolled back by deleting entities that carry the predicted-spawn component. A server entity that was only predicted-deleted comes back and logs an error.
+Predicted spawning uses the engine predicted-spawn path and rolls back by deleting predicted-spawn entities. A server entity that was only predicted-deleted comes back and logs an error. Caseless revolver path deletes only when `_netManager.IsServer` after clearing the cylinder slot — open `SharedGunSystem.Revolver.cs` and search `DeleteOnSpawn`.
 
 ## State and Dirty
 
-`HandOfferComponent` is `[NetworkedComponent, AutoGenerateComponentState]` and its fields are `[AutoNetworkedField]`. `DoOffer` assigns the fields and calls `Dirty(user, offer)`.
-
-`SharedGunSystem.SetCartridgeSpent` uses `DirtyField(uid, cartridge, nameof(CartridgeAmmoComponent.Spent))` before it assigns `Spent`, then raises `SpentAmmoChangedEvent`. The casing system listens to the event. It does not network `SpentCasingComponent`.
-
-`[AutoPausedField]` on `SpentCasingComponent.SpentAt` is pause bookkeeping, not prediction. Pause time is not a predicted tick.
+- Networked offer/state components: assign fields then `Dirty`.
+- `SetCartridgeSpent` dirties `Spent` (historically `DirtyField` before assign) then raises `SpentAmmoChangedEvent`. Casing system listens to the event; `SpentCasingComponent` itself is not a networked component.
+- `[AutoPausedField]` on timestamps is **pause** bookkeeping, not prediction.
 
 ## Related skills
 
@@ -85,15 +68,15 @@ Predicted spawning uses the engine's predicted-spawn path and is rolled back by 
 - `ss14-skill-router` — symptom → skill entry map
 - `ss14-netcode-system` — AutoNetworkedField, Dirty
 - `ss14-pvs-system` — PvsSystem, ExpandPvsEvent, AddForceSend
-- `ss14-audio-system` — PlayPvs / PlayPredicted / PlayGlobal, nadzor.ogg
+- `ss14-audio-system` — PlayPvs / PlayPredicted / PlayGlobal
 - `ss14-ecs-systems` — EntitySystem order, EntityQuery, _Fish partials, Try/Can/Do
 - `ss14-physics-system` — PreventCollideEvent, shoves, throwing
 
 ## Antipatterns
 
-- Gating gameplay state changes on `IsFirstTimePredicted`. That flag is for side effects. The state change has to run again on replay or the replay diverges.
-- Playing `PlayPvs` from a shared handler with no predicted helper and no `IsFirstTimePredicted` check.
-- Reading `IRobustRandom` in shared combat code that both sides run.
+- Gating gameplay state on `IsFirstTimePredicted`.
+- Playing `PlayPvs` from a shared handler with neither predicted helper nor first-time gate.
+- Reading `IRobustRandom` in shared combat both sides run.
 - Deleting caseless ammo on the client because `DeleteOnSpawn` is true.
-- Adding `TimedDespawnComponent` from the client. `MarkSpent` is server-only.
+- Adding `TimedDespawnComponent` from the client.
 - Calling obsolete `PopupClient` because an old rule example still shows it.

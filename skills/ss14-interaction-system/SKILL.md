@@ -7,35 +7,42 @@ lifecycle: active
 
 # Interaction, hands, and hand offer
 
-Item transfer in Fish Station is not a new verb system. `HandOfferSystem` adds an `AlternativeVerb` on top of `SharedHandsSystem`. The rule file `.agents/rules/ss14-interaction-flow.md` still applies: the verb handler calls `Try`, `Try` calls `Can`, and only `Do` mutates.
+Item transfer in Fish Station is not a new verb system. `HandOfferSystem` adds an `AlternativeVerb` on top of `SharedHandsSystem`. Rule file `.agents/rules/ss14-interaction-flow.md` still applies: verb → `Try` → `Can` → only `Do` mutates.
 
-## Files
+## Timeless rules
 
-| Role | Path |
+1. **One gate:** `CanHandOff` is the only transfer policy. `CanOffer`, `CanTake`, and `DoTake` must call it — especially immediately before `TryDrop`.
+2. **Never probe with `TryDrop`.** On `VirtualItemComponent` it succeeds by deleting the item.
+3. **Borg module contents** are a separate refusal via `IsBorgModuleContent` — do not assume `UnremoveableComponent`.
+4. Only the offer `Target` may take; unequip clears the offer component.
+5. New popups: `PopupEntity` (obsolete `PopupClient` / `PopupPredicted` stay obsolete until attributes disappear upstream).
+
+## How to re-verify
+
+| Role | Path / search |
 | --- | --- |
 | Offer system | `Content.Shared/_Fish/Hands/HandOfferSystem.cs` |
 | Offer state | `Content.Shared/_Fish/Hands/HandOfferComponent.cs` |
-| Borg block | `Content.Shared/_Fish/Silicons/Borgs/SharedBorgSystem.HandOffer.cs` |
+| Borg block | `Content.Shared/_Fish/Silicons/Borgs/SharedBorgSystem.HandOffer.cs` — `IsBorgModuleContent` |
 | Hands | `Content.Shared/Hands/EntitySystems/SharedHandsSystem.*.cs` |
-| Interaction | `Content.Shared/Interaction/SharedInteractionSystem.cs` |
-| Virtual item | `Content.Shared/Inventory/VirtualItem/VirtualItemComponent.cs` |
-| Unremoveable | `Content.Shared/Interaction/Components/UnremoveableComponent.cs` |
+| Virtual / unremoveable | `VirtualItemComponent`, `UnremoveableComponent` under Shared Inventory / Interaction |
 | Tests | `Content.IntegrationTests/Tests/_Fish/Hands/HandOfferTest.cs` |
+| Nadzor virtual hands | `ObrNadzorSystem.Takeover` — `AddVirtualItems` / `DeleteInHandsMatching` |
 
-`HandOfferSystem` is `sealed partial` in namespace `Content.Shared._Fish.Hands`. The borg partial keeps namespace `Content.Shared.Silicons.Borgs` because it extends `SharedBorgSystem`.
+`HandOfferSystem` is `sealed partial` in `Content.Shared._Fish.Hands`. The borg partial keeps namespace `Content.Shared.Silicons.Borgs` because it extends `SharedBorgSystem`.
 
 ## Verb entry
 
 `Initialize` subscribes to `GetVerbsEvent<AlternativeVerb>` on `HandsComponent` and to `DidUnequipHandEvent` on `HandOfferComponent`.
 
-`OnGetVerbs` returns unless `args.CanAccess`, `args.CanInteract`, and `args.User != ent.Owner`. Priority is the constant `HandOfferSystem.VerbPriority` (`10`), so this Alt action sorts above other Alt verbs.
+`OnGetVerbs` requires access, interact, and `User !=` the hands owner. Priority is a const on the system (search `VerbPriority`) so the Alt action sorts above other Alt verbs — read the const rather than hard-coding forever.
 
 Two verbs, never both:
 
-1. If `CanTake(user, target, out offered)`, the verb text is `hand-offer-take-verb` and the act is `TryTake`.
-2. Else if `args.Using` is set and `CanOffer(user, target, used)`, the verb text is `hand-offer-give-verb` and the act is `TryOffer`.
+1. If `CanTake` → take verb → `TryTake`.
+2. Else if `Using` set and `CanOffer` → give verb → `TryOffer`.
 
-## Can / Try / Do
+## Can / Try / Do (invariant shape)
 
 ```csharp
 public bool CanOffer(EntityUid user, EntityUid target, EntityUid item)
@@ -55,22 +62,20 @@ public bool CanHandOff(EntityUid holder, EntityUid item)
 }
 ```
 
-`TryOffer` calls `CanOffer` and then `DoOffer`. `DoOffer` writes `HandOfferComponent.Item` and `Target`, calls `Dirty(user, offer)`, and sends an in-game emote with `SharedChatSystem.TrySendInGameICMessage` (`InGameICChatType.Emote`, `ChatTransmitRange.Normal`). The target name goes through `Identity.Entity`.
-
-`CanTake` requires a `HandOfferComponent` whose `Target` is the clicker, `CanHandOff` still true, and `SharedHandsSystem.CanPickupAnyHand`. `DoTake` calls `CanHandOff` again, then `TryDrop(giver, item, doDropInteraction: false)`. If `TryPickupAnyHand` fails, it puts the item back with `TryPickupAnyHand(giver, item, checkActionBlocker: false)` and returns false. The component is not removed in `DoTake`. Unequip removes it.
+`TryOffer` → `CanOffer` → `DoOffer` (write networked fields, `Dirty`, emote via `SharedChatSystem`). `CanTake` requires offer targeting the clicker, `CanHandOff` still true, and `CanPickupAnyHand`. `DoTake` re-checks `CanHandOff`, then `TryDrop(..., doDropInteraction: false)`; on failed pickup, return item to giver with `checkActionBlocker: false`. Unequip removes the component.
 
 ## Why the second CanHandOff exists
 
-`SharedHandsSystem.TryDrop` on a `VirtualItemComponent` succeeds by deleting the item. A check that only lives in the verb would be stale by the time the click handler runs, and a drop used as a probe would destroy the virtual item. `DoTake` repeats `CanHandOff` immediately before `TryDrop`.
+A check that only lives on the verb can go stale before the click handler runs, and a drop used as a probe destroys virtual items. `DoTake` repeats the gate immediately before `TryDrop`.
 
-`IsBorgModuleContent` walks containing containers up to depth 16 looking for `BorgModuleComponent`. It also treats an installed module entity as content when `module.InstalledEntity == holder`. Module-provided hands use the id `SharedBorgSystem` assigns in `ProvideItems`: `{NetEntity}-hand-{index}`. Those items are not given `UnremoveableComponent`.
+`IsBorgModuleContent` walks containers (depth capped in source) and installed-module / provided-hand id patterns — read the method; do not invent a second borg check.
 
 ## What this system does not do
 
-- It does not start a `DoAfter`. The transfer is instant after the verb.
-- It does not run the cuff push interrupt. That is `DisarmedEvent` in `SharedCuffableSystem.Fish.cs`.
-- It does not spawn virtual items. ObrNadzor calls `AddVirtualItems` on the operator during takeover (`Content.Server/_Fish/ObrNadzor/ObrNadzorSystem.Takeover.cs`) and deletes them with `_virtualItem.DeleteInHandsMatching` when the session ends. Those items must fail `CanHandOff`.
-- `PopupClient` in the wielding example inside `.agents/rules/ss14-interaction-flow.md` is obsolete. New popups in this area use `PopupEntity`, as `SpentCasingSystem.CancelPickup` does.
+- No `DoAfter` — transfer is instant after the verb.
+- Cuff push interrupt is `DisarmedEvent` in `SharedCuffableSystem.Fish.cs`, not here.
+- Does not spawn virtual items — ObrNadzor takeover does; those items must fail `CanHandOff`.
+- Do not copy obsolete `PopupClient` from old wield snippets in interaction rules.
 
 ## Related skills
 
@@ -80,21 +85,21 @@ public bool CanHandOff(EntityUid holder, EntityUid item)
 - `ss14-virtual-items` — VirtualItem / Unremoveable vs borg hands
 - `ss14-verbs` — AlternativeVerb / GetVerbsEvent
 - `ss14-doafter-system` — TryStartDoAfter, Cancel, cuff breakout id
-- `ss14-ipc-borg-modules` — FishIpcModuleHost maxModules:4 vs BorgModule
+- `ss14-ipc-borg-modules` — FishIpcModuleHost vs BorgModule
 - `ss14-wielding` — SharedWieldableSystem
 - `ss14-storage` — storage insert vs hands / modules
-- `ss14-bugfix-patterns` — merged #687/#686/#654/#694 fix shapes
-- `ss14-obr-nadzor` — oversight console hub (#627)
+- `ss14-bugfix-patterns` — merged fix shapes
+- `ss14-obr-nadzor` — oversight console hub
 - `ss14-examine` — ExamineSystemShared
 
 ## Antipatterns
 
-- A second "can transfer" helper next to `CanHandOff`. `CanOffer`, `CanTake`, and `DoTake` must keep calling the same method.
-- Offering when the target is incapacitated. `CanOffer` uses `MobStateSystem.IsIncapacitated`.
-- Setting `HandOfferComponent` without `Dirty`. The fields are `[AutoNetworkedField]` on a `[NetworkedComponent]` with `[AutoGenerateComponentState]`.
-- Letting any bystander take the offer. `CanTake` requires `offer.Target == user`.
+- A second “can transfer” helper next to `CanHandOff`.
+- Offering when the target is incapacitated.
+- Setting `HandOfferComponent` without `Dirty`.
+- Letting any bystander take the offer.
 - Blocking only `VirtualItemComponent` and forgetting borg module contents.
 
 ## Tests to extend
 
-Add a case next to the four methods in `HandOfferTest` when you add a new refusal. The existing borg case spawns a module item and asserts it cannot be offered. A normal item still has to pass `OfferedItemIsTakenByTarget`.
+Add a case next to existing methods in `HandOfferTest` when you add a new refusal. A normal item still has to pass a successful take contract.
