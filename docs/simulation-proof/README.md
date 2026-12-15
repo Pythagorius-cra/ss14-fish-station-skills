@@ -29,9 +29,9 @@
 | Round 1 — E1–E11 | **86.4%** | **36.4%** | **+50 п.п.** |
 | Round 2 — H1–H12 (hard) | **95.8%** | **45.8%** | **+50 п.п.** |
 | Mega — E+H+D+M (33), author foil | **100.0%** | **34.8%** | **+65.2 п.п.** |
-| **Round 3 honest — repo WITHOUT** | **100.0%** | **50.0%** | **+50.0 п.п.** |
+| **Round 3 honest — repo WITHOUT** | **100.0%** | **57.6%** | **+42.4 п.п.** |
 
-**Претензия «+65 п.п.» по Round 3 не подтверждается** (+50.0). Mega +65.2 — foil без checkout Fish Station у WITHOUT.
+**Претензия «+65 п.п.» по Round 3 не подтверждается** (+42.4). Mega +65.2 — foil без checkout Fish Station у WITHOUT.
 
 **→ Честный протокол и сырые ответы:** [HONEST-PROTOCOL.md](HONEST-PROTOCOL.md).  
 **→ Полный разбор (Round 3 сверху, mega foil ниже):** [MEGA-RESULTS.md](MEGA-RESULTS.md).
