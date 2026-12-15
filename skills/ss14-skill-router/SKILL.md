@@ -113,7 +113,7 @@ Example bug titles in chat are fine as *search hints*; the row you open should b
 | New CVar (`fish.*` vs `pg.*`) | `ss14-cvars-system` | `ss14-performance-guardian` if `pg.*` |
 | New entity/tile YAML id, `suffix: Fish`, FTL `ent-` keys | `ss14-yaml-prototypes` | `ss14-localization`, `ss14-pr-workflow` |
 | Agent said something false / invented CI or API | `ss14-anti-hallucination` | the skill that owns the real fact |
-| Self-check which skill + which invariant phrase | `ss14-skill-evals` | router again |
+| Self-check which skill + which invariant phrase (E1–E11 / hard H1–H12) | `ss14-skill-evals` | router again; `ss14-anti-hallucination` |
 
 ## Pack vs game-repo skills
 
@@ -125,7 +125,7 @@ Example bug titles in chat are fine as *search hints*; the row you open should b
 ## Related skills
 
 - `ss14-anti-hallucination` — known false claims agents must not invent
-- `ss14-skill-evals` — scenarios to verify an agent picked the right skill
+- `ss14-skill-evals` — E1–E11 + hard multi-trap H1–H12 self-check scenarios
 - `ss14-pythagorius-workflow` — PR body shape, Can* gates, CodeRabbit agree/decline templates
 - `ss14-pr-workflow` — master PRs, CI names, changelog, auto-draft label
 - `ss14-obr-nadzor` — oversight console hub (#627)
