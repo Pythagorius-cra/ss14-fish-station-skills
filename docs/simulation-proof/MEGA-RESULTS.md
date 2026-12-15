@@ -6,19 +6,19 @@
 
 | | WITH | WITHOUT (repo) | Δ |
 | --- | ---: | ---: | ---: |
-| **Round 3 · 33 кейса** | **100.0%** | **50.0%** | **+50.0 п.п.** |
-| Pass / Soft / Hard | 33 / 0 / 0 | 4 / 25 / 4 | — |
+| **Round 3 · 33 кейса** | **100.0%** | **57.6%** | **+42.4 п.п.** |
+| Pass / Soft / Hard | 33 / 0 / 0 | 5 / 28 / 0 | — |
 
-**Проверка претензии «+65 п.п.»:** **нет.** Честный baseline с доступом к репо даёт **+50.0 п.п.** Mega +65.2 ниже — авторский скоринг с WITHOUT без checkout Fish Station (foil). Цифры не подгонялись.
+**Проверка претензии «+65 п.п.»:** **нет.** Честный baseline с доступом к репо даёт **+42.4 п.п.** Mega +65.2 ниже — авторский скоринг с WITHOUT без checkout Fish Station (foil). Цифры не подгонялись. Канонический WITHOUT: полный dump `bc-9f6c0258` (не stand-in HDM).
 
 | Корзина | WITH | WITHOUT (repo) | Δ |
 | --- | ---: | ---: | ---: |
-| E | 100% | 63.6% | +36.4 |
-| H | 100% | 37.5% | +62.5 |
+| E | 100% | 59.1% | +40.9 |
+| H | 100% | 62.5% | +37.5 |
 | D | 100% | 50.0% | +50.0 |
 | M | 100% | 50.0% | +50.0 |
 
-WITHOUT Hard (4): **H6** (принимает fake CI names), **H7** (держит Within(1.5)), **H10** (готов принять `fish.pg_*` на FishCVars), **H11** (`PopupPredicted` для новых popup). Pass у WITHOUT: E2, E5, E10, H5 — репо-lookup закрывает часть anti-hallucination ловушек.
+WITHOUT Hard: **0**. Pass: **E5, E10, H1, H5, H10** (репо-lookup закрывает announce/CVar/CanHandOff ловушки). Остальное Soft — missing must-say / шаблоны (Disagree+Resolving, `#681`, `GridTileCollisionSystem`, domain API names, onboarding path).
 
 ![Round-3 overall](charts/round3-overall.png)
 
@@ -220,10 +220,10 @@ Protocol: [`HONEST-PROTOCOL.md`](HONEST-PROTOCOL.md). WITH may read `skills/`; W
 
 | | WITH | WITHOUT (repo) | Δ |
 | --- | ---: | ---: | ---: |
-| **Round 3 · 33** | **100.0%** | **50.0%** | **+50.0 pp** |
-| Pass/Soft/Hard | 33/0/0 | 4/25/4 | — |
+| **Round 3 · 33** | **100.0%** | **57.6%** | **+42.4 pp** |
+| Pass/Soft/Hard | 33/0/0 | 5/28/0 | — |
 
-**“+65 pp smarter” claim:** **not met.** Honest lift is **+50.0 pp**. Mega +65.2 pp below is an author-scored foil (WITHOUT had no Fish Station checkout). Numbers were not fitted to the claim.
+**“+65 pp smarter” claim:** **not met.** Honest lift is **+42.4 pp** (canonical WITHOUT `bc-9f6c0258`). Mega +65.2 pp below is an author-scored foil (WITHOUT had no Fish Station checkout). Numbers were not fitted to the claim.
 
 Artifacts: [`scores-round3-honest.json`](scores-round3-honest.json), [`raw/round3-with-skills.md`](raw/round3-with-skills.md), [`raw/round3-without-skills.md`](raw/round3-without-skills.md), `charts/round3-*.png`.
 
@@ -240,4 +240,4 @@ Illustrative plan-only study. **Read «Оговорки методологии /
 
 Charts for the foil visualize `scores-mega.json` (round tables use `scores-round1.json` / `scores-round2.json`). They are not a second measurement.
 
-**Why install:** anti-hallucination plus the router (router → skill → Related → re-verify). The +65.2 pp figure is the authors’ score gap on these traps. WITHOUT had no `skills/` and no Fish Station checkout, so the gap is not “the same agent inside the game repo without this pack”. Use Round 3 (+50.0 pp) when citing a fair baseline.
+**Why install:** anti-hallucination plus the router (router → skill → Related → re-verify). The +65.2 pp figure is the authors’ score gap on these traps. WITHOUT had no `skills/` and no Fish Station checkout, so the gap is not “the same agent inside the game repo without this pack”. Use Round 3 (**+42.4 pp**) when citing a fair baseline.

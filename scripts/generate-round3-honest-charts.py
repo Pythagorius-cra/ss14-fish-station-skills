@@ -64,7 +64,7 @@ def chart_overall():
         ax.text(b.get_x() + b.get_width() / 2, v + 2, f"{v:.1f}%", ha="center", fontweight="bold")
     ax.axhline(65, color=C_ACCENT, linestyle="--", linewidth=1, label="65pp claim line (on WITH alone)")
     ax.annotate(
-        "claim was +65pp lift;\nhonest Δ is +50.0",
+        f"claim was +65pp lift;\nhonest Δ is +{SCORES['delta']:.1f}",
         xy=(1, vals[1]),
         xytext=(0.55, 78),
         arrowprops=dict(arrowstyle="->", color=C_MUTED),
@@ -169,7 +169,11 @@ def chart_delta_claim():
     for b, v in zip(bars, vals):
         ax.text(b.get_x() + b.get_width() / 2, v + 1.5, f"+{v:.1f}", ha="center", fontweight="bold")
     ax.axhline(65, color=C_ACCENT, linestyle=":", linewidth=1)
-    verdict = "NO — publish +50.0 pp" if not SCORES["claim_check"]["meets_65pp_claim"] else "YES"
+    verdict = (
+        f"NO — publish +{SCORES['delta']:.1f} pp"
+        if not SCORES["claim_check"]["meets_65pp_claim"]
+        else "YES"
+    )
     ax.text(0.5, 72, verdict, transform=ax.transData, ha="center", fontsize=12, fontweight="bold", color=C_INK)
     save(fig, "round3-claim-check.png")
 
