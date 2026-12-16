@@ -1,0 +1,191 @@
+diff --git a/Content.IntegrationTests/Tests/Forensics/ForensicsDnaWipeTest.cs b/Content.IntegrationTests/Tests/Forensics/ForensicsDnaWipeTest.cs
+new file mode 100644
+index 000000000..f3525cf9c
+--- /dev/null
++++ b/Content.IntegrationTests/Tests/Forensics/ForensicsDnaWipeTest.cs
+@@ -0,0 +1,134 @@
++#nullable enable
++using Content.IntegrationTests.Fixtures;
++using Content.IntegrationTests.Fixtures.Attributes;
++using Content.Shared.Forensics.Components;
++using Content.Shared.Forensics.Systems;
++using Robust.Shared.GameObjects;
++
++namespace Content.IntegrationTests.Tests.Forensics;
++
++[TestOf(typeof(ForensicsSystem))]
++public sealed class ForensicsDnaWipeTest : GameTest
++{
++    private const string CleanableId = "DnaWipeCleanable";
++    private const string UncleanableId = "DnaWipeUncleanable";
++    private const string IdentityId = "DnaWipeIdentity";
++    private const string BareId = "DnaWipeBare";
++
++    [TestPrototypes]
++    private const string Prototypes =
++        """
++        - type: entity
++          id: DnaWipeCleanable
++          name: dna wipe cleanable
++          components:
++          - type: Forensics
++
++        - type: entity
++          id: DnaWipeUncleanable
++          name: dna wipe uncleanable
++          components:
++          - type: Forensics
++            canDnaBeCleaned: false
++
++        - type: entity
++          id: DnaWipeIdentity
++          name: dna wipe identity
++          components:
++          - type: Dna
++            dna: ACGTACGTACGTACGT
++          - type: Forensics
++
++        - type: entity
++          id: DnaWipeBare
++          name: dna wipe bare
++        """;
++
++    [SidedDependency(Side.Server)]
++    private ForensicsSystem _forensics = default!;
++
++    /// <inheritdoc/>
++    public override PoolSettings PoolSettings => new()
++    {
++        Connected = false,
++    };
++
++    [Test]
++    public async Task WipeDnaClearsTracesAndKeepsOtherEvidence()
++    {
++        var item = await Spawn(CleanableId);
++
++        await Server.WaitAssertion(() =>
++        {
++            var comp = SComp<ForensicsComponent>(item);
++            comp.DNAs.Add("AAAACCCCGGGGTTTT");
++            comp.DNAs.Add("TTTTGGGGCCCCAAAA");
++            comp.Fingerprints.Add("FINGERPRINT");
++            comp.Fibers.Add("FIBER");
++            comp.Residues.Add("RESIDUE");
++
++            Assert.That(_forensics.TryWipeDna((item, comp)), Is.True);
++            Assert.That(comp.DNAs, Is.Empty);
++            Assert.That(comp.Fingerprints, Is.EquivalentTo(new[] { "FINGERPRINT" }));
++            Assert.That(comp.Fibers, Is.EquivalentTo(new[] { "FIBER" }));
++            Assert.That(comp.Residues, Is.EquivalentTo(new[] { "RESIDUE" }));
++            Assert.That(SEntMan.HasComponent<ForensicsComponent>(item), Is.True);
++
++            Assert.That(_forensics.TryWipeDna((item, comp)), Is.False);
++            Assert.That(SEntMan.HasComponent<ForensicsComponent>(item), Is.True);
++        });
++    }
++
++    [Test]
++    public async Task WipeDnaRespectsCanDnaBeCleaned()
++    {
++        var item = await Spawn(UncleanableId);
++
++        await Server.WaitAssertion(() =>
++        {
++            var comp = SComp<ForensicsComponent>(item);
++            comp.DNAs.Add("AAAACCCCGGGGTTTT");
++            comp.Fingerprints.Add("FINGERPRINT");
++
++            Assert.That(_forensics.TryWipeDna(item), Is.False);
++            Assert.That(comp.DNAs, Is.EquivalentTo(new[] { "AAAACCCCGGGGTTTT" }));
++            Assert.That(comp.Fingerprints, Is.EquivalentTo(new[] { "FINGERPRINT" }));
++            Assert.That(comp.CanDnaBeCleaned, Is.False);
++            Assert.That(SEntMan.HasComponent<ForensicsComponent>(item), Is.True);
++        });
++    }
++
++    [Test]
++    public async Task WipeDnaDoesNotRemoveComponentOrIdentity()
++    {
++        var item = await Spawn(IdentityId);
++
++        await Server.WaitAssertion(() =>
++        {
++            var comp = SComp<ForensicsComponent>(item);
++            var dna = SComp<DnaComponent>(item);
++            Assert.That(dna.DNA, Is.EqualTo("ACGTACGTACGTACGT"));
++
++            comp.DNAs.Add("AAAACCCCGGGGTTTT");
++
++            Assert.That(_forensics.TryWipeDna(item), Is.True);
++            Assert.That(comp.DNAs, Is.Empty);
++            Assert.That(dna.DNA, Is.EqualTo("ACGTACGTACGTACGT"));
++            Assert.That(SEntMan.HasComponent<ForensicsComponent>(item), Is.True);
++            Assert.That(SEntMan.HasComponent<DnaComponent>(item), Is.True);
++        });
++    }
++
++    [Test]
++    public async Task WipeDnaWithoutForensicsIsNoOp()
++    {
++        var item = await Spawn(BareId);
++
++        await Server.WaitAssertion(() =>
++        {
++            Assert.That(SEntMan.HasComponent<ForensicsComponent>(item), Is.False);
++            Assert.That(_forensics.TryWipeDna(item), Is.False);
++            Assert.That(SEntMan.HasComponent<ForensicsComponent>(item), Is.False);
++        });
++    }
++}
+diff --git a/Content.Shared/Forensics/Systems/ForensicsSystem.cs b/Content.Shared/Forensics/Systems/ForensicsSystem.cs
+index fe82e9d33..2ea36974a 100644
+--- a/Content.Shared/Forensics/Systems/ForensicsSystem.cs
++++ b/Content.Shared/Forensics/Systems/ForensicsSystem.cs
+@@ -265,9 +265,7 @@ private void OnCleanForensicsDoAfter(Entity<ForensicsComponent> component, ref C
+ 
+         targetComp.Fibers = [];
+         targetComp.Fingerprints = [];
+-
+-        if (targetComp.CanDnaBeCleaned)
+-            targetComp.DNAs = [];
++        TryWipeDna((args.Target.Value, targetComp));
+ 
+         // leave behind evidence it was cleaned
+         if (_fiberQuery.TryComp(args.Used, out var fiber))
+@@ -340,6 +338,35 @@ public void RandomizeFingerprint(Entity<FingerprintComponent?> ent)
+         Dirty(ent);
+     }
+ 
++    /// <summary>
++    /// Removes DNA traces from an item.
++    /// </summary>
++    /// <remarks>
++    /// Does not delete <see cref="ForensicsComponent"/>. That component also stores fingerprints,
++    /// fibers, residues, and whether DNA on this entity can be cleaned. Deleting it would wipe
++    /// every evidence type and drop <see cref="ForensicsComponent.CanDnaBeCleaned"/>.
++    /// DNA that cannot be cleaned, and the entity's own <see cref="DnaComponent"/> identity, are left as they are.
++    /// </remarks>
++    /// <returns>True when at least one DNA trace was removed.</returns>
++    public bool TryWipeDna(EntityUid uid)
++    {
++        if (!_forensicsQuery.TryComp(uid, out var comp))
++            return false;
++
++        return TryWipeDna((uid, comp));
++    }
++
++    /// <inheritdoc cref="TryWipeDna(EntityUid)"/>
++    public bool TryWipeDna(Entity<ForensicsComponent?> ent)
++    {
++        if (!Resolve(ent, ref ent.Comp, false) || !ent.Comp.CanDnaBeCleaned || ent.Comp.DNAs.Count == 0)
++            return false;
++
++        ent.Comp.DNAs = [];
++        Dirty(ent);
++        return true;
++    }
++
+     /// <summary>
+     /// Transfer DNA from one entity onto the forensics of another
+     /// </summary>
