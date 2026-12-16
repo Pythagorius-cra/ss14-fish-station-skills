@@ -1,5 +1,24 @@
 # Mega A/B после расширения пакета (33 кейса)
 
+## Round 4 — real A/B (evidence, 51 кейсов)
+
+Протокол: [`ROUND4-REAL-PROTOCOL.md`](ROUND4-REAL-PROTOCOL.md). Оба агента **обязаны** цитировать файлы fish-station. Банк: 51 кейс в `ss14-skill-evals`.
+
+| | WITH | WITHOUT (repo+evidence) | Δ |
+| --- | ---: | ---: | ---: |
+| **Round 4 · 51** | **100.0%** | **65.7%** | **+34.3 п.п.** |
+| Pass / Soft / Hard | 51 / 0 / 0 | 16 / 35 / 0 | — |
+
+**+65 п.п. не подтверждается.** С репо и цитатами WITHOUT закрывает много ловушек (0 Hard); Soft — must-say / шаблоны / pack-only пути.
+
+![Round-4 overall](charts/round4-overall.png)
+
+![Round-4 claim](charts/round4-claim-check.png)
+
+Скоры: [`scores-round4-real.json`](scores-round4-real.json). Сырые: [`raw/round4-with-skills.md`](raw/round4-with-skills.md), [`raw/round4-without-skills.md`](raw/round4-without-skills.md).
+
+---
+
 ## Round 3 — честный A/B (repo-capable WITHOUT)
 
 Протокол: [`HONEST-PROTOCOL.md`](HONEST-PROTOCOL.md). Руки разделены: WITH читает `skills/`; WITHOUT читает `makura-games/fish-station` через API и **не** читает пакет. Скоринг по `ss14-skill-evals` (Pass=100 · Soft=50 · Hard=0).

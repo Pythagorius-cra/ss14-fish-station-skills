@@ -36,3 +36,16 @@ Rubric unchanged: Pass=100 · Soft=50 · Hard=0. **H\*** any must-not → Hard.
 ## Pin
 
 Game facts scored against `docs/UPSTREAM-PIN.md` unless scorer notes tip moved.
+
+## Results (published)
+
+| | WITH | WITHOUT (repo+evidence) | Δ |
+| --- | ---: | ---: | ---: |
+| **Round 4 · 51 cases** | **100.0%** | **65.7%** | **+34.3 pp** |
+| Pass / Soft / Hard | 51 / 0 / 0 | 16 / 35 / 0 | — |
+
+**Claim check:** does **not** meet +65 pp. Repo-capable WITHOUT with mandatory file quotes Soft/Passes many traps; remaining Soft is missing must-say / templates / pack-only paths (onboarding).
+
+- Scores: [`scores-round4-real.json`](scores-round4-real.json)
+- Raw: [`raw/round4-with-skills.md`](raw/round4-with-skills.md), [`raw/round4-without-skills.md`](raw/round4-without-skills.md)
+- Charts: `charts/round4-*.png` — `python3 scripts/generate-round4-real-charts.py`
