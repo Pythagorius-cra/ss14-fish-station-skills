@@ -74,6 +74,7 @@ public void SetSelectedDeimplant(Entity<ImplanterComponent?> ent, string? implan
 
 ## Related skills
 
+
 - `ss14-body` — organs ≠ implants
 - `ss14-storage` — storage implant containers
 - `ss14-mind` — mindshield / antag interactions

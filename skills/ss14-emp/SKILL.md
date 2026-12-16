@@ -73,6 +73,7 @@ IPC EMP screen uses `FishIpcEmpScreen` (`ss14-ipc-borg-modules`, `ss14-medical`)
 
 ## Related skills
 
+
 - `ss14-ipc-borg-modules` — IPC EMP screen / modules
 - `ss14-power-apc` — powered devices disabled by EMP
 - `ss14-xenoarchaeology` — artifact EMP effects

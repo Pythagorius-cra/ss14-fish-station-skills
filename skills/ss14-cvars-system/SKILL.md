@@ -54,6 +54,7 @@ Pinned against upstream `master` shape (verify before citing defaults):
 
 ## Related skills
 
+
 - `ss14-weapons-guns` — SetCartridgeSpent, eject, execution raise
 - `ss14-bugfix-patterns` — merged casing / hand / cuff / IPC fix shapes
 - `ss14-achievements` — prototypes, CVars, AchievementSystem

@@ -76,6 +76,7 @@ public void TryImprintMaster(/* ... */)
 
 ## Related skills
 
+
 - `ss14-mind` — mind transfer / wipe
 - `ss14-ghost-roles` — empty PAI roles
 - `ss14-chemistry` — reagents in hypo reservoirs

@@ -1,20 +1,20 @@
 ---
 name: ss14-surveillance
-description: "SurveillanceCameraSystem and how it differs from ObrNadzor eyes. Use when a camera, monitor, or security eye changes."
+description: "SurveillanceCameraSystem cameras and monitors. Use when a camera, monitor, or security eye changes. ObrNadzor may or may not use this API — re-verify on the target SHA."
 type: knowledge
 lifecycle: active
 ---
 
 # Surveillance
 
-Station cameras/monitors are `SurveillanceCameraSystem` (extends shared). ObrNadzor eyes are a different path — mover relay / eye entity, **not** `AddActiveViewer` on cameras (`ss14-obr-nadzor`, `ss14-pvs-system`). Holopad remote viewers are also separate (`ss14-holopad`).
+Station cameras/monitors are `SurveillanceCameraSystem` (extends shared). ObrNadzor may use a separate eye path **or** camera/monitor APIs depending on the tree — re-read `ss14-obr-nadzor` and ObrNadzor sources before assuming. Holopad remote viewers are also separate (`ss14-holopad`).
 
 ## Timeless rules
 
 1. Register/unregister viewers only through `AddActiveViewer(s)` / `RemoveActiveViewer(s)` / `SwitchActiveViewers`.
 2. Activate with `SetActive` and honor `SurveillanceCameraSetActiveAttemptEvent` cancellation.
 3. Enforce `CameraNameLimit` (32) before applying names.
-4. Never reuse surveillance viewer APIs for ObrNadzor eyes or holopad remote view.
+4. Do not casually mix holopad remote view with camera viewers. For ObrNadzor, use whichever API the current tree already uses — do not invent a second parallel view stack.
 5. Prefer `PopupEntity` for monitor access fails (obsolete `PopupClient` forbidden).
 
 ## Source of truth
@@ -55,11 +55,11 @@ Events: `OnSurveillanceCameraViewerAddEvent`, `OnSurveillanceCameraViewerRemoveE
 
 1. Add/remove viewers through the ActiveViewer APIs.
 2. Activate cameras with `SetActive` and honor attempt cancellation.
-3. Keep surveillance distinct from nadzor eyes and holopad remote view.
+3. Keep holopad remote view distinct. For ObrNadzor, follow the current tree (eye and/or cameras).
 
 ## MUST NOT
 
-1. Using surveillance APIs for ObrNadzor observe sessions.
+1. Inventing a second observe stack beside whatever ObrNadzor already uses on the target SHA.
 2. Leaving viewers registered after monitor close / player detach.
 3. Exceeding `CameraNameLimit` without validation.
 4. Using obsolete `PopupClient` for monitor access fails — prefer `PopupEntity` (`ss14-access`).
@@ -68,25 +68,25 @@ Events: `OnSurveillanceCameraViewerAddEvent`, `OnSurveillanceCameraViewerRemoveE
 
 1. `rg AddActiveViewer\|RemoveActiveViewer\|CameraNameLimit Content.Server/SurveillanceCamera`
 2. Confirm monitor close/detach paths still remove viewers (`SurveillanceCameraMonitorSystem`).
-3. Confirm ObrNadzor eye code does **not** call `AddActiveViewer` — see `ss14-obr-nadzor`.
+3. Confirm what ObrNadzor actually calls for observe on the target SHA — see `ss14-obr-nadzor`.
 4. Name length still capped at `CameraNameLimit` (32) before applying.
 
 ## Invariants
 
 - Viewer registration is explicit add/remove — leaks cause stuck camera views.
 - Camera name length is capped (`CameraNameLimit`).
-- Nadzor/holopad remote view must not reuse surveillance viewer APIs.
+- Holopad remote view must not casually reuse surveillance viewer APIs; ObrNadzor follows its own tree.
 
 ## Related skills
 
-- `ss14-obr-nadzor` — eye relay
+
+- `ss14-obr-nadzor` — oversight observe/takeover (re-verify)
 - `ss14-holopad` — remote holopad view
-- `ss14-pvs-system` — visibility
 - `ss14-access` — console access
-- `ss14-ui-hud` — monitor UI
+- `ss14-verbs` — monitor UI
 - `ss14-announcements-system` — nadzor audio/text ≠ cameras
 - `ss14-skill-router` — symptom → skill map
-- `ss14-anti-hallucination` — nadzor ≠ camera
+- `ss14-anti-hallucination` — do not freeze ObrNadzor architecture
 
 ## Antipatterns
 

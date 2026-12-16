@@ -43,13 +43,13 @@ Execution sets `Spent` / appearance itself for cartridge and hitscan cartridge c
 
 ## Timer / pause
 
-See `ss14-bugfix-patterns` for `SpentAt`, `[AutoPausedField]`, and container arming. CVar details: `ss14-cvars-system`. Eject uses throwing/audio skills. Pause-safe review reply templates: `ss14-pythagorius-workflow`. Live rounds ejected by pump/revolver stay; tests name those contracts — extend them rather than inventing parallel suites.
+See `ss14-bugfix-patterns` for `SpentAt`, `[AutoPausedField]`, and container arming. CVar details: `ss14-cvars-system`. Eject uses throwing/audio skills. Pause-safe review reply templates: `ss14-pr-workflow`. Live rounds ejected by pump/revolver stay; tests name those contracts — extend them rather than inventing parallel suites.
 
 ## MUST
 
 1. Raise `SpentAmmoChangedEvent` from every spent path.
 2. Arm despawn only outside containers; keep caseless on the server `Del` path.
-3. Gate new casing tests with `WaitPost` mutations and `WaitAssertion` checks (`ss14-tests-authoring`).
+3. Gate new casing tests with `WaitPost` mutations and `WaitAssertion` checks (`ss14-fish-tests-authoring`).
 
 ## MUST NOT
 
@@ -59,6 +59,7 @@ See `ss14-bugfix-patterns` for `SpentAt`, `[AutoPausedField]`, and container arm
 
 ## Related skills
 
+
 - `ss14-skill-evals` — scenarios to verify an agent picked the right skill
 - `ss14-anti-hallucination` — known false claims agents must not invent
 - `ss14-skill-router` — symptom → skill entry map
@@ -67,9 +68,9 @@ See `ss14-bugfix-patterns` for `SpentAt`, `[AutoPausedField]`, and container arm
 - `ss14-projectiles` — ProjectileShotEvent, bluespace artillery tests
 - `ss14-combat-damage` — TryChangeDamage, DisarmedEvent
 - `ss14-cvars-system` — FishCVars including fish.casing_despawn_seconds
-- `ss14-audio-system` — PlayPvs / PlayPredicted / PlayGlobal
-- `ss14-tests-authoring` — WaitPost / WaitAssertion, Fish integration tests
-- `ss14-prediction-system` — server authority for deletes / despawn
+- `ss14-announcements-system` — PlayPvs / PlayPredicted / PlayGlobal
+- `ss14-fish-tests-authoring` — WaitPost / WaitAssertion, Fish integration tests
+- `ss14-fish-ecs-systems` — server authority for deletes / despawn
 
 ## Decision procedure when touching spent ammo
 

@@ -90,13 +90,12 @@ Fish-edit on cartridge UI state passes `BaseSentence` through `LawEntry` so the 
 
 ## Related skills
 
+
 - `ss14-access` — AccessReaderSystem.IsAllowed
 - `ss14-admin` — admin flags, aghost CVars
 - `ss14-paper` — PaperSystem, nuke/traitor codes
-- `ss14-localization` — en-US + ru-RU, .suffix = Fish
-- `ss14-yaml-prototypes` — YAML prototypes, Fish ids, construction graphs
-- `ss14-pythagorius-workflow` — PR body shape, Can* gates, CodeRabbit agree/decline templates
-- `ss14-ui-hud` — BUI, XAML, EUI
+- `ss14-pr-workflow` — en-US + ru-RU, .suffix = Fish
+- `ss14-verbs` — BUI, XAML, EUI
 
 ## Antipatterns
 

@@ -7,14 +7,14 @@ lifecycle: active
 
 # Temperature
 
-Server `TemperatureSystem` extends `SharedTemperatureSystem` and applies heat/cold damage via the `.Damage` partial. Atmos tile hotspots and gas `minTemp` live under `ss14-atmos-system`. Chemistry solution temperature uses entity-effect systems, not mob `TemperatureComponent` shortcuts.
+Server `TemperatureSystem` extends `SharedTemperatureSystem` and applies heat/cold damage via the `.Damage` partial. Atmos tile hotspots and gas `minTemp` live under `ss14-power-apc`. Chemistry solution temperature uses entity-effect systems, not mob `TemperatureComponent` shortcuts.
 
 ## Timeless rules
 
 1. Change mob heat through `ChangeHeat` / `ConductHeat` — not by writing atmos moles as a burn shortcut.
 2. Keep damage thresholds on `TemperatureDamageComponent` / prototypes; damage runs on the server Damage partial.
 3. Distinguish tile gas temperature (atmos) from entity `TemperatureComponent` from chemistry `minTemp` on reactions.
-4. Fish gas-range temperature filter is its own system — do not edit `AtmosphereSystem.Hotspot` to change that machine (`ss14-atmos-system`).
+4. Fish gas-range temperature filter is its own system — do not edit `AtmosphereSystem.Hotspot` to change that machine (`ss14-power-apc`).
 5. Prefer `PopupEntity` for player-facing heat/cold feedback when needed.
 
 ## How to re-verify
@@ -83,7 +83,8 @@ Fish gas range temperature filter is `GasRangeTemperatureFilterSystem` under `_F
 
 ## Related skills
 
-- `ss14-atmos-system` — AtmosphereSystem, hotspots, Fish filter
+
+- `ss14-power-apc` — AtmosphereSystem, hotspots, Fish filter
 - `ss14-fluids` — puddles / evaporation
 - `ss14-medical` — damage treatment after burns/cold
 - `ss14-chemistry` — solution temperature effects

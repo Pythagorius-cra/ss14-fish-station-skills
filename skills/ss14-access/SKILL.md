@@ -80,10 +80,11 @@ Fish central-command / ERT console access prototypes live in `cc_obr_console_acc
 
 ## Related skills
 
+
 - `ss14-doors` — DoorSystem and bolts
 - `ss14-wires` — SharedWiresSystem, IPC wire module
 - `ss14-criminal-records` — sentence math, corplaw.yml
-- `ss14-ui-hud` — BUI, XAML, EUI
+- `ss14-verbs` — BUI, XAML, EUI
 - `ss14-obr-nadzor` — CC console access
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — do not invent access APIs

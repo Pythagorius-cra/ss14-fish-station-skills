@@ -62,7 +62,7 @@ Mark extractable proto members with `[GuidebookData]`.
 
 ## Procedures
 
-1. **New Fish page** — add YAML under `Resources/Prototypes/_Fish/Guidebook/`, XML under `ServerInfo/Guidebook/_Fish/`, FTL keys (`ss14-localization`).
+1. **New Fish page** — add YAML under `Resources/Prototypes/_Fish/Guidebook/`, XML under `ServerInfo/Guidebook/_Fish/`, FTL keys (`ss14-pr-workflow`).
 2. **Child link** — parent `children:` lists child ids; ensure all ids exist.
 3. **Ruleset** — set `ruleEntry: true` and priority as in `rulesFish.yml`.
 4. **Live proto numbers** — annotate fields with `[GuidebookData]`; confirm server gather includes them.
@@ -82,10 +82,10 @@ Mark extractable proto members with `[GuidebookData]`.
 
 ## Related skills
 
-- `ss14-localization` — guide title / body FTL
-- `ss14-yaml-prototypes` — `guideEntry` prototyping
+
+- `ss14-pr-workflow` — guide title / body FTL
 - `ss14-chemistry` — chem guide / GuideGenerator overlap
-- `ss14-ui-hud` — guidebook window chrome
+- `ss14-verbs` — guidebook window chrome
 - `ss14-species` — Fish species guide pages
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — do not invent guidebook APIs

@@ -13,7 +13,7 @@ lifecycle: active
 
 1. Add verbs by raising/subscribing verb get events; execute via `ExecuteVerb` or verb `Act`.
 2. Use the correct verb type (`AlternativeVerb` vs activation verbs); keep admin-only verbs behind admin flags.
-3. Do not run verb `Act` on the client as the only authority for inventory moves (`ss14-netcode-system`).
+3. Do not run verb `Act` on the client as the only authority for inventory moves (`ss14-fish-ecs-systems`).
 4. Do not use `force: true` `GetLocalVerbs` in normal gameplay; honor `MenuVisibilityEvent`.
 5. Prefer `PopupEntity` in verb fail paths (obsolete `PopupClient` forbidden).
 
@@ -49,7 +49,7 @@ public virtual void ExecuteVerb(Verb verb, EntityUid user, EntityUid target, boo
 
 ## Fish-specific notes
 
-HandOffer verb must keep server authority for offer accept (`ss14-netcode-system`). Do not execute gameplay verbs solely on the client. Prefer `PopupEntity` in verb fail paths.
+HandOffer verb must keep server authority for offer accept (`ss14-fish-ecs-systems`). Do not execute gameplay verbs solely on the client. Prefer `PopupEntity` in verb fail paths.
 
 ## MUST
 
@@ -65,10 +65,11 @@ HandOffer verb must keep server authority for offer accept (`ss14-netcode-system
 
 ## Related skills
 
+
 - `ss14-interaction-system` — HandOffer
 - `ss14-examine` — info verbs
 - `ss14-ghost-roles` — admin make-role verbs
-- `ss14-ui-hud` — context menu
+- `ss14-verbs` — context menu
 - `ss14-bugfix-patterns` — HandOffer fix shape
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — do not invent verb APIs
@@ -76,7 +77,7 @@ HandOffer verb must keep server authority for offer accept (`ss14-netcode-system
 ## Notes for agents
 
 - `MenuVisibilityEvent` can hide verbs the player should not see — respect it for admin-only verbs.
-- HandOffer `AlternativeVerb` must stay server-authoritative for accept (`ss14-netcode-system`).
+- HandOffer `AlternativeVerb` must stay server-authoritative for accept (`ss14-fish-ecs-systems`).
 - Cross-link `ss14-bugfix-patterns` for HandOffer fix shapes.
 
 ## Antipatterns

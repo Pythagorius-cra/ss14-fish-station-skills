@@ -12,7 +12,7 @@ Commands implement `IConsoleCommand` or a localized command base. They must not 
 ## Timeless rules
 
 1. **Admin-only commands need the correct `AdminFlags`.** Do not `Del` typed uids without a flag.
-2. **Commands inject systems**, never `[Dependency] EntityQuery<T>` — that injection is EntitySystem-only (`ss14-ecs-systems`).
+2. **Commands inject systems**, never `[Dependency] EntityQuery<T>` — that injection is EntitySystem-only (`ss14-fish-ecs-systems`).
 3. **FishCVars (`fish.*`) vs FishCCVars (`pg.*`)** — Performance Guardian is `pg.*`, not `fish.pg_*`.
 4. **Aghost restriction defaults are CVars**, not commands; do not unrestrict production on loopback by default.
 5. **Admin logs are English** + `ToPrettyString`. EORG popup CVars are not admin chat announcements — use `SendAdminAnnouncement` for the admin channel.
@@ -22,7 +22,7 @@ Commands implement `IConsoleCommand` or a localized command base. They must not 
 | Topic | Path / search |
 | --- | --- |
 | Player list / erase | `Content.Server/Administration/Systems/AdminSystem.cs` |
-| Deferred bans / deadmin | `Content.Server/_Fish/Administration/` |
+| Deferred bans / deadmin | `Content.Server/_Fish/Administration/Managers/` |
 | forceghostrole | `Content.Server/_Fish/GhostRoles/ForceMakeGhostRoleCommand.cs` |
 | Aghost / EORG CVars | `FishCVars.cs` — `fish.aghost_`, `fish.eorg_popup_` |
 | PG CVars | `FishCCVars` — `pg.` (`ss14-cvars-system`) |
@@ -33,8 +33,8 @@ Commands implement `IConsoleCommand` or a localized command base. They must not 
 | Path | Role |
 | --- | --- |
 | `Content.Server/Administration/Systems/AdminSystem.cs` | Player list, erase |
-| `Content.Server/_Fish/Administration/BanManager.Deferred.cs` | Fish deferred bans |
-| `Content.Server/_Fish/Administration/AdminManager.Deadmin.cs` | Deadmin |
+| `Content.Server/_Fish/Administration/Managers/BanManager.Deferred.cs` | Fish deferred bans |
+| `Content.Server/_Fish/Administration/Managers/AdminManager.Deadmin.cs` | Deadmin |
 | `Content.Server/_Fish/GhostRoles/ForceMakeGhostRoleCommand.cs` | `forceghostrole` |
 | `Content.IntegrationTests/Tests/_Fish/Administration/DeadminReconnectTest.cs` | Deadmin reconnect |
 | `Content.IntegrationTests/Tests/_Fish/Ghost/AdminGhostTests.cs` | Aghost tests |
@@ -81,6 +81,7 @@ Performance Guardian CVars are `FishCCVars` with names `pg.*` (e.g. `pg.enabled`
 3. Treating EORG popup CVars as admin chat announcements.
 
 ## Related skills
+
 
 - `ss14-ghost-roles` — `forceghostrole`, raffles
 - `ss14-achievements` — admin-facing achievement tools

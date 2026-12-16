@@ -7,12 +7,12 @@ lifecycle: active
 
 # Salvage
 
-Salvage magnets/expeditions are server `SalvageSystem` partials. Fish `ExpeditionMobSystem` scales HTN vision radii on expedition maps after mobs exist. Do **not** force-send every mob into PVS (`ss14-pvs-system`, `ss14-npc-system`).
+Salvage magnets/expeditions are server `SalvageSystem` partials. Fish `ExpeditionMobSystem` scales HTN vision radii on expedition maps after mobs exist. Do **not** force-send every mob into PVS (`ss14-surveillance`, `ss14-salvage`).
 
 ## Timeless rules
 
 1. Boost expedition vision through `BoostMobVision` after spawn — once, not every tick.
-2. Keep mob AI on HTN until a merged replacement exists (`#681` is draft).
+2. Keep mob AI on HTN until a merged replacement exists (confirm with `rg FishCombatBrain` / `gh pr view` — do not treat unmerged work as shipped).
 3. Magnet/console logic stays in `SalvageSystem` partials — do not invent `StartExpedition` without reading them.
 4. Prefer `AllEntityQuery` patterns on paused expedition maps over concluding “no AI” from a paused enumerator.
 5. Expedition temperature modifiers are salvage mods — not mob `TemperatureSystem` shortcuts.
@@ -43,7 +43,7 @@ Scale: `Min(radius * RadiusMultiplier, Max(radius, RadiusCap))`. Keys: `VisionRa
 
 1. **Magnet / console behavior** — edit the matching `SalvageSystem.*` partial; keep FTL/shuttle concerns linked to `ss14-shuttles`.
 2. **After mobs spawn** — ensure `BoostMobVision(mapUid)` runs once (today from `SpawnSalvageMissionJob`).
-3. **AI ownership** — leave HTN enabled; open `#681` FishNpcBrain stays draft-only (`ss14-fish-npc-brain`).
+3. **AI ownership** — leave HTN enabled on master until a merged replacement exists on the tree.
 4. **Expedition modifiers** (temperature etc.) — salvage mod data, not shortcuts through mob `TemperatureSystem` (`ss14-temperature`).
 5. **Maps** — expedition layouts / tiles follow `ss14-mapping` rules.
 
@@ -57,7 +57,7 @@ Scale: `Min(radius * RadiusMultiplier, Max(radius, RadiusCap))`. Keys: `VisionRa
 
 1. Calling `BoostMobVision` every tick.
 2. `AddForceSend` on every expedition mob.
-3. Documenting open `#681` brain modes as shipped.
+3. Documenting unmerged CombatBrain / FishNpcBrain modes as shipped.
 4. Using `EntityQueryEnumerator` on paused maps and concluding there is no AI.
 
 ## How to re-verify
@@ -67,26 +67,25 @@ Scale: `Min(radius * RadiusMultiplier, Max(radius, RadiusCap))`. Keys: `VisionRa
 | System partials | `rg "partial class SalvageSystem" Content.Server/Salvage` |
 | Vision boost | `rg BoostMobVision Content.Server` |
 | Constants | `RadiusMultiplier` / `RadiusCap` on `ExpeditionMobSystem` |
-| `#681` status | `gh pr view 681 --repo makura-games/fish-station` |
+| CombatBrain / open brain PRs | `rg FishCombatBrain Content.Server Content.Shared` + `gh pr list --search CombatBrain` |
 
 If magnet/FTL fails, check `ss14-shuttles` before rewriting AI.
 
 ## Invariants
 
-- Expedition AI remains HTN on master until `#681` merges.
+- Expedition AI remains HTN on master until a merged replacement exists on the tree.
 - Vision scaling is a one-shot map pass, not a per-tick buff.
 - Magnet/console logic stays in `SalvageSystem` partials; shuttle FTL stays in shuttle systems.
 
 ## Related skills
 
-- `ss14-npc-system` — HTN + open #681 warning
-- `ss14-pvs-system` — do not force-send mobs
+
+- `ss14-surveillance` — do not force-send mobs
 - `ss14-shuttles` — salvage shuttle FTL
 - `ss14-mapping` — expedition maps
 - `ss14-temperature` — do not confuse expedition mods with mob temp
 - `ss14-skill-router` — symptom → skill map
-- `ss14-anti-hallucination` — #681 not merged
-- `ss14-fish-npc-brain` — draft open PR skill
+- `ss14-anti-hallucination` — do not invent CombatBrain as shipped
 
 ## Antipatterns
 

@@ -81,6 +81,7 @@ Fish does not replace `ZombifyEntity`. Coordinate cures with `ss14-medical` / `s
 
 ## Related skills
 
+
 - `ss14-game-rules` — `ZombieRuleSystem`, `GameTicker`
 - `ss14-medical` — cure / damage interaction
 - `ss14-mind` — mind transfer / antag

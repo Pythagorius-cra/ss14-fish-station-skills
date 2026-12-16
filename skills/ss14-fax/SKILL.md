@@ -79,10 +79,11 @@ Network: `FaxPingPayload`, `FaxPongPayload`, `FaxPrintPayload` via device networ
 
 ## Related skills
 
+
 - `ss14-paper` — content / stamps on printouts
 - `ss14-device-linking` — device network addressing
 - `ss14-power-apc` — `ApcPowerReceiver` on machines
-- `ss14-ui-hud` — fax BUI
+- `ss14-verbs` — fax BUI
 - `ss14-admin` — admin fax EUI
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — do not invent fax APIs

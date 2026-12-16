@@ -1,6 +1,6 @@
 ---
-name: ss14-tests-authoring
-description: "Integration tests in Content.IntegrationTests for Fish Station, including the WaitPost and WaitAssertion split CodeRabbit enforced on PR #686. Use when adding or editing a test under Tests/_Fish."
+name: ss14-fish-tests-authoring
+description: "Integration tests in Content.IntegrationTests for Fish Station, including the WaitPost and WaitAssertion split. Use when adding or editing a test under Tests/_Fish."
 type: workflow
 lifecycle: active
 ---
@@ -9,7 +9,7 @@ lifecycle: active
 
 Unit tests live in `Content.Tests`. Integration tests live in `Content.IntegrationTests`. Fish cases are under `Content.IntegrationTests/Tests/_Fish/`. The pool implementation is documented in the game repo skill `ss14-tests-poolmanager`. This skill is the contract those tests actually follow.
 
-CodeRabbit replies that forced the `WaitPost` / `WaitAssertion` split (and the `#655` decline of a trivial nit) are quoted in `ss14-pythagorius-workflow`.
+CodeRabbit replies that forced the `WaitPost` / `WaitAssertion` split (and the `#655` decline of a trivial nit) are quoted in `ss14-pr-workflow`.
 
 ## Timeless rules
 
@@ -25,7 +25,7 @@ CodeRabbit replies that forced the `WaitPost` / `WaitAssertion` split (and the `
 | --- | --- |
 | Fish integration tests | `Content.IntegrationTests/Tests/_Fish/` |
 | Pool pair usage | existing Fish tests + game-repo `ss14-tests-poolmanager` |
-| WaitPost / WaitAssertion split | `#686` casing review patterns; `ss14-pythagorius-workflow` |
+| WaitPost / WaitAssertion split | `#686` casing review patterns; `ss14-pr-workflow` |
 | Hand offer / cuff / casing / IPC | `HandOfferTest`, `FishCuffBreakoutPushInterruptTest`, `SpentCasingTest`, `FishIpcModuleSystemTest` |
 | CI test script | `Tools/_sunrise/ci/test_workflow.sh`; `Build & Test Debug` |
 | Filter locally | `dotnet test ... --filter "FullyQualifiedName~ClassName"` |
@@ -120,13 +120,13 @@ Name the method `Subject_Condition_Result` or the existing Fish style `Successfu
 
 ## Related skills
 
+
 - `ss14-skill-evals` — scenarios to verify an agent picked the right skill
 - `ss14-anti-hallucination` — known false claims agents must not invent
 - `ss14-skill-router` — symptom → skill entry map
-- `ss14-pythagorius-workflow` — PR body shape, Can* gates, CodeRabbit agree/decline templates
-- `ss14-pr-workflow` — master PRs, CI names, changelog, auto-draft label
+- `ss14-pr-workflow` — PR body shape, Can* gates, CodeRabbit agree/decline templates
 - `ss14-bugfix-patterns` — merged #687/#686/#654/#694 fix shapes
-- `ss14-ecs-systems` — EntitySystem order, EntityQuery, _Fish partials, Try/Can/Do
+- `ss14-fish-ecs-systems` — EntitySystem order, EntityQuery, _Fish partials, Try/Can/Do
 
 ## Antipatterns
 

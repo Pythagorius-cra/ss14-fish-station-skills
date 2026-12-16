@@ -75,9 +75,10 @@ Tests: `SuccessfulPush_InterruptsSelfBreakoutDoAfter`, `UnhandledDisarm_DoesNotI
 
 ## Related skills
 
+
 - `ss14-doafter-system` — breakout cancel
 - `ss14-weapons-guns` — spent ammo
-- `ss14-physics-system` — shove / throw
+- `ss14-mapping` — shove / throw
 - `ss14-status-effects` — stun effects
 - `ss14-medical` — healing / IPC
 - `ss14-projectiles` — hit events

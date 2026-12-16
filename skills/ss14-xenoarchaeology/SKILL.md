@@ -73,6 +73,7 @@ Research point income from artifacts is the real path — closed PR #350 analyze
 
 ## Related skills
 
+
 - `ss14-research` — tech / points
 - `ss14-polymorph` — polymorph XAE
 - `ss14-emp` — EMP XAE

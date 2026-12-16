@@ -86,6 +86,7 @@ Cuff stun bonus shortens cuff times via stun state — it does not replace statu
 
 ## Related skills
 
+
 - `ss14-combat-damage` — stamina / disarm / stun bonus
 - `ss14-medical` — chem status effects
 - `ss14-chemistry` — reagent effects

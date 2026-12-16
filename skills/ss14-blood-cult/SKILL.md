@@ -72,6 +72,7 @@ Start/stop the mode through `GameTicker` APIs (`ss14-game-rules`). Mind assignme
 
 ## Related skills
 
+
 - `ss14-game-rules` — ticker add/start/end
 - `ss14-mind` — cultist minds / objectives
 - `ss14-doafter-system` — cuff breakout timing

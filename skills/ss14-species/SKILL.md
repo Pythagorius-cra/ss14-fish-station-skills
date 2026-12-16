@@ -75,11 +75,11 @@ Set `ExcludeFromRandomSpecies` on IPC if random humanoid code hands out IPC bodi
 
 ## Related skills
 
+
 - `ss14-ipc-borg-modules` — IPC battery / modules / respirator
 - `ss14-medical` — analyzer / welding heal
 - `ss14-body` — body graphs
 - `ss14-preferences` — profiles
-- `ss14-loadouts-system` — species loadout effects; #683 not merged
 - `ss14-polymorph` — ≠ kitsune
 - `ss14-game-rules` — planet war / antag
 - `ss14-skill-router` — symptom → skill map

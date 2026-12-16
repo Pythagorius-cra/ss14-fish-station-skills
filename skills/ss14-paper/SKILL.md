@@ -58,7 +58,7 @@ Events: `PaperWriteEvent`, `PaperWriteAttemptEvent` (cancellable + `FailReason`)
 2. **Stamp** — `TryStamp` with both `StampDisplayInfo` and `spriteStampState`; copy with `CopyStamps` when duplicating.
 3. **Nuke / traitor / goals** — generate text in those systems, then push into paper via `SetContent` — never bake live codes into YAML.
 4. **Blocked writing** — `BlockWritingComponent` cancels attempts; surface `FailReason` with `PopupEntity`.
-5. **UI** — paper BUI messages mutate through server handlers, not client-authoritative content writes (`ss14-ui-hud`).
+5. **UI** — paper BUI messages mutate through server handlers, not client-authoritative content writes (`ss14-verbs`).
 
 ## MUST
 
@@ -74,9 +74,10 @@ Events: `PaperWriteEvent`, `PaperWriteAttemptEvent` (cancellable + `FailReason`)
 
 ## Related skills
 
+
 - `ss14-nuke` — code generation
 - `ss14-game-rules` — goal/traitor papers
-- `ss14-localization` — Loc strings
+- `ss14-pr-workflow` — Loc strings
 - `ss14-access` — stamped clearance ≠ access tags alone
 - `ss14-obr-nadzor` — CC paperwork interactions if any
 - `ss14-skill-router` — symptom → skill map

@@ -52,11 +52,11 @@ An APC is a wall battery and breaker that steps MV down to LV (`ApcSystem`). Oth
 2. **Prototype watt change** — edit `MaxLoad` on the APC prototype; do not edit Pow3r types for a watt tweak.
 3. **Blackout** — use ObrNadzor begin/restore; restore **only** the tracked set (`ss14-obr-nadzor`).
 4. **IPC adapter** — change multipliers on the module proto/system, never on `ApcComponent.MaxLoad`.
-5. **UI** — server pushes state; client BUI does not decide breaker success (`ss14-ui-hud`).
+5. **UI** — server pushes state; client BUI does not decide breaker success (`ss14-verbs`).
 
 ## Power generation (SMES / solar / AME / PA / singularity)
 
-Prefer this section over a duplicate `ss14-power-generation` skill. Re-verify before editing:
+Prefer this section over a duplicate `ss14-power-apc` skill. Re-verify before editing:
 
 | Machine | Path / search |
 | --- | --- |
@@ -84,6 +84,7 @@ Timeless: fix generation in the machine system above; only touch `PowerNetSystem
 4. Edit Pow3r types for a prototype watt change — change `MaxLoad` on the prototype.
 
 ## Related skills
+
 
 - `ss14-obr-nadzor` — oversight console hub / blackout set
 - `ss14-announcements-system` — oversight sound vs TTS

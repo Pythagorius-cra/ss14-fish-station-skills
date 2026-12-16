@@ -72,6 +72,7 @@ forceghostrole <uid> <name> <description> <raffle proto|initial extend max> [rul
 
 ## Related skills
 
+
 - `ss14-mind` — mind create/transfer
 - `ss14-game-rules` — antag/rule spawners
 - `ss14-pai` — PAISystem / Syndicate PAI

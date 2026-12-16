@@ -67,6 +67,7 @@ public bool IsPanelOpen(Entity<WiresPanelComponent?> entity, EntityUid? tool = n
 
 ## Related skills
 
+
 - `ss14-doors` — bolts
 - `ss14-access` — ≠ wire examine
 - `ss14-ipc-borg-modules` — wire interface module

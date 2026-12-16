@@ -58,11 +58,12 @@ Classifier logic is shared and testable without a full server pool. Collector an
 
 ## Related skills
 
+
 - `ss14-cvars-system` — FishCVars + separate FishCCVars (pg.*)
 - `ss14-admin` — admin flags, aghost CVars
-- `ss14-ui-hud` — BUI, XAML, EUI
+- `ss14-verbs` — BUI, XAML, EUI
 - `ss14-anti-hallucination` — known false claims agents must not invent
-- `ss14-tests-authoring` — WaitPost / WaitAssertion, Fish integration tests
+- `ss14-fish-tests-authoring` — WaitPost / WaitAssertion, Fish integration tests
 
 ## Decision procedure when changing guardian
 

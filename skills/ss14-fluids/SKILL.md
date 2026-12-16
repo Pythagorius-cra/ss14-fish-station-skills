@@ -14,7 +14,7 @@ Puddles and spills are `SharedPuddleSystem`. Chemistry overflow (`TryMixAndOverf
 1. Create world puddles through `TrySpillAt` / `TrySplashSpillAt` — not empty puddle prototypes hoping reagents appear.
 2. Chemistry overflow must keep the overflow `Solution` for spill; deleting it loses reagents.
 3. Tile reagent reactions go through `DoTileReactions`, not ad-hoc tile mole edits.
-4. Evaporation and slip are puddle-system concerns — not mob `TemperatureSystem` and not atmos wetness alone (`ss14-temperature`, `ss14-atmos-system`).
+4. Evaporation and slip are puddle-system concerns — not mob `TemperatureSystem` and not atmos wetness alone (`ss14-temperature`, `ss14-power-apc`).
 5. Prefer `PopupEntity` for player-facing spill fails (obsolete `PopupClient` / `PopupPredicted`).
 
 ## How to re-verify
@@ -72,9 +72,10 @@ public bool CanFullyEvaporate(Solution solution)
 
 ## Related skills
 
+
 - `ss14-chemistry` — overflow / solutions
 - `ss14-temperature` — ≠ puddle heat
-- `ss14-atmos-system` — tile air ≠ puddles
+- `ss14-power-apc` — tile air ≠ puddles
 - `ss14-medical` — reagent spills / cleanup
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — do not invent spill APIs

@@ -14,7 +14,7 @@ lifecycle: active
 1. Enable/disable speaking with `SetSpeech` — not ad-hoc mute flags outside speech/status systems.
 2. Route TTS through Sunrise TTS events (`PlayTTSEvent` / siblings) — do not invent Fish TTS APIs that ignore them.
 3. Keep accents as speech systems, not chat string replaces in random UIs.
-4. ObrNadzor must keep a text/audio fallback when TTS-off paths apply — do not “fix” missing TTS by deleting announcement audio (`ss14-obr-nadzor`, `ss14-audio-system`).
+4. ObrNadzor must keep a text/audio fallback when TTS-off paths apply — do not “fix” missing TTS by deleting announcement audio (`ss14-obr-nadzor`, `ss14-announcements-system`).
 5. Prefer `PopupEntity` for mute notices (obsolete `PopupClient` forbidden).
 
 ## How to re-verify
@@ -52,7 +52,7 @@ TTS raises/handles shared events such as `PlayTTSEvent`, `StopTTSEvent`, `Reques
 
 ## Fish-specific notes
 
-ObrNadzor announcement audio may use `nadzor.ogg` while TTS/radio text paths stay available when voice is off — do not “fix” missing TTS by deleting announcement audio (`ss14-audio-system`). Profile TTS voice fields touch preferences/DB (`ss14-preferences`, `ss14-databases-migrations`).
+ObrNadzor announcement audio may use `nadzor.ogg` while TTS/radio text paths stay available when voice is off — do not “fix” missing TTS by deleting announcement audio (`ss14-announcements-system`). Profile TTS voice fields touch preferences/DB (`ss14-preferences`, `ss14-pr-workflow`).
 
 ## MUST
 
@@ -68,9 +68,9 @@ ObrNadzor announcement audio may use `nadzor.ogg` while TTS/radio text paths sta
 
 ## Related skills
 
+
 - `ss14-obr-nadzor` — announce / TTS-off behavior
 - `ss14-announcements-system` — station announcements
-- `ss14-audio-system` — raw audio playback
 - `ss14-holopad` — voice through holopad
 - `ss14-status-effects` — mute effects
 - `ss14-skill-router` — symptom → skill map

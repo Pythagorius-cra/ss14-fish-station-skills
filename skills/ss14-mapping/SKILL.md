@@ -49,7 +49,7 @@ Not a tile flag. `Content.Server/_Fish/GridWelding/GridWeldingSystem.cs` (+ `.Me
 ## Procedures
 
 1. **New tile id** — prototype + textures + locales; if replacing an old id, add a migration entry.
-2. **Collision change** — prefer data on `ContentTileDefinition` + `GridTileCollisionSystem` queries; avoid regenerating whole-grid fixtures every tick (`ss14-ecs-systems` hot-path notes).
+2. **Collision change** — prefer data on `ContentTileDefinition` + `GridTileCollisionSystem` queries; avoid regenerating whole-grid fixtures every tick (`ss14-fish-ecs-systems` hot-path notes).
 3. **Autosave** — toggle via server MappingSystem / console; verify `TrySaveMap` path under the configured autosave directory.
 4. **Validation** — run mapfile workflow expectations; do not commit renderer output as map source.
 
@@ -75,16 +75,17 @@ Integration coverage for transparent tiles: `TransparentTileGridCollisionTest` (
 
 ## Related skills
 
-- `ss14-physics-system` — PreventCollideEvent, shoves, throwing
+
+- `ss14-mapping` — PreventCollideEvent, shoves, throwing
 - `ss14-shuttles` — CanFTL, docking, ObrCallSystem
 - `ss14-subfloor` — SubFloorHideSystem
 - `ss14-construction` — constructionGraph, flatpacks
-- `ss14-atmos-system` — AtmosphereSystem, vents, grid welding
+- `ss14-power-apc` — AtmosphereSystem, vents, grid welding
 - `ss14-doors` — DoorSystem and bolts (closed airlock as dense blocker)
-- `ss14-ecs-systems` — EntitySystem order, EntityQuery, _Fish partials, Try/Can/Do
+- `ss14-fish-ecs-systems` — EntitySystem order, EntityQuery, _Fish partials, Try/Can/Do
 - `ss14-skill-router` — symptom → skill entry map
 - `ss14-anti-hallucination` — FloorTransparent naming / FTL myths
-- `ss14-pythagorius-workflow` — PR body shape, Can* gates, CodeRabbit agree/decline templates
+- `ss14-pr-workflow` — PR body shape, Can* gates, CodeRabbit agree/decline templates
 
 ## Antipatterns
 

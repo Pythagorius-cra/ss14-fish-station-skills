@@ -77,8 +77,9 @@ Events: `IsWeightlessEvent`, `WeightlessnessChangedEvent`, `GravityChangedEvent`
 
 ## Related skills
 
+
 - `ss14-doafter-system` — `BreakOnWeightlessMove`, cuff breakout id
-- `ss14-physics-system` — body types, shoves, throwing impulses
+- `ss14-mapping` — body types, shoves, throwing impulses
 - `ss14-shuttles` — FTL / grid gravity while flying
 - `ss14-clothing` — `AntiGravityClothingSystem`
 - `ss14-skill-router` — symptom → skill map
