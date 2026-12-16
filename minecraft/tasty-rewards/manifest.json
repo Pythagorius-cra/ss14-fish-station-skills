@@ -1,0 +1,25 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Tasty Rewards",
+    "description": "Одноразовые жирные награды за действия (Script API)",
+    "uuid": "ab6907eb-0b79-4799-90b5-3161075fecc5",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 20, 80]
+  },
+  "modules": [
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "52558a73-f325-4e83-96a5-257254e40cab",
+      "entry": "scripts/main.js",
+      "version": [1, 0, 0]
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "1.9.0"
+    }
+  ]
+}
