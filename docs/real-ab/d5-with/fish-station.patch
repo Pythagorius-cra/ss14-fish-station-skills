@@ -1,0 +1,156 @@
+diff --git a/Content.IntegrationTests/Tests/_Fish/Forensics/ForensicsCleanTest.cs b/Content.IntegrationTests/Tests/_Fish/Forensics/ForensicsCleanTest.cs
+new file mode 100644
+index 000000000..2e5940816
+--- /dev/null
++++ b/Content.IntegrationTests/Tests/_Fish/Forensics/ForensicsCleanTest.cs
+@@ -0,0 +1,113 @@
++#nullable enable
++
++using Content.IntegrationTests.Fixtures;
++using Content.Shared.Forensics.Components;
++using Content.Shared.Forensics.Systems;
++using Robust.Shared.GameObjects;
++
++namespace Content.IntegrationTests.Tests._Fish.Forensics;
++
++/// <summary>
++/// Очистка снимает смываемую ДНК и оставляет ForensicsComponent на предмете.
++/// </summary>
++[TestFixture]
++public sealed class ForensicsCleanTest : GameTest
++{
++    /// <summary>
++    /// Серверная улика. Сессия клиента не нужна.
++    /// </summary>
++    public override PoolSettings PoolSettings => new() { Connected = false };
++
++    private const string Dna = "ACGTACGTACGTACGT";
++    private const string Fingerprint = "ABCDEF0123456789";
++
++    /// <summary>
++    /// DoAfter очистки стирает ДНК, даже если на мыле нет ForensicsComponent, и не удаляет компонент с предмета.
++    /// </summary>
++    [Test]
++    public async Task CleanDoAfter_WipesCleanableDnaAndKeepsComponent()
++    {
++        var server = Pair.Server;
++        var entMan = server.ResolveDependency<IEntityManager>();
++        var testMap = await Pair.CreateTestMap();
++
++        EntityUid knife = default;
++        var started = false;
++
++        await server.WaitPost(() =>
++        {
++            var user = entMan.SpawnEntity("MobHuman", testMap.GridCoords);
++            var soap = entMan.SpawnEntity("Soap", testMap.GridCoords);
++            knife = entMan.SpawnEntity("Crowbar", testMap.GridCoords);
++
++            if (entMan.HasComponent<ForensicsComponent>(soap))
++                entMan.RemoveComponent<ForensicsComponent>(soap);
++
++            var soapClean = entMan.GetComponent<CleansForensicsComponent>(soap);
++            // Нулевая задержка завершает DoAfter внутри TryStartDoAfter тем же обработчиком.
++            soapClean.CleanDelay = TimeSpan.Zero;
++
++            var evidence = entMan.EnsureComponent<ForensicsComponent>(knife);
++            evidence.DNAs.Add(Dna);
++            evidence.Fingerprints.Add(Fingerprint);
++            evidence.CanDnaBeCleaned = true;
++
++            started = entMan.System<ForensicsSystem>().TryStartCleaning((soap, soapClean), user, knife);
++        });
++
++        await server.WaitAssertion(() =>
++        {
++            Assert.That(started, Is.True, "Очистка не стартовала");
++            Assert.That(entMan.HasComponent<ForensicsComponent>(knife), Is.True);
++
++            var evidence = entMan.GetComponent<ForensicsComponent>(knife);
++            Assert.That(evidence.DNAs, Is.Empty);
++            Assert.That(evidence.Fingerprints, Is.Empty);
++            Assert.That(evidence.Residues, Is.Not.Empty);
++        });
++    }
++
++    /// <summary>
++    /// ДНК, которую нельзя смыть, остаётся. Отпечатки при этом снимаются, компонент не удаляется.
++    /// </summary>
++    [Test]
++    public async Task CleanDoAfter_LeavesDnaWhenItCannotBeCleaned()
++    {
++        var server = Pair.Server;
++        var entMan = server.ResolveDependency<IEntityManager>();
++        var testMap = await Pair.CreateTestMap();
++
++        EntityUid knife = default;
++        var started = false;
++
++        await server.WaitPost(() =>
++        {
++            var user = entMan.SpawnEntity("MobHuman", testMap.GridCoords);
++            var soap = entMan.SpawnEntity("Soap", testMap.GridCoords);
++            knife = entMan.SpawnEntity("Crowbar", testMap.GridCoords);
++
++            if (entMan.HasComponent<ForensicsComponent>(soap))
++                entMan.RemoveComponent<ForensicsComponent>(soap);
++
++            var soapClean = entMan.GetComponent<CleansForensicsComponent>(soap);
++            soapClean.CleanDelay = TimeSpan.Zero;
++
++            var evidence = entMan.EnsureComponent<ForensicsComponent>(knife);
++            evidence.DNAs.Add(Dna);
++            evidence.Fingerprints.Add(Fingerprint);
++            evidence.CanDnaBeCleaned = false;
++
++            started = entMan.System<ForensicsSystem>().TryStartCleaning((soap, soapClean), user, knife);
++        });
++
++        await server.WaitAssertion(() =>
++        {
++            Assert.That(started, Is.True, "Очистка не стартовала");
++            Assert.That(entMan.HasComponent<ForensicsComponent>(knife), Is.True);
++
++            var evidence = entMan.GetComponent<ForensicsComponent>(knife);
++            Assert.That(evidence.DNAs, Does.Contain(Dna));
++            Assert.That(evidence.Fingerprints, Is.Empty);
++        });
++    }
++}
+diff --git a/Content.Shared/Forensics/Systems/ForensicsSystem.cs b/Content.Shared/Forensics/Systems/ForensicsSystem.cs
+index fe82e9d33..4b1bfc94b 100644
+--- a/Content.Shared/Forensics/Systems/ForensicsSystem.cs
++++ b/Content.Shared/Forensics/Systems/ForensicsSystem.cs
+@@ -254,8 +254,11 @@ public bool TryStartCleaning(Entity<CleansForensicsComponent> cleanForensicsEnti
+         return false;
+     }
+ 
++    // Fish-start - стираем ДНК через DoAfter очистки и оставляем ForensicsComponent
++    // Событие приходит на чистящий предмет. Подписка на ForensicsComponent его не ловит,
++    // пока на мыле само не появится улика, и удаление компонента стёрло бы не только ДНК.
+     [SubscribeLocalEvent]
+-    private void OnCleanForensicsDoAfter(Entity<ForensicsComponent> component, ref CleanForensicsDoAfterEvent args)
++    private void OnCleanForensicsDoAfter(Entity<CleansForensicsComponent> cleaner, ref CleanForensicsDoAfterEvent args)
+     {
+         if (args.Handled || args.Cancelled || args.Args.Target == null)
+             return;
+@@ -270,14 +273,17 @@ private void OnCleanForensicsDoAfter(Entity<ForensicsComponent> component, ref C
+             targetComp.DNAs = [];
+ 
+         // leave behind evidence it was cleaned
+-        if (_fiberQuery.TryComp(args.Used, out var fiber))
++        var used = args.Used ?? cleaner.Owner;
++        if (_fiberQuery.TryComp(used, out var fiber))
+             targetComp.Fibers.Add(string.IsNullOrEmpty(fiber.FiberColor) ? Loc.GetString("forensic-fibers", ("material", fiber.FiberMaterial)) : Loc.GetString("forensic-fibers-colored", ("color", fiber.FiberColor), ("material", fiber.FiberMaterial)));
+ 
+-        if (_residueQuery.TryComp(args.Used, out var residue))
++        if (_residueQuery.TryComp(used, out var residue))
+             targetComp.Residues.Add(string.IsNullOrEmpty(residue.ResidueColor) ? Loc.GetString("forensic-residue", ("adjective", residue.ResidueAdjective)) : Loc.GetString("forensic-residue-colored", ("color", residue.ResidueColor), ("adjective", residue.ResidueAdjective)));
+ 
+         Dirty(args.Target.Value, targetComp);
++        args.Handled = true;
+     }
++    // Fish-end
+ 
+     public string GenerateFingerprint()
+     {
