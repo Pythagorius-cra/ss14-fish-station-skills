@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="640" viewBox="0 0 1080 640" role="img" aria-labelledby="title desc">
+  <title id="title">Разница plan-only, процентные пункты</title>
+  <desc id="desc">Это планы, не реальные патчи. Претензия +65 не подтверждается поздними раундами. Round 1 +50, Round 2 +50, Mega foil +65.2 при no-repo WITHOUT, Round 3 +42.4, Round 4 +34.3. Пунктир — цель +65.</desc>
+  <rect width="1080" height="640" fill="#12161c"/>
+  <text x="40" y="46" fill="#f2f6fb" font-family="Segoe UI, Liberation Sans, Noto Sans, DejaVu Sans, sans-serif" font-size="26" font-weight="650">Разница plan-only, процентные пункты</text>
+  <text x="40" y="78" fill="#a9b6c6" font-family="Segoe UI, Liberation Sans, Noto Sans, DejaVu Sans, sans-serif" font-size="16">Это планы, не реальные патчи. Претензия +65 не подтверждается поздними раундами.</text>
+
+  <g stroke="#2a3342" stroke-width="1">
+    <line x1="96" y1="120" x2="1048" y2="120"/>
+    <line x1="96" y1="204" x2="1048" y2="204"/>
+    <line x1="96" y1="288" x2="1048" y2="288"/>
+    <line x1="96" y1="372" x2="1048" y2="372"/>
+    <line x1="96" y1="456" x2="1048" y2="456"/>
+  </g>
+  <g fill="#8b98a8" font-family="Segoe UI, Liberation Sans, Noto Sans, DejaVu Sans, sans-serif" font-size="13" text-anchor="end">
+    <text x="86" y="124">80</text>
+    <text x="86" y="208">60</text>
+    <text x="86" y="292">40</text>
+    <text x="86" y="376">20</text>
+    <text x="86" y="460">0</text>
+  </g>
+
+  <line x1="96" y1="183" x2="1048" y2="183" stroke="#f2d48a" stroke-width="1.5" stroke-dasharray="7 6"/>
+  <text x="1036" y="172" text-anchor="end" fill="#f2d48a" font-family="Segoe UI, Liberation Sans, Noto Sans, DejaVu Sans, sans-serif" font-size="14" font-weight="650">цель +65</text>
+
+  <g font-family="Segoe UI, Liberation Sans, Noto Sans, DejaVu Sans, sans-serif">
+    <rect x="145.2" y="246" width="92" height="210" rx="6" fill="#2fbf8f"/>
+    <text x="191.2" y="234" text-anchor="middle" fill="#e7eef6" font-size="16" font-weight="650">+50</text>
+
+    <rect x="335.6" y="246" width="92" height="210" rx="6" fill="#2fbf8f"/>
+    <text x="381.6" y="234" text-anchor="middle" fill="#e7eef6" font-size="16" font-weight="650">+50</text>
+
+    <rect x="526" y="182.2" width="92" height="273.8" rx="6" fill="#e3a04a"/>
+    <text x="572" y="170" text-anchor="middle" fill="#f2f6fb" font-size="16" font-weight="650">+65.2</text>
+
+    <rect x="716.4" y="277.9" width="92" height="178.1" rx="6" fill="#6f9ec4"/>
+    <text x="762.4" y="266" text-anchor="middle" fill="#e7eef6" font-size="16" font-weight="650">+42.4</text>
+
+    <rect x="906.8" y="311.9" width="92" height="144.1" rx="6" fill="#6f9ec4"/>
+    <text x="952.8" y="300" text-anchor="middle" fill="#e7eef6" font-size="16" font-weight="650">+34.3</text>
+  </g>
+
+  <g fill="#d5deea" font-family="Segoe UI, Liberation Sans, Noto Sans, DejaVu Sans, sans-serif" font-size="15" text-anchor="middle">
+    <text x="191.2" y="486">Round 1</text>
+    <text x="381.6" y="486">Round 2</text>
+    <text x="572" y="486">Mega foil</text>
+    <text x="572" y="508" fill="#e3a04a" font-size="13">no-repo WITHOUT</text>
+    <text x="762.4" y="486">Round 3</text>
+    <text x="952.8" y="486">Round 4</text>
+  </g>
+
+  <g font-family="Segoe UI, Liberation Sans, Noto Sans, DejaVu Sans, sans-serif" font-size="14" fill="#c5d0dc">
+    <rect x="96" y="556" width="14" height="14" rx="3" fill="#2fbf8f"/>
+    <text x="118" y="568">Round 1 и 2, +50</text>
+    <rect x="330" y="556" width="14" height="14" rx="3" fill="#e3a04a"/>
+    <text x="352" y="568">Mega foil, нет checkout</text>
+    <rect x="620" y="556" width="14" height="14" rx="3" fill="#6f9ec4"/>
+    <text x="642" y="568">Round 3 и 4, ниже цели</text>
+    <line x1="860" y1="563" x2="888" y2="563" stroke="#f2d48a" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="896" y="568">цель +65</text>
+  </g>
+</svg>

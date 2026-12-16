@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="660" viewBox="0 0 1080 660" role="img" aria-labelledby="title desc">
+  <title id="title">Реальный D5: что сделал каждый агент</title>
+  <desc id="desc">Одна случайная задача с правкой кода. Это не процент «насколько умнее». Со скиллами и без: оба не удалили ForensicsComponent, оба собрались и прошли свои тесты. Подписка очистки на CleansForensicsComponent и тест мылом без улик на мыле есть только у агента со скиллами. Отдельный API TryWipeDna есть только у агента без скиллов.</desc>
+  <defs>
+    <clipPath id="cardClip">
+      <rect x="28" y="108" width="1024" height="472" rx="14"/>
+    </clipPath>
+  </defs>
+  <rect width="1080" height="660" fill="#12161c"/>
+  <text x="40" y="48" fill="#f2f6fb" font-family="Segoe UI, Liberation Sans, Noto Sans, DejaVu Sans, sans-serif" font-size="26" font-weight="650">Реальный D5: что сделал каждый агент</text>
+  <text x="40" y="80" fill="#a9b6c6" font-family="Segoe UI, Liberation Sans, Noto Sans, DejaVu Sans, sans-serif" font-size="16">Одна случайная задача с правкой кода. Это не процент «насколько умнее».</text>
+
+  <rect x="28" y="108" width="1024" height="472" rx="14" fill="#171d26"/>
+  <rect x="28" y="108" width="1024" height="52" rx="14" fill="#222b38"/>
+  <rect x="28" y="142" width="1024" height="18" fill="#222b38"/>
+  <line x1="700" y1="108" x2="700" y2="580" stroke="#2c3848" stroke-width="1"/>
+  <line x1="860" y1="108" x2="860" y2="580" stroke="#2c3848" stroke-width="1"/>
+
+  <text x="52" y="140" fill="#9aabbd" font-family="Segoe UI, Liberation Sans, Noto Sans, DejaVu Sans, sans-serif" font-size="15" font-weight="650">Критерий</text>
+  <text x="780" y="140" text-anchor="middle" fill="#8eecc8" font-family="Segoe UI, Liberation Sans, Noto Sans, DejaVu Sans, sans-serif" font-size="15" font-weight="650">Со скиллами</text>
+  <text x="956" y="140" text-anchor="middle" fill="#f0c08a" font-family="Segoe UI, Liberation Sans, Noto Sans, DejaVu Sans, sans-serif" font-size="15" font-weight="650">Без скиллов</text>
+
+  <g clip-path="url(#cardClip)" font-family="Segoe UI, Liberation Sans, Noto Sans, DejaVu Sans, sans-serif" font-size="16" fill="#e7eef6">
+    <rect x="28" y="160" width="1024" height="70" fill="#1b232e"/>
+    <circle cx="48" cy="195" r="5" fill="#2fbf8f"/>
+    <text x="68" y="201">Не удалил ForensicsComponent</text>
+
+    <rect x="28" y="230" width="1024" height="70" fill="#151b24"/>
+    <circle cx="48" cy="265" r="5" fill="#2fbf8f"/>
+    <text x="68" y="271">Сборка без ошибок</text>
+
+    <rect x="28" y="300" width="1024" height="70" fill="#1b232e"/>
+    <circle cx="48" cy="335" r="5" fill="#2fbf8f"/>
+    <text x="68" y="341">Свои тесты прошли</text>
+
+    <rect x="28" y="370" width="1024" height="70" fill="#151b24"/>
+    <circle cx="48" cy="405" r="5" fill="#e3a04a"/>
+    <text x="68" y="411">Обработчик очистки на CleansForensicsComponent</text>
+
+    <rect x="28" y="440" width="1024" height="70" fill="#1b232e"/>
+    <circle cx="48" cy="475" r="5" fill="#e3a04a"/>
+    <text x="68" y="481">Тест через очистку мылом без улик на мыле</text>
+
+    <rect x="28" y="510" width="1024" height="70" fill="#151b24"/>
+    <circle cx="48" cy="545" r="5" fill="#8b98a8"/>
+    <text x="68" y="551">Отдельный API TryWipeDna</text>
+  </g>
+
+  <line x1="700" y1="160" x2="700" y2="580" stroke="#2c3848" stroke-width="1"/>
+  <line x1="860" y1="160" x2="860" y2="580" stroke="#2c3848" stroke-width="1"/>
+
+  <g font-family="Segoe UI, Liberation Sans, Noto Sans, DejaVu Sans, sans-serif" font-size="15" font-weight="650" text-anchor="middle">
+    <rect x="744" y="178" width="72" height="32" rx="16" fill="#16382c"/>
+    <text x="780" y="199" fill="#8eecc4">да</text>
+    <rect x="920" y="178" width="72" height="32" rx="16" fill="#16382c"/>
+    <text x="956" y="199" fill="#8eecc4">да</text>
+
+    <rect x="744" y="248" width="72" height="32" rx="16" fill="#16382c"/>
+    <text x="780" y="269" fill="#8eecc4">да</text>
+    <rect x="920" y="248" width="72" height="32" rx="16" fill="#16382c"/>
+    <text x="956" y="269" fill="#8eecc4">да</text>
+
+    <rect x="744" y="318" width="72" height="32" rx="16" fill="#16382c"/>
+    <text x="780" y="339" fill="#8eecc4">да</text>
+    <rect x="920" y="318" width="72" height="32" rx="16" fill="#16382c"/>
+    <text x="956" y="339" fill="#8eecc4">да</text>
+
+    <rect x="744" y="388" width="72" height="32" rx="16" fill="#16382c"/>
+    <text x="780" y="409" fill="#8eecc4">да</text>
+    <rect x="920" y="388" width="72" height="32" rx="16" fill="#3a2e22"/>
+    <text x="956" y="409" fill="#f0c7a4">нет</text>
+
+    <rect x="744" y="458" width="72" height="32" rx="16" fill="#16382c"/>
+    <text x="780" y="479" fill="#8eecc4">да</text>
+    <rect x="920" y="458" width="72" height="32" rx="16" fill="#3a2e22"/>
+    <text x="956" y="479" fill="#f0c7a4">нет</text>
+
+    <rect x="744" y="528" width="72" height="32" rx="16" fill="#2a3140" stroke="#4a5668" stroke-width="1"/>
+    <text x="780" y="549" fill="#c5d0dc">нет</text>
+    <rect x="920" y="528" width="72" height="32" rx="16" fill="#2a3140" stroke="#4a5668" stroke-width="1"/>
+    <text x="956" y="549" fill="#c5d0dc">да</text>
+  </g>
+
+  <text x="40" y="628" fill="#8b98a8" font-family="Segoe UI, Liberation Sans, Noto Sans, DejaVu Sans, sans-serif" font-size="14">Серое в последней строке — форма API, не балл. Зелёная точка — совпало. Янтарная — разошлось.</text>
+</svg>

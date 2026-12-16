@@ -43,6 +43,8 @@
 
 **→ Round-4 протокол:** [ROUND4-REAL-PROTOCOL.md](ROUND4-REAL-PROTOCOL.md).
 
+**→ Реальный D5, оба агента правили код:** [docs/real-ab/COMPARISON.md](../real-ab/COMPARISON.md). Это одна задача с патчами и тестами, не новый процент.
+
 **→ Честный протокол и сырые ответы:** [HONEST-PROTOCOL.md](HONEST-PROTOCOL.md).  
 **→ Полный разбор (Round 3 сверху, mega foil ниже):** [MEGA-RESULTS.md](MEGA-RESULTS.md).
 

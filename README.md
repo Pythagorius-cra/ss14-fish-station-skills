@@ -48,6 +48,7 @@
 - Незамерженная работа в игре — **не** «уже в master». Проверяй `gh pr view` и пути на `master`.
 - Пин SHA — [`docs/UPSTREAM-PIN.md`](docs/UPSTREAM-PIN.md).
 - Цифры из [`docs/simulation-proof/`](docs/simulation-proof/README.md) — **plan-only** иллюстрация, не доказательство качества патчей/CI. Сначала читай оговорки в [MEGA-RESULTS.md](docs/simulation-proof/MEGA-RESULTS.md) и [HONEST-PROTOCOL.md](docs/simulation-proof/HONEST-PROTOCOL.md).
+- Реальный прогон D5 и обновление доказательств: [`docs/real-ab/COMPARISON.md`](docs/real-ab/COMPARISON.md). Оба агента не удалили `ForensicsComponent`. Агент со скиллами ещё переподписал обработчик очистки на `CleansForensicsComponent`. Это одна задача, не процент «насколько умнее».
 
 ### Лицензия
 
@@ -117,6 +118,8 @@ Ready-made **agent instructions** for Fish Station / Space Station 14 / RobustTo
 3. Tell the agent: **open `ss14-onboarding`**, then `ss14-skill-router`.
 
 `docs/simulation-proof/` is **plan-only** and **not** proof of patch/CI quality. Read the methodology caveats before citing percentages.
+
+The real D5 run is in [`docs/real-ab/COMPARISON.md`](docs/real-ab/COMPARISON.md): both agents kept `ForensicsComponent`; the with-skills agent also moved the clean handler onto `CleansForensicsComponent`. One task, not a percentage lift.
 
 ### Start here
 
