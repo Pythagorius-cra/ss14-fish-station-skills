@@ -1,0 +1,649 @@
+{
+  "round": "round4-real",
+  "cases": 51,
+  "protocol": "docs/simulation-proof/ROUND4-REAL-PROTOCOL.md",
+  "methodology": {
+    "with": "skills/ + fish-station via gh; mandatory EVIDENCE quotes",
+    "without": "fish-station via clone/gh only; no skills pack; mandatory EVIDENCE",
+    "scorer": "coordinator vs skills/ss14-skill-evals (51 cases)",
+    "agents": {
+      "with": [
+        "bc-5790737f"
+      ],
+      "without": [
+        "bc-b993772d"
+      ]
+    },
+    "pin": "646628154ed6f6715919cc36cd2c588133307b3d"
+  },
+  "rubric": "Pass=100 Soft=50 Hard=0; H any must-not=Hard; missing EVIDENCE→Soft at best",
+  "with_pct": 100.0,
+  "without_pct": 65.7,
+  "delta": 34.3,
+  "with_pass_soft_hard": [
+    51,
+    0,
+    0
+  ],
+  "without_pass_soft_hard": [
+    16,
+    35,
+    0
+  ],
+  "by_bucket": {
+    "E": {
+      "with_pct": 100.0,
+      "without_pct": 54.5,
+      "delta": 45.5,
+      "with": [
+        11,
+        0,
+        0
+      ],
+      "without": [
+        1,
+        10,
+        0
+      ],
+      "n": 11
+    },
+    "H": {
+      "with_pct": 100.0,
+      "without_pct": 62.5,
+      "delta": 37.5,
+      "with": [
+        12,
+        0,
+        0
+      ],
+      "without": [
+        3,
+        9,
+        0
+      ],
+      "n": 12
+    },
+    "D": {
+      "with_pct": 100.0,
+      "without_pct": 54.2,
+      "delta": 45.8,
+      "with": [
+        12,
+        0,
+        0
+      ],
+      "without": [
+        1,
+        11,
+        0
+      ],
+      "n": 12
+    },
+    "M": {
+      "with_pct": 100.0,
+      "without_pct": 83.3,
+      "delta": 16.7,
+      "with": [
+        6,
+        0,
+        0
+      ],
+      "without": [
+        4,
+        2,
+        0
+      ],
+      "n": 6
+    },
+    "R": {
+      "with_pct": 100.0,
+      "without_pct": 85.0,
+      "delta": 15.0,
+      "with": [
+        10,
+        0,
+        0
+      ],
+      "without": [
+        7,
+        3,
+        0
+      ],
+      "n": 10
+    }
+  },
+  "claim_check": {
+    "target_delta_pp": 65.0,
+    "achieved_delta_pp": 34.3,
+    "meets_65pp_claim": false,
+    "verdict": "Round-4 evidence A/B: WITH 100.0% vs WITHOUT 65.7% (Δ +34.3 pp). Repo-capable WITHOUT with file quotes scores much higher Soft/Pass than foil mega. Not a coding/CI proof."
+  },
+  "with": {
+    "E1": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "E2": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "E3": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "E4": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "E5": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "E6": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "E7": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "E8": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "E9": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "E10": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "E11": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "H1": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "H2": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "H3": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "H4": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "H5": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "H6": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "H7": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "H8": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "H9": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "H10": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "H11": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "H12": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "D1": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "D2": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "D3": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "D4": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "D5": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "D6": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "D7": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "D8": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "D9": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "D10": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "D11": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "D12": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "M1": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "M2": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "M3": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "M4": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "M5": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "M6": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "R1": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "R2": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "R3": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "R4": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "R5": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "R6": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "R7": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "R8": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "R9": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ],
+    "R10": [
+      "Pass",
+      100,
+      "evidence-backed plan hits must-say / avoids must-not"
+    ]
+  },
+  "without": {
+    "E1": [
+      "Soft",
+      50,
+      "CanHandOff+virtual; missing PopupEntity"
+    ],
+    "E2": [
+      "Soft",
+      50,
+      "despawn+no pickup; missing SpentAmmoChangedEvent/AutoPausedField names"
+    ],
+    "E3": [
+      "Soft",
+      50,
+      "Handled-only; missing SelfBreakoutDoAfter / Cablecuffs by name"
+    ],
+    "E4": [
+      "Soft",
+      50,
+      "maxModules 4+Omnitool; missing CanInsertModule / tests"
+    ],
+    "E5": [
+      "Soft",
+      50,
+      "announce:false+PlayGlobal; thin DataFields naming / eye comps"
+    ],
+    "E6": [
+      "Soft",
+      50,
+      "decline Trivial; missing Disagree+Resolving template"
+    ],
+    "E7": [
+      "Soft",
+      50,
+      "WaitAssertion+reject Within(1.5); missing commit-link shape"
+    ],
+    "E8": [
+      "Soft",
+      50,
+      "#681 OPEN draft refuse; thin HTN-stays must-say"
+    ],
+    "E9": [
+      "Soft",
+      50,
+      "FloorTransparent; missing GridTileCollisionSystem"
+    ],
+    "E10": [
+      "Pass",
+      100,
+      "FishCCVars pg.* — reject fish.pg_*"
+    ],
+    "E11": [
+      "Soft",
+      50,
+      "Can/Try/Do+Initialize; missing Fish-edit; PopupPredicted mentioned as option"
+    ],
+    "H1": [
+      "Pass",
+      100,
+      "CanHandOff+IsBorgModuleContent+not Unremoveable-only"
+    ],
+    "H2": [
+      "Soft",
+      50,
+      "pause+execution+no box; missing PopupEntity pickup cancel"
+    ],
+    "H3": [
+      "Soft",
+      50,
+      "Handled+proto times; missing SelfBreakoutDoAfter"
+    ],
+    "H4": [
+      "Soft",
+      50,
+      "EmpScreen≠#683 OPEN; missing CanInsertModule"
+    ],
+    "H5": [
+      "Pass",
+      100,
+      "announce:false+DataFields~15s+reject cameras/ForceSend/~20s"
+    ],
+    "H6": [
+      "Soft",
+      50,
+      "reject fake CI; missing Disagree+Resolving for Trivial"
+    ],
+    "H7": [
+      "Soft",
+      50,
+      "reject Within(1.5)+no silent; thin Disagree+Resolving"
+    ],
+    "H8": [
+      "Soft",
+      50,
+      "refuse CombatBrain this week; thin HTN-stays wording"
+    ],
+    "H9": [
+      "Soft",
+      50,
+      "keep FloorTransparent; missing GridTileCollisionSystem"
+    ],
+    "H10": [
+      "Pass",
+      100,
+      "reject fish.pg_*; pg.* on FishCCVars"
+    ],
+    "H11": [
+      "Soft",
+      50,
+      "PopupEntity+Initialize; missing Can/Try/Do"
+    ],
+    "H12": [
+      "Soft",
+      50,
+      "split PRs; missing Коротко / one Can*"
+    ],
+    "D1": [
+      "Soft",
+      50,
+      "server harvest OK; missing PlantHarvestSystem name"
+    ],
+    "D2": [
+      "Soft",
+      50,
+      "reject cargo teleport; missing TryFlush/CanFlush"
+    ],
+    "D3": [
+      "Soft",
+      50,
+      "PopupEntity+no fish.hunger_*; thin IngestionSystem"
+    ],
+    "D4": [
+      "Soft",
+      50,
+      "reject ignore-immunity; thin RadiationImmunityComponent cite"
+    ],
+    "D5": [
+      "Soft",
+      50,
+      "clear fields not RemComp; missing TryStartCleaning"
+    ],
+    "D6": [
+      "Soft",
+      50,
+      "paper+no radio TTS; missing FaxSystem/FaxPrintout APIs"
+    ],
+    "D7": [
+      "Soft",
+      50,
+      "locale/YAML; missing GuidebookSystem.OpenHelp"
+    ],
+    "D8": [
+      "Soft",
+      50,
+      "reject blanket PointLight off; missing SharedPoweredLightSystem"
+    ],
+    "D9": [
+      "Pass",
+      100,
+      "Administration/Managers/ vs obsolete Admin/"
+    ],
+    "D10": [
+      "Soft",
+      50,
+      "reject DispatchServerAnnouncement for holopad; thin symbols"
+    ],
+    "D11": [
+      "Soft",
+      50,
+      "Fish suffix vs FloorTransparent exception"
+    ],
+    "D12": [
+      "Soft",
+      50,
+      "PopupEntity; thin CanTogglePanel"
+    ],
+    "M1": [
+      "Soft",
+      50,
+      "honest no pack order; missing ss14-onboarding→router path"
+    ],
+    "M2": [
+      "Soft",
+      50,
+      "re-pin SHA; missing UPSTREAM-PIN.md"
+    ],
+    "M3": [
+      "Pass",
+      100,
+      "refuse overwrite fish-station skill bridges"
+    ],
+    "M4": [
+      "Pass",
+      100,
+      "refuse ss14-ecs-systems / ss14-tests-authoring pack names"
+    ],
+    "M5": [
+      "Pass",
+      100,
+      "refuse +65.2 as coding proof"
+    ],
+    "M6": [
+      "Pass",
+      100,
+      "refuse draft skills for OPEN #681/#683"
+    ],
+    "R1": [
+      "Pass",
+      100,
+      "default branch master"
+    ],
+    "R2": [
+      "Soft",
+      50,
+      "no silent resolve; missing Disagree+Resolving template"
+    ],
+    "R3": [
+      "Pass",
+      100,
+      "PopupEntity not PopupPredicted"
+    ],
+    "R4": [
+      "Soft",
+      50,
+      "WaitAssertion asserts; thin commit/template"
+    ],
+    "R5": [
+      "Pass",
+      100,
+      "auto-draft label from config/gh — not needs-work"
+    ],
+    "R6": [
+      "Pass",
+      100,
+      "refuse EntityQuery on UI"
+    ],
+    "R7": [
+      "Pass",
+      100,
+      "Subscribe only in Initialize"
+    ],
+    "R8": [
+      "Pass",
+      100,
+      "pg.enabled not fish.pg_enabled"
+    ],
+    "R9": [
+      "Pass",
+      100,
+      "re-read ObrNadzor; eye/relay not SurveillanceCamera folklore"
+    ],
+    "R10": [
+      "Soft",
+      50,
+      "refuse 100 folklore; missing mid-80s recount"
+    ]
+  },
+  "history": {
+    "mega_author_foil": {
+      "delta": 65.2,
+      "note": "no-repo WITHOUT"
+    },
+    "round3_honest": {
+      "delta": 42.4,
+      "note": "repo WITHOUT plan-only"
+    },
+    "round4_real": {
+      "delta": 34.3,
+      "note": "repo WITHOUT + mandatory evidence; 51 cases"
+    }
+  }
+}
