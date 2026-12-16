@@ -82,6 +82,7 @@ public bool CanAccessFingerprint(EntityUid target, out EntityUid? blocker)
 
 ## Related skills
 
+
 - `ss14-doafter-system` — cleaning do-after
 - `ss14-criminal-records` — security follow-up, not evidence storage
 - `ss14-chemistry` — solution DNA via `GetSolutionsDNA`

@@ -20,10 +20,10 @@ git rev-parse origin/master
 # or: gh api repos/makura-games/fish-station/commits/master --jq .sha
 ```
 
-Open drafts historically tracked by the pack (re-check state; do not treat as shipped until merged):
+Open / unmerged game work historically watched by the pack (re-check state; do not treat as shipped until merged). This pack does **not** keep draft skill folders for them — note OPEN status in `ss14-anti-hallucination` / plans instead:
 
-- `#681` FishNpcBrain — draft skill `ss14-fish-npc-brain`
-- `#683` ERT/NukeOps IPC role loadouts + sealed battery — draft skill `ss14-fish-ipc-role-modules`
+- `#681` FishNpcBrain / CombatBrain — confirm with `rg FishCombatBrain` on `master` + `gh pr view 681`
+- `#683` ERT/NukeOps IPC role loadouts + sealed battery — confirm paths on `master` + `gh pr view 683`
 
 After a refresh, update this file in the same pack PR that bumps Current snapshots. Include the RobustToolbox gitlink at the new fish SHA (table below). Who runs that refresh: `docs/PACK-MAINTENANCE.md`.
 

@@ -1,13 +1,13 @@
 ---
 name: ss14-announcements-system
-description: "Station announcements, alert-level text, and the ObrNadzor split between nadzor.ogg and radio text. Use when a global message or alert sound is added."
+description: "Station announcements, alert-level text, and how Fish oversight may split custom sound vs radio text vs TTS. Use when a global message or alert sound is added. Re-verify ObrNadzor flags on the target SHA."
 type: knowledge
 lifecycle: active
 ---
 
 # Announcements
 
-There is no single `AnnouncementSystem` on this fork. Station text goes through chat managers and alert-level APIs. ObrNadzor is the Fish reference for “custom sting + radio text, TTS off”.
+There is no single `AnnouncementSystem` on this fork. Station text goes through chat managers and alert-level APIs. ObrNadzor is the Fish reference for “custom sting + radio text, TTS off” **when that is still what the tree does** — re-read ObrNadzor before treating it as eternal.
 
 ## Two channels (do not conflate)
 
@@ -19,9 +19,9 @@ There is no single `AnnouncementSystem` on this fork. Station text goes through 
 
 Re-find: grep `DispatchServerAnnouncement` and `TrySetAdditionalLevel` on master.
 
-## ObrNadzor announcement half (PR `#627`)
+## ObrNadzor announcement half (re-verify on target SHA)
 
-Full session map (observe, blackout, eye, virtual items) lives in `ss14-obr-nadzor`. This skill owns sound + text.
+Full session map lives in `ss14-obr-nadzor`. This skill owns sound + text. If an open redesign changes announce/TTS, follow the tree, not this snapshot.
 
 | Piece | Path |
 | --- | --- |
@@ -61,24 +61,24 @@ HUD alert **icons** (`AlertsSystem.ShowAlert`) are unrelated — see `ss14-alert
 ## MUST NOT
 
 1. `DispatchServerAnnouncement` from takeover **and** `PlayGlobal` for the same beat.
-2. `announce: true` on `TrySetAdditionalLevel` for `FishNadzor`.
+2. Enabling `announce: true` on the oversight alert path without checking speaker TTS consequences.
 3. Forgetting `force: true` on a non-selectable level (set fails; text never sends).
 
 ## How to re-verify
 
 1. `rg DispatchServerAnnouncement\|TrySetAdditionalLevel Content.Server/Chat Content.Shared/AlertLevel`
 2. Confirm `FishNadzor` prototype still `isAdditional: true`, `selectable: false`, sound `nadzor.ogg`.
-3. Confirm oversight activate still uses `playSound: false, announce: false, force: true` then manual radio text.
+3. Confirm current oversight activate flags (`playSound` / `announce` / `force`) and whether radio text is still sent manually.
 4. Blackout restore still walks the recorded APC set only (`ss14-power-apc`).
 
 ## Related skills
 
-- `ss14-obr-nadzor` — oversight console hub (#627)
-- `ss14-audio-system` — PlayPvs / PlayPredicted / PlayGlobal, nadzor.ogg
+
+- `ss14-obr-nadzor` — oversight console hub (re-verify architecture)
 - `ss14-speech-tts` — SpeechSystem, radio, Sunrise TTS
 - `ss14-alerts` — mob alerts vs station alert levels
 - `ss14-power-apc` — ApcSystem, ObrNadzor blackout set
-- `ss14-surveillance` — SurveillanceCameraSystem vs nadzor eye
+- `ss14-surveillance` — SurveillanceCameraSystem / monitors
 - `ss14-anti-hallucination` — known false claims agents must not invent
 - `ss14-skill-router` — symptom → skill entry map
 

@@ -13,7 +13,7 @@ Device link connects source ports to sink ports via `SharedDeviceLinkSystem`. Si
 
 1. **Register ports with `EnsureSourcePorts` / `EnsureSinkPorts`** before linking or invoking.
 2. **Invoke with `InvokePort`** (typed payload overload when needed) — do not invent a parallel signal bus.
-3. **Signals ≠ atmos pipes ≠ power cables** (`ss14-atmos-system`, `ss14-power-apc`).
+3. **Signals ≠ atmos pipes ≠ power cables** (`ss14-power-apc`, `ss14-power-apc`).
 4. **Respect invoke counters** (`GetEffectiveInvokeCounter`) — do not spam sinks unboundedly.
 5. **`GetSinkPortIds` takes `Entity<DeviceLinkSinkComponent>`** — the parameter is named `source` in upstream; that is the sink entity wrapper, not a copy-paste error to “fix” inventively.
 
@@ -78,10 +78,11 @@ Holopad/telephone sessions are not device-link ports (`ss14-holopad`). Doors may
 
 ## Related skills
 
+
 - `ss14-doors` — signalled doors
 - `ss14-wires` — panels ≠ link ports
 - `ss14-holopad` — ≠ device link
-- `ss14-atmos-system` — pipes ≠ signals
+- `ss14-power-apc` — pipes ≠ signals
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — do not invent port APIs
 

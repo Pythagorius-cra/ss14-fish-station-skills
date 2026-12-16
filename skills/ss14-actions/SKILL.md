@@ -90,9 +90,10 @@ ObrNadzor release must remove the **stored action entity uid**, not every action
 
 ## Related skills
 
+
 - `ss14-obr-nadzor` — oversight console hub
 - `ss14-doafter-system` — `TryStartDoAfter`, Cancel, cuff breakout id
-- `ss14-ui-hud` — action hotbar UI
+- `ss14-verbs` — action hotbar UI
 - `ss14-polymorph` — `CreatePolymorphAction`
 - `ss14-ghost-roles` — actions granted on takeover
 - `ss14-skill-router` — symptom → skill map

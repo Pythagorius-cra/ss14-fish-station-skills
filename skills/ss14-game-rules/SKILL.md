@@ -15,7 +15,7 @@ lifecycle: active
 2. Put Fish mode logic in dedicated rule systems under `_Fish` (or existing Sunrise rule systems), not growing `GameTicker.cs`.
 3. Antag bans / rules use antag systems and Fish antag helpers — not `ExcludeFromRandomSpecies` as a substitute.
 4. Open draft PRs (`#681`, `#683`) are **not** master rule behavior until merged — re-check before citing Fish antag profile files.
-5. Integration tests that change ticker run level must stay `Dirty` appropriately (`ss14-tests-authoring`).
+5. Integration tests that change ticker run level must stay `Dirty` appropriately (`ss14-fish-tests-authoring`).
 
 ## How to re-verify
 
@@ -31,7 +31,7 @@ lifecycle: active
 | Blood cult rule | `Content.Server/_Sunrise/BloodCult/GameRule/BloodCultRuleSystem.cs` |
 | DM arena | `Content.Server/_Fish/DmArena/DmArenaMatchSystem.cs` |
 | Fish rule tests | `Content.IntegrationTests/Tests/_Fish/GameRules/` |
-| Open `#683` Fish antag profile partials | Confirm file exists on `master` before editing — draft: `ss14-fish-ipc-role-modules` |
+| Open `#683` Fish antag profile partials | Confirm file exists on `master` before editing — draft: `ss14-ipc-borg-modules` |
 
 `DummyGameRule` constant = `"DummyNonAntag"` (re-read constant name if renamed).
 
@@ -73,13 +73,14 @@ public IEnumerable<EntityPrototype> GetAllGameRulePrototypes()
 
 ## Related skills
 
+
 - `ss14-mind` — antag minds / objectives
 - `ss14-ghost-roles` — role spawners / takeover
 - `ss14-nuke` — nuke-ops + bomb
 - `ss14-blood-cult` — BloodCultRuleSystem
 - `ss14-zombies` — ZombieRuleSystem
 - `ss14-obr-nadzor` — call public methods from rules
-- `ss14-fish-ipc-role-modules` — OPEN `#683` draft (role loadouts / sealed battery)
+- `ss14-ipc-borg-modules` — OPEN `#683` draft (role loadouts / sealed battery)
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — open PR claims
 - `ss14-bugfix-patterns` — merged fix shapes

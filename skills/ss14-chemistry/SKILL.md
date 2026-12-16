@@ -12,7 +12,7 @@ Solutions are entities with `SolutionComponent` under a `SolutionManagerComponen
 ## Timeless rules
 
 1. **Mutate solutions through `SharedSolutionContainerSystem`** (`TryAddReagent`, transfer/mix helpers, `UpdateChemicals`) — not by editing `Solution` lists in place from random systems.
-2. **Beaker recipes are `ReactionPrototype`**; gas recipes are `GasReactionPrototype` (`ss14-atmos-system`).
+2. **Beaker recipes are `ReactionPrototype`**; gas recipes are `GasReactionPrototype` (`ss14-power-apc`).
 3. **Amounts are `FixedPoint2`**, not raw floats.
 4. **YAML `minTemp` maps to reaction temperature fields** — re-read `ReactionPrototype` before inventing property names.
 5. **Overflow spills go through puddle/fluid systems** (`ss14-fluids`), not silent deletion.
@@ -25,7 +25,7 @@ Solutions are entities with `SolutionComponent` under a `SolutionManagerComponen
 | Reaction proto | `Content.Shared/Chemistry/Reaction/ReactionPrototype.cs` |
 | Fish analyzer reagents | `Content.Server/_Fish/HealthAnalyzer/HealthAnalyzerSystem.Reagents.cs` |
 | Fish medication UI | `Content.Client/_Fish/HealthAnalyzer/UI/FishHealthAnalyzerControl.Medication.cs` |
-| Gas reactions | `GasReactionPrototype` — `ss14-atmos-system` |
+| Gas reactions | `GasReactionPrototype` — `ss14-power-apc` |
 
 ## Source of truth
 
@@ -83,11 +83,12 @@ Fish health analyzer reagent reads live in `HealthAnalyzerSystem.Reagents.cs` wi
 
 ## Related skills
 
+
 - `ss14-medical` — analyzer / healing
 - `ss14-fluids` — puddle overflow
 - `ss14-body` — metabolizer organs
 - `ss14-status-effects` — chem status effects
-- `ss14-atmos-system` — gas reactions ≠ chem
+- `ss14-power-apc` — gas reactions ≠ chem
 - `ss14-pai` — syndicate hypo reagents
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — do not invent solution APIs

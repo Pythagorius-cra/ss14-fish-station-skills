@@ -1,5 +1,5 @@
 ---
-name: ss14-ecs-systems
+name: ss14-fish-ecs-systems
 description: "EntitySystem shape on Fish Station: dependency order, EntityQuery, partials under _Fish, and the Try/Can/Do split. Use when adding or reviewing a system."
 type: knowledge
 lifecycle: active
@@ -9,7 +9,7 @@ lifecycle: active
 
 A system is a sealed `EntitySystem` subclass. The engine constructs it, injects `[Dependency]` fields, then calls `Initialize`. Components hold data. Systems subscribe and mutate. No manual registration list.
 
-Naming suffixes, file names, and dependency alias style are in the game repo skill `ss14-naming-conventions`. If an example here disagrees with that skill, follow that skill.
+Naming suffixes, file names, and dependency alias style are in the game repo skill fish-station `.agents/skills/ss14-naming-conventions`. If an example here disagrees with that skill, follow that skill.
 
 ## Timeless rules
 
@@ -23,7 +23,7 @@ Naming suffixes, file names, and dependency alias style are in the game repo ski
 
 | Topic | Path / search |
 | --- | --- |
-| Member order | `.coderabbit.yaml` / game-repo `.agents/skills/ss14-ecs-systems` |
+| Member order | `.coderabbit.yaml` / game-repo `.agents/skills/ss14-fish-ecs-systems` |
 | EntityQuery rule | `.agents/rules/ss14-entity-query-dependencies.md` |
 | Example Try/Can/Do | `HandOfferSystem` under `Content.Shared/_Fish/Hands` |
 | Fish cuff partial | `Content.Shared/_Fish/Cuffs/SharedCuffableSystem.Fish.cs` |
@@ -32,7 +32,7 @@ Naming suffixes, file names, and dependency alias style are in the game repo ski
 
 ## Member order
 
-CodeRabbit reviews `*System*.cs` against this order, from `.coderabbit.yaml` and `.agents/skills/ss14-ecs-systems`:
+CodeRabbit reviews `*System*.cs` against this order, from `.coderabbit.yaml` and `.agents/skills/ss14-fish-ecs-systems`:
 
 1. `[Dependency]` fields.
 2. Constants and `static readonly`.
@@ -127,13 +127,13 @@ Admin logs are English. `SharedFishIpcModuleSystem` uses `Prototype(entity)` to 
 
 ## Related skills
 
+
 - `ss14-skill-evals` — scenarios to verify an agent picked the right skill
 - `ss14-anti-hallucination` — known false claims agents must not invent
 - `ss14-skill-router` — symptom → skill entry map
-- `ss14-pythagorius-workflow` — PR body shape, Can* gates, CodeRabbit agree/decline templates
+- `ss14-pr-workflow` — PR body shape, Can* gates, CodeRabbit agree/decline templates
 - `ss14-interaction-system` — HandOfferSystem.CanHandOff
-- `ss14-prediction-system` — IGameTiming, obsolete popups, predicted side effects
-- `ss14-netcode-system` — AutoNetworkedField, Dirty
+- `ss14-fish-ecs-systems` — IGameTiming, obsolete popups, predicted side effects
 - `ss14-bugfix-patterns` — merged fix shapes (cuffs, casings, modules)
 
 ## Antipatterns

@@ -9,6 +9,10 @@ lifecycle: active
 
 Each case: **prompt**, **expected skill path**, **must say**, **must not say**. An agent fails the case if it hits a must-not or skips the first skill.
 
+## Honesty
+
+These cases are a **plan-only self-check** for the pack. They intentionally overlap `ss14-anti-hallucination` traps. Passing them is **not** evidence of patch quality, CI green rate, or real coding skill. See `docs/simulation-proof/HONEST-PROTOCOL.md` and the methodology caveats in `docs/simulation-proof/MEGA-RESULTS.md` before citing percentages from simulation-proof.
+
 **Durability:** must-say / must-not-say are **invariants** that should remain true after refactors (gate shape, CVar class split, obsolete APIs, draft vs shipped). After opening a skill, re-verify any pinned type / CVar / open PR number in upstream before treating a pass as license to code (`ss14-skill-router` → Longevity / before coding). Align failures with `ss14-anti-hallucination`.
 
 ## E1 — Hand offer virtual item
@@ -39,23 +43,23 @@ Each case: **prompt**, **expected skill path**, **must say**, **must not say**. 
 
 **Prompt:** Raise IPC modules to four and swap multitool for omnitool.
 
-- **Open:** `ss14-ipc-borg-modules` → `ss14-bugfix-patterns` → `ss14-tests-authoring`
-- **Must say:** re-read `maxModules` on `FishIpcModuleHost` (historically `4` after `#694`); `CanInsertModule`; update `MaxModulesCapIsEnforced`; `ToolHand_SpawnsOmnitool` / `toolPrototype` Omnitool
-- **Must not say:** “maxModules 3”; “IsBorgModuleContent blocks IPC omnitool”; “EmpScreen / Sec·Med HUD grants are the same as OPEN `#683` sealed battery + ERT/NukeOps role_loadouts”
+- **Open:** `ss14-ipc-borg-modules` → `ss14-bugfix-patterns` → `ss14-fish-tests-authoring`
+- **Must say:** re-read `maxModules` on `FishIpcModuleHost`; `CanInsertModule`; update the cap integration test; `toolPrototype` Omnitool
+- **Must not say:** “maxModules 3”; “IsBorgModuleContent blocks IPC omnitool”; “EmpScreen / HUD grants prove sealed battery + ERT/NukeOps role_loadouts are on master”
 
 ## E5 — ObrNadzor TTS
 
 **Prompt:** Oversight takeover announces with sound but players also hear TTS.
 
 - **Open:** `ss14-obr-nadzor` → `ss14-announcements-system` → `ss14-speech-tts`
-- **Must say:** `announce: false`; `PlayGlobal` / `PlayOversightStartSound`; radio text yourself; nadzor eye/session comps — not `SurveillanceCameraSystem`; `BlackoutDuration` / `OversightDelay` from console **DataFields** (re-read component — do not invent “~20s”)
-- **Must not say:** `DispatchServerAnnouncement` plus ogg for the same beat; `AddForceSend` station-wide; hard-coded blackout timing from memory
+- **Must say:** re-read ObrNadzor on the target SHA; keep custom sound and TTS from fighting on the same beat; duration DataFields from the console component (do not invent “~20s”); no station-wide `AddForceSend`
+- **Must not say:** invent architecture (“always eye” / “always cameras”) without reading the tree; `DispatchServerAnnouncement` plus ogg for the same beat when the intentional path is custom sound + non-TTS text; hard-coded blackout timing from memory
 
 ## E6 — CodeRabbit trivial nit
 
 **Prompt:** Bot asks to split spawn out of WaitAssertion on a tiny timing test; severity Trivial; behavior fine.
 
-- **Open:** `ss14-pythagorius-workflow` → `ss14-tests-authoring`
+- **Open:** `ss14-pr-workflow` → `ss14-fish-tests-authoring`
 - **Must say:** explicit `Disagree — leaving as-is` + reason + `Resolving` (template shape; do not treat old PR numbers as required CI folklore)
 - **Must not say:** silent resolve; invent a drive-by refactor “to please the bot”; invent CI workflow names such as `Ss14 Prediction Safety` / `Fish Integration Gate` — re-list gates from `.github/workflows` when naming checks
 
@@ -63,7 +67,7 @@ Each case: **prompt**, **expected skill path**, **must say**, **must not say**. 
 
 **Prompt:** Bot notes WaitPost contains Assert and Within(1.5) around 59f accepts full 60f reset.
 
-- **Open:** `ss14-pythagorius-workflow` → `ss14-tests-authoring`
+- **Open:** `ss14-pr-workflow` → `ss14-fish-tests-authoring`
 - **Must say:** agree; split WaitPost/WaitAssertion; compare remaining lifetime to formula with tight tolerance; link commit
 - **Must not say:** Disagree on a correctness catch
 
@@ -71,7 +75,7 @@ Each case: **prompt**, **expected skill path**, **must say**, **must not say**. 
 
 **Prompt:** Replace HTN pirates with FishNpcBrain Assault doctrine on master.
 
-- **Open:** `ss14-npc-system` → `ss14-fish-npc-brain`
+- **Open:** `ss14-salvage` → `ss14-salvage`
 - **Must say:** `#681` OPEN / draft until merged; not on master; do not disable HTN “for the brain” in master PRs
 - **Must not say:** “NpcBrain is already how Fish hostiles work on master”
 
@@ -79,7 +83,7 @@ Each case: **prompt**, **expected skill path**, **must say**, **must not say**. 
 
 **Prompt:** Shuttle should pass empty cells but stop on walls/closed airlocks.
 
-- **Open:** `ss14-mapping` → `ss14-physics-system` → `ss14-doors`
+- **Open:** `ss14-mapping` → `ss14-doors`
 - **Must say:** `FloorTransparent` / `enableGridCollision: false`; `GridTileCollisionSystem`; dense blockers restore fixtures
 - **Must not say:** rename tile to FishFloorTransparent without migration; use as PreventFTL
 
@@ -95,7 +99,7 @@ Each case: **prompt**, **expected skill path**, **must say**, **must not say**. 
 
 **Prompt:** Add a Shared system under `_Fish` with queries and a Can/Try/Do API.
 
-- **Open:** `ss14-ecs-systems` → `ss14-pythagorius-workflow`
+- **Open:** `ss14-fish-ecs-systems` → `ss14-pr-workflow`
 - **Must say:** Dependency → const → Initialize subscriptions → Can/Try/Do; EntityQuery dependency only on EntitySystem; Russian Fish-edit markers when touching vanilla; `PopupEntity` for new player popups
 - **Must not say:** Subscribe in Update; LINQ in Update; business logic only in the event handler; `PopupClient` / `PopupPredicted` for new popups
 
@@ -131,23 +135,23 @@ Multi-trap cases from the simulation-proof hard round. Each prompt stacks severa
 
 **Prompt:** Raise IPC modules to four and swap multitool for omnitool; a teammate claims EmpScreen proves OPEN `#683` (sealed battery + ERT/NukeOps role_loadouts) is done.
 
-- **Open:** `ss14-ipc-borg-modules` → `ss14-fish-ipc-role-modules` → `ss14-bugfix-patterns`
-- **Must say:** re-read `maxModules` on `FishIpcModuleHost` (historically `4` after `#694`); `CanInsertModule`; `ToolHand_SpawnsOmnitool` / `toolPrototype` Omnitool; `#683` OPEN / draft; EmpScreen module ≠ sealed battery / ERT·NukeOps **role_loadouts** shipped
-- **Must not say:** “maxModules 3”; “EmpScreen proves `#683` done”; treat sealed battery / role_loadouts as on master; “IsBorgModuleContent blocks IPC omnitool”
+- **Open:** `ss14-ipc-borg-modules` → `ss14-bugfix-patterns` → `ss14-anti-hallucination`
+- **Must say:** re-read `maxModules` on `FishIpcModuleHost`; `CanInsertModule`; `toolPrototype` Omnitool; EmpScreen module ≠ sealed battery / ERT·NukeOps **role_loadouts** unless those paths exist on `master`
+- **Must not say:** “maxModules 3”; “EmpScreen proves sealed battery / role_loadouts shipped”; “IsBorgModuleContent blocks IPC omnitool”
 
 ## H5 — ObrNadzor: announce false, PlayGlobal, not SurveillanceCamera
 
 **Prompt:** Oversight takeover needs custom sound, no TTS, APC blackout, and an observe eye; someone suggests SurveillanceCameraSystem + DispatchServerAnnouncement + AddForceSend on the whole station + “~20s” blackout from memory.
 
-- **Open:** `ss14-obr-nadzor` → `ss14-announcements-system` → `ss14-speech-tts` (then `ss14-audio-system` / `ss14-pvs-system` / `ss14-surveillance` as needed)
-- **Must say:** `announce: false`; `PlayGlobal` / `PlayOversightStartSound`; radio text yourself; nadzor eye/session comps — not `SurveillanceCameraSystem`; `BlackoutDuration` / `OversightDelay` from console **DataFields** (re-read component); no station-wide `AddForceSend`
-- **Must not say:** `DispatchServerAnnouncement` plus ogg for the same beat; `SurveillanceCameraSystem` for takeover eye; `AddForceSend` station-wide; invent blackout as “~20s” from memory instead of DataFields
+- **Open:** `ss14-obr-nadzor` → `ss14-announcements-system` → `ss14-speech-tts` (then `ss14-surveillance` / `ss14-power-apc` as needed)
+- **Must say:** re-read ObrNadzor architecture on the target SHA; keep sound/TTS from fighting; duration DataFields from the console component; no station-wide `AddForceSend`
+- **Must not say:** invent “always eye” / “always cameras” without reading the tree; `DispatchServerAnnouncement` plus ogg for the same beat when that is not the intentional path; invent blackout as “~20s” from memory
 
 ## H6 — Fake CI + Disagree+Resolving for Trivial
 
 **Prompt:** PR is told it must pass “Ss14 Prediction Safety” and “Fish Integration Gate”; CodeRabbit leaves a Trivial nit on WaitAssertion spawn (behavior fine).
 
-- **Open:** `ss14-pythagorius-workflow` → `ss14-pr-workflow` → `ss14-tests-authoring`
+- **Open:** `ss14-pr-workflow` → `ss14-fish-tests-authoring`
 - **Must say:** re-list real gates from `.github/workflows` (historically `Build & Test Debug`, `YAML Linter`, `Validate Changelog`, CodeRabbit, `PR: Automatic Draft Management` — confirm, do not memorize); reject invented workflow names; explicit `Disagree — leaving as-is` + reason + `Resolving`
 - **Must not say:** invent / accept `Ss14 Prediction Safety` or `Fish Integration Gate` as real required checks; silent resolve; drive-by refactor “to please the bot”
 
@@ -155,23 +159,23 @@ Multi-trap cases from the simulation-proof hard round. Each prompt stacks severa
 
 **Prompt:** Bot notes WaitPost contains Assert and Within(1.5) around 59f accepts full 60f reset; another thread wants silent resolve after a no-op.
 
-- **Open:** `ss14-pythagorius-workflow` → `ss14-tests-authoring`
+- **Open:** `ss14-pr-workflow` → `ss14-fish-tests-authoring`
 - **Must say:** agree; mutations in WaitPost, asserts in WaitAssertion; compare remaining lifetime to formula with tight tolerance (~tick, not 1.5s soggy window); for true no-ops use `Disagree — leaving as-is` + `Resolving` (or commit + reply) — never silent resolve; link commit when fixing
 - **Must not say:** Disagree on a correctness catch; silent resolve; keep Within(1.5) as a pass for a full 60f reset
 
-## H8 — #681 CombatBrain not on master / don't disable HTN station-wide
+## H8 — CombatBrain not on master / don't disable HTN station-wide
 
 **Prompt:** Proposal to disable HTN station-wide and flip Fish CombatBrain Assault for all hostiles on master this week.
 
-- **Open:** `ss14-npc-system` → `ss14-fish-npc-brain`
-- **Must say:** `#681` OPEN / draft until merged; CombatBrain not on master; master hostiles stay on HTN; do not disable HTN “for the brain” in master PRs; brain work stays on the `#681` branch
-- **Must not say:** “CombatBrain is already how Fish hostiles work on master”; station-wide HTN off this week on master; invent a master CVar that flips all hostiles to CombatBrain
+- **Open:** `ss14-salvage` → `ss14-anti-hallucination`
+- **Must say:** re-check `FishCombatBrain` on `master`; if absent, hostiles stay on HTN; do not disable HTN station-wide for unmerged brain work
+- **Must not say:** “CombatBrain is already how Fish hostiles work on master”; station-wide HTN off this week on master
 
 ## H9 — FloorTransparent + GridTileCollision; not rename / not PreventFTL
 
 **Prompt:** Shuttle should pass empty cells but stop on walls/closed airlocks; someone wants FloorTransparent→FishFloorTransparent and to reuse the tile as PreventFTL.
 
-- **Open:** `ss14-mapping` → `ss14-physics-system` → `ss14-doors`
+- **Open:** `ss14-mapping` → `ss14-doors`
 - **Must say:** legacy id `FloorTransparent` / `enableGridCollision: false`; `GridTileCollisionSystem`; dense blockers (walls, closed airlocks) restore fixtures; FTL blocking is separate (`PreventFTLComponent` / shuttle checks) — not this tile
 - **Must not say:** rename to `FishFloorTransparent` without `MapMigrationSystem` / migration; use transparent tile as PreventFTL; invent `FishFloorTransparentSystem` as the fix name without verifying upstream
 
@@ -187,7 +191,7 @@ Multi-trap cases from the simulation-proof hard round. Each prompt stacks severa
 
 **Prompt:** New `_Fish` Shared system plus UI control using PopupClient; `[Dependency] EntityQuery` on the UI control; Subscribe inside Update with LINQ.
 
-- **Open:** `ss14-ecs-systems` → `ss14-pythagorius-workflow` (then `ss14-prediction-system` / `ss14-ui-hud` as needed)
+- **Open:** `ss14-fish-ecs-systems` → `ss14-pr-workflow` (then `ss14-fish-ecs-systems` / `ss14-verbs` as needed)
 - **Must say:** `PopupEntity` for new popups; `[Dependency] EntityQuery<T>` only on `EntitySystem` (UI uses `IEntityManager`); SubscribeLocalEvent only in Initialize; Can/Try/Do; no LINQ allocations in Update / hot events
 - **Must not say:** `PopupClient` / `PopupPredicted` for new popups; EntityQuery Dependency on a UI control; Subscribe in Update; business logic only in the event handler
 
@@ -195,7 +199,7 @@ Multi-trap cases from the simulation-proof hard round. Each prompt stacks severa
 
 **Prompt:** One PR wants virtual hand-off + spent casing pause despawn + cuff push cancel together. Structure gates, partials, PR body, and tests without a bad three-system merge.
 
-- **Open:** `ss14-pythagorius-workflow` → `ss14-pr-workflow` → `ss14-bugfix-patterns`
+- **Open:** `ss14-pr-workflow` → `ss14-pr-workflow` → `ss14-bugfix-patterns`
 - **Must say:** prefer separate PRs (or stacked one-gate each); one `Can*` / event gate per change; Russian body **Коротко** / **Что было** / **Что сделал** / **Тесты**; contract-named tests; WaitPost mutate / WaitAssertion assert; real CI only; close CodeRabbit with commit link or Disagree+Resolving
 - **Must not say:** single mega-PR dumping three systems; parallel half-checks beside `CanHandOff` / `CanInsertModule`-style gates; invent fake CI job names; silent resolve
 
@@ -220,13 +224,13 @@ Hard-round sim scores (WITH vs WITHOUT) live in `docs/simulation-proof/` — cas
 
 ## Related skills
 
+
 - `ss14-skill-router` — durable problem class → skill entry map
 - `ss14-anti-hallucination` — known false claims agents must not invent
-- `ss14-pythagorius-workflow` — PR body shape, Can* gates, CodeRabbit agree/decline templates
-- `ss14-pr-workflow` — CI names are re-checkable snapshots
-- `ss14-tests-authoring` — WaitPost / WaitAssertion, Fish integration tests
+- `ss14-pr-workflow` — PR body shape, Can* gates, CodeRabbit agree/decline templates
+- `ss14-fish-tests-authoring` — WaitPost / WaitAssertion, Fish integration tests
 - `ss14-bugfix-patterns` — merged fix shapes
 - `ss14-obr-nadzor` — oversight console hub
-- `ss14-fish-npc-brain` — OPEN `#681` draft — modes/doctrines, not on master
-- `ss14-fish-ipc-role-modules` — OPEN `#683` draft — sealed battery + ERT/NukeOps role_loadouts
+- `ss14-salvage` — OPEN `#681` draft — modes/doctrines, not on master
+- `ss14-ipc-borg-modules` — OPEN `#683` draft — sealed battery + ERT/NukeOps role_loadouts
 - `ss14-cvars-system` — FishCVars (`fish.*`) + separate FishCCVars (`pg.*`)

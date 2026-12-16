@@ -7,7 +7,7 @@ lifecycle: active
 
 # Preferences
 
-Character profiles (`HumanoidCharacterProfile`) feed spawn and loadouts. Persistence is `ServerPreferencesManager` / DB migrations (`ss14-databases-migrations`). Species random excludes use Fish fields (`ss14-species`). Role gear selection is `ss14-loadouts-system`.
+Character profiles (`HumanoidCharacterProfile`) feed spawn and loadouts. Persistence is `ServerPreferencesManager` / DB migrations (`ss14-pr-workflow`). Species random excludes use Fish fields (`ss14-species`). Role gear selection is `ss14-preferences`.
 
 ## Timeless rules
 
@@ -26,9 +26,9 @@ Character profiles (`HumanoidCharacterProfile`) feed spawn and loadouts. Persist
 | Profile / prefs types | `Content.Shared/Preferences/HumanoidCharacterProfile.cs`, `PlayerPreferences.cs`, `GameSettings.cs` |
 | Net messages | `MsgPreferencesAndSettings`, `MsgUpdateCharacter`, `MsgDeleteCharacter`, `MsgSelectCharacter`, `MsgUpdateConstructionFavorites` |
 | Enums | `JobPriority`, `PreferenceUnavailableMode`, `SpawnPriorityPreference` |
-| Loadouts | `Content.Shared/Preferences/Loadouts/` — `ss14-loadouts-system` |
+| Loadouts | `Content.Shared/Preferences/Loadouts/` — `ss14-preferences` |
 | Species exclude | `ExcludeFromRandomSpecies` — `ss14-species` |
-| DB | `ss14-databases-migrations` |
+| DB | `ss14-pr-workflow` |
 
 ## Public API (shape — re-read signatures)
 
@@ -59,11 +59,12 @@ Task SetConstructionFavorites(NetUserId userId, List<ProtoId<ConstructionPrototy
 
 ## Related skills
 
-- `ss14-loadouts-system` — role loadout prototypes/effects
+
+- `ss14-preferences` — role loadout prototypes/effects
 - `ss14-species` — species fields / random exclude
-- `ss14-databases-migrations` — prefs tables
+- `ss14-pr-workflow` — prefs tables
 - `ss14-construction` — construction favorites list
-- `ss14-fish-ipc-role-modules` — OPEN `#683` draft
+- `ss14-ipc-borg-modules` — OPEN `#683` draft
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — open PR claims
 

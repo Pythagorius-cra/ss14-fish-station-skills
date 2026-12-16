@@ -7,7 +7,7 @@ lifecycle: active
 
 # Clothing and inventory
 
-Clothing equip flows through `ClothingSystem` and `InventorySystem` (equip partial). Loadout gear helpers live on `LoadoutSystem` under clothing. Fish visors affect examine (`ss14-examine`). Role loadouts: `ss14-loadouts-system`.
+Clothing equip flows through `ClothingSystem` and `InventorySystem` (equip partial). Loadout gear helpers live on `LoadoutSystem` under clothing. Fish visors affect examine (`ss14-examine`). Role loadouts: `ss14-preferences`.
 
 ## Timeless rules
 
@@ -25,7 +25,7 @@ Clothing equip flows through `ClothingSystem` and `InventorySystem` (equip parti
 | Equip / unequip | `Content.Shared/Inventory/InventorySystem.Equip.cs` |
 | Magboots | `Content.Shared/Clothing/MagbootsSystem.cs` — `UpdateMagbootEffects` |
 | Fish visors | `Content.Shared/_Fish/Clothing/Visor*.cs` |
-| Loadouts | `ss14-loadouts-system` |
+| Loadouts | `ss14-preferences` |
 | Open role modules | `gh pr view 683 -R makura-games/fish-station` (**draft** while open) |
 
 ## Source of truth
@@ -71,7 +71,7 @@ public bool TryGetSlotEntity(EntityUid uid, string slot, out EntityUid? entityUi
 public void TriggerHandContactInteraction(EntityUid uid)
 ```
 
-`LoadoutSystem` exposes job/profile gear helpers used at spawn (see that file + `ss14-loadouts-system`). `MagbootsSystem` includes `UpdateMagbootEffects`.
+`LoadoutSystem` exposes job/profile gear helpers used at spawn (see that file + `ss14-preferences`). `MagbootsSystem` includes `UpdateMagbootEffects`.
 
 ## Fish-specific notes
 
@@ -91,9 +91,10 @@ public void TriggerHandContactInteraction(EntityUid uid)
 
 ## Related skills
 
+
 - `ss14-storage` — bags / storage slots
 - `ss14-species` — species clothing restrictions
-- `ss14-loadouts-system` — role loadout prototypes
+- `ss14-preferences` — role loadout prototypes
 - `ss14-ipc-borg-modules` — modules vs clothing
 - `ss14-gravity` — anti-gravity clothing
 - `ss14-examine` — visor examine

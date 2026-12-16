@@ -15,7 +15,7 @@ Graphs are prototypes (`ConstructionGraphPrototype`). Runtime is server `Constru
 2. **Step `doAfter` is construction-owned**, not cuff `UnCuffDoAfterEvent` (`ss14-doafter-system`).
 3. **Flatpacks use Flatpack systems** — do not invent a second unpack pipeline.
 4. **Fish craft/flatpack tests** live under `Content.IntegrationTests/Tests/_Fish/` — extend them rather than inventing parallel suites.
-5. **Prototype graphs need YAML + locales** (`ss14-yaml-prototypes`, `ss14-localization`).
+5. **Prototype graphs need YAML + locales** (`ss14-pr-workflow`, `ss14-pr-workflow`).
 
 ## How to re-verify
 
@@ -83,7 +83,8 @@ Example graph `makeshifthandcuffs` (vanilla id — do not rename): Cable×15 `do
 
 ## Related skills
 
-- `ss14-yaml-prototypes` — graph YAML / Fish ids
+
+- `ss14-pr-workflow` — graph YAML / Fish ids
 - `ss14-doafter-system` — step timers vs cuff do-after
 - `ss14-stacks` — material stacks
 - `ss14-lathe` — machine recipes vs craft graphs

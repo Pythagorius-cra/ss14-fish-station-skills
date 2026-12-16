@@ -47,6 +47,7 @@ Session overview: `ss14-obr-nadzor`. Takeover adds virtual items after eye/actio
 
 ## Related skills
 
+
 - `ss14-skill-router` — symptom → skill map (hand blocker / offer classes)
 - `ss14-anti-hallucination` — TryDrop is not a hand-off probe; PopupEntity for new popups
 - `ss14-interaction-system` — HandOfferSystem.CanHandOff

@@ -60,7 +60,7 @@ public void AbortProduction(EntityUid uid, LatheComponent? component = null)
 2. **Gate** — `CanProduce` checks pack membership + materials + amount before queueing.
 3. **Produce** — `TryAddToQueue` → `TryStartProducing` → `FinishProducing`; abort with `AbortProduction` (clears producing comps).
 4. **Materials** — spend through material storage / stacks (`ss14-stacks`) — never `Spawn` the result while skipping cost.
-5. **UI** — missing-materials / queue fails use `PopupEntity`; BUI messages stay server-authoritative (`ss14-ui-hud`).
+5. **UI** — missing-materials / queue fails use `PopupEntity`; BUI messages stay server-authoritative (`ss14-verbs`).
 
 ## MUST
 
@@ -75,6 +75,7 @@ public void AbortProduction(EntityUid uid, LatheComponent? component = null)
 3. Leaving a producing component after abort without `AbortProduction`.
 
 ## Related skills
+
 
 - `ss14-research` — `TechnologyDatabaseComponent`, `AddLatheRecipe`
 - `ss14-stacks` — SharedStackSystem

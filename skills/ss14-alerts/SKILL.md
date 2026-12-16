@@ -91,9 +91,10 @@ public bool ActivateAlert(EntityUid user, AlertPrototype alert)
 
 ## Related skills
 
+
 - `ss14-gravity` — Weightless alert
 - `ss14-temperature` — temperature alert category
-- `ss14-ui-hud` — HUD presentation
+- `ss14-verbs` — HUD presentation
 - `ss14-nuke` — station alert levels
 - `ss14-obr-nadzor` — Fish nadzor UX
 - `ss14-announcements-system` — TTS-off level activate

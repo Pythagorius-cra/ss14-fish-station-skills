@@ -67,10 +67,9 @@ Obr call arrival/cryo toggles live in Fish Obr call partials — do not duplicat
 
 ## Related skills
 
+
 - `ss14-mapping` — grids / collision
-- `ss14-physics-system` — mass / collide
-- `ss14-atmos-system` — grid air after arrival
-- `ss14-power-apc` — powered consoles
+- `ss14-power-apc` — grid air after arrival
 - `ss14-obr-nadzor` — CC call / oversight
 - `ss14-cargo` — cargo shuttle trade
 - `ss14-mind` — cryo / mind transfer interactions

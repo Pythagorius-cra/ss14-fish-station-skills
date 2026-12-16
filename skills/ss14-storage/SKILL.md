@@ -79,6 +79,7 @@ public bool ItemFitsInGridLocation(/* overloads */)
 
 ## Related skills
 
+
 - `ss14-clothing` — worn bags
 - `ss14-stacks` — stacked inserts
 - `ss14-implants` — storage implants

@@ -63,8 +63,9 @@ public bool TryExitView(Entity<RemoteHolopadViewerComponent> ent)
 
 ## Related skills
 
+
 - `ss14-speech-tts` — voice through holopad calls
-- `ss14-ui-hud` — BUI / XAML windows
+- `ss14-verbs` — BUI / XAML windows
 - `ss14-device-linking` — linked devices vs telephone
 - `ss14-obr-nadzor` — oversight eyes
 - `ss14-surveillance` — camera viewers

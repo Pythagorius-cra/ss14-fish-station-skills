@@ -69,7 +69,7 @@ Clothing/HUD vision modules belong with `ss14-clothing` / IPC modules — still 
 
 1. **Add examine text** — subscribe to `ExaminedEvent`; push markup; honor `args.IsInDetailsRange` for secrets.
 2. **Gate details** — use `CanExamine` / `IsInDetailsRange` / `InRangeUnOccluded` before shipping sensitive data.
-3. **Networked fields** — examine only shows Dirty/replicated state (`ss14-netcode-system`); do not invent client-only component fields.
+3. **Networked fields** — examine only shows Dirty/replicated state (`ss14-fish-ecs-systems`); do not invent client-only component fields.
 4. **Fail popups** — `PopupEntity`, not obsolete `PopupClient`.
 
 ## MUST
@@ -87,11 +87,11 @@ Clothing/HUD vision modules belong with `ss14-clothing` / IPC modules — still 
 
 ## Related skills
 
+
 - `ss14-clothing` — medals / visor gear (overlay ≠ examine)
 - `ss14-verbs` — examine-related verbs
 - `ss14-mind` — examine info flags
-- `ss14-ui-hud` — tooltip presentation
-- `ss14-netcode-system` — Dirty / replication for visible fields
+- `ss14-fish-ecs-systems` — Dirty / replication for visible fields
 - `ss14-ipc-borg-modules` — IPC module examine lines
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — do not invent examine APIs

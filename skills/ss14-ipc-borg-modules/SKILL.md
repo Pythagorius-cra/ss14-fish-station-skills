@@ -15,7 +15,7 @@ These are two different containers. IPC modules are `FishIpcModule` on a species
 2. IPC host capacity is data on the entity (`maxModules` YAML) over the component default — re-read both before changing caps; keep tests like `MaxModulesCapIsEnforced` in sync.
 3. Borg module hands ≠ IPC tool hands — different components and checks.
 4. Keep `Respirator` on IPC YAML (gear resolution) with asphyxiation damage/recovery zeroed + immunity — do not delete the component to “fix breathing”.
-5. **Open `#683`** is sealed battery + ERT/NukeOps **role_loadouts** — not “no auto-grants exist”. Master already has basic Sec/Med HUD grants via `FishIpcJobModuleSystem`. EmpScreen **module** prototype may exist without that PR’s role grant. Draft: `ss14-fish-ipc-role-modules`.
+5. **Open `#683`** is sealed battery + ERT/NukeOps **role_loadouts** — not “no auto-grants exist”. Master already has basic Sec/Med HUD grants via `FishIpcJobModuleSystem`. EmpScreen **module** prototype may exist without that PR’s role grant. Draft: `ss14-ipc-borg-modules`.
 
 ## How to re-verify
 
@@ -59,13 +59,14 @@ Vision modules sharing `exclusionGroup: vision` are listed in `modules.yml` — 
 
 ## Related skills
 
-- `ss14-fish-ipc-role-modules` — OPEN PR `#683` draft
+
+- `ss14-ipc-borg-modules` — OPEN PR `#683` draft
 - `ss14-interaction-system` — `CanHandOff`
 - `ss14-virtual-items` — virtual / unremoveable vs borg hands
 - `ss14-species` — IPC respirator / species
 - `ss14-medical` — welding heal / analyzer
 - `ss14-emp` — EmpScreen module
-- `ss14-loadouts-system` — clothing loadouts ≠ module host
+- `ss14-preferences` — clothing loadouts ≠ module host
 - `ss14-bugfix-patterns` — merged fix shapes
 - `ss14-power-apc` — APC adapter module ≠ `ApcComponent.MaxLoad`
 - `ss14-anti-hallucination` — open PR / maxModules myths

@@ -26,7 +26,7 @@ Fish achievements are a fork feature: shared prototypes/events under `Content.Sh
 | Prototypes / net events | `Content.Shared/_Fish/Achievements/` |
 | Client window | `Content.Client/_Fish/Achievements/AchievementWindow.cs` |
 | CVars | `FishCVars.cs` — `fish.achievements.` |
-| DB table / migrations | `ss14-databases-migrations` — `fish_achievement_progress` |
+| DB table / migrations | `ss14-pr-workflow` — `fish_achievement_progress` |
 | Open UI work | `gh pr view 682 -R makura-games/fish-station` (**draft** while open) |
 
 ## Source of truth
@@ -42,7 +42,7 @@ Fish achievements are a fork feature: shared prototypes/events under `Content.Sh
 | `AchievementPlaytimeSystem.cs` / `AchievementBanCleanupSystem.cs` | Playtime / ban cleanup |
 | `Content.Client/_Fish/Achievements/AchievementWindow.cs` | Client window |
 | `AchievementUIController` / `AchievementClientSystem` / `UI/FishAchievementCard.cs` | UI |
-| DB migrations (`ss14-databases-migrations`) | `fish_achievement_progress` |
+| DB migrations (`ss14-pr-workflow`) | `fish_achievement_progress` |
 
 ## Public API
 
@@ -66,7 +66,7 @@ In `FishCVars.cs` (re-read before asserting):
 
 ## Fish-specific notes
 
-`AchievementTriggerAuditTests` audits triggers — add a condition key to `AchievementConditionKeys` and to that audit in the same change. CRT styling comes from `ss14-ui-hud`, not the achievement system.
+`AchievementTriggerAuditTests` audits triggers — add a condition key to `AchievementConditionKeys` and to that audit in the same change. CRT styling comes from `ss14-verbs`, not the achievement system.
 
 **Draft:** PR `#682` (achievements UI / skills integration) may be open. Treat redesigned-window claims as draft until merged; describe only what `AchievementWindow.cs` on master already contains.
 
@@ -84,10 +84,11 @@ In `FishCVars.cs` (re-read before asserting):
 
 ## Related skills
 
-- `ss14-databases-migrations` — Sqlite/Postgres pair, `fish_achievement_progress`
+
+- `ss14-pr-workflow` — Sqlite/Postgres pair, `fish_achievement_progress`
 - `ss14-cvars-system` — FishCVars
 - `ss14-admin` — admin flags
-- `ss14-ui-hud` — CRT / window chrome
+- `ss14-verbs` — CRT / window chrome
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — open PR claims
 

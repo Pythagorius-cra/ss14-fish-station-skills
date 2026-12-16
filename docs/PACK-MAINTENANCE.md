@@ -93,7 +93,7 @@ python3 /path/to/ss14-fish-station-skills/scripts/compare-fish-station-skills.py
 
 After merges land on `makura-games/fish-station` `master` — including Sunrise upstream that has **already** arrived there — a maintainer refreshes this pack. That maintainer is a person, or an agent that person assigned. CI will not do it.
 
-1. Run the `ss14-skill-changelog` checklist against the new fish-station SHA (CVars, open PRs `#681` / `#683`, CI workflow names, popup APIs, draft flip). Mark which rows changed in the pack PR body.
+1. Run the `ss14-skill-changelog` checklist against the new fish-station SHA (CVars, open/unmerged work, CI workflow names, popup APIs). Mark which rows changed in the pack PR body. Do not add draft skill folders for unmerged game PRs.
 2. In that **same** PR, bump `docs/UPSTREAM-PIN.md`: fish-station SHA, UTC date, commit note, and the RobustToolbox gitlink at that SHA (`git ls-tree <fish-sha> RobustToolbox`, or the contents API in the pin doc).
 3. Do not pin Sunrise (`makura-games/sunrise-station`, historically `space-sunrise/…`) on its own. It is soft-upstream. Wait until fish-station `master` contains the change.
 
@@ -109,3 +109,13 @@ License boundary for anything copied out of the game tree: [`NOTICE.md`](../NOTI
 2. CI enforces the same checker on Ubuntu. It does not clone fish-station.
 3. Use `compare-fish-station-skills.py` against a **local** fish-station `.agents/skills` to see drift; clone only manually when needed.
 4. After fish-station merges (including Sunrise upstream that landed there), a maintainer runs the `ss14-skill-changelog` checklist and bumps `docs/UPSTREAM-PIN.md` in the same PR.
+
+
+## Name collisions with fish-station `.agents/skills`
+
+Do **not** copy this pack over the game repo bridges. Direct collisions were renamed:
+
+- `ss14-ecs-systems` → `ss14-fish-ecs-systems`
+- `ss14-tests-authoring` → `ss14-fish-tests-authoring`
+
+Shallow thematic engine/UI duplicates that overlapped deeper in-repo skills were removed from this pack (PVS, atmos, audio, physics, netcode, prediction, graphics, UI, YAML prototypes, localization, databases/migrations, NPC, loadouts). Prefer the game repo engine skills for those topics.

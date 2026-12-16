@@ -14,7 +14,7 @@ lifecycle: active
 1. Set shooter with `SetShooter`; prefer user over gun when user is non-null.
 2. Raise `ProjectileShotEvent` only for actual projectile entities — not hitscan that never spawned one.
 3. Keep hitscan / artillery on their own systems — bluespace artillery is not `SharedGunSystem`.
-4. Gate client `Del` of projectiles/casings with server authority patterns (`ss14-weapons-guns`, `ss14-netcode-system`).
+4. Gate client `Del` of projectiles/casings with server authority patterns (`ss14-weapons-guns`, `ss14-fish-ecs-systems`).
 5. Prefer `PopupEntity` for player-facing fails.
 
 ## How to re-verify
@@ -38,7 +38,7 @@ lifecycle: active
 | `SharedGunSystem` shot path | Spawn, `Weapon`, `SetShooter`, `ProjectileShotEvent` |
 | Hitscan cartridge systems | May never create `ProjectileComponent` |
 | `BluespaceArtillerySystem` | Fish artillery ≠ gun projectiles |
-| Physics velocity inherit | gun system helpers (`ss14-physics-system`) |
+| Physics velocity inherit | gun system helpers (`ss14-mapping`) |
 
 ## Public API (shape — re-read signatures)
 
@@ -55,7 +55,7 @@ Gun path after spawn (re-read current code): ensure projectile comp, set `Weapon
 1. **Spawned projectile** — after spawn: set `Weapon`, `SetShooter(user preferred)`, raise `ProjectileShotEvent`, inherit velocity as gun system does.
 2. **Hitscan** — do **not** raise `ProjectileShotEvent` when no projectile entity exists.
 3. **Embed** — detach with `EmbedDetach` / `DetachAllEmbedded`; honor embed events.
-4. **Artillery** — keep on Fish/Sunrise artillery systems; extend their tests (`ss14-tests-authoring`).
+4. **Artillery** — keep on Fish/Sunrise artillery systems; extend their tests (`ss14-fish-tests-authoring`).
 5. **Deletes** — server-authoritative; do not predict `Del` of projectiles/casings when server already gates deletion.
 
 ## MUST
@@ -72,11 +72,12 @@ Gun path after spawn (re-read current code): ensure projectile comp, set `Weapon
 
 ## Related skills
 
+
 - `ss14-weapons-guns` — spent ammo / eject / execution
-- `ss14-physics-system` — velocity / collide
+- `ss14-mapping` — velocity / collide
 - `ss14-explosions` — explosive projectiles
 - `ss14-combat-damage` — hit damage
-- `ss14-tests-authoring` — Fish artillery tests
+- `ss14-fish-tests-authoring` — Fish artillery tests
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — do not invent projectile APIs
 

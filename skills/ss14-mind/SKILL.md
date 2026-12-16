@@ -66,6 +66,7 @@ public IEnumerable<EntityUid> EnumerateObjectives(/* ... */)
 
 ## Related skills
 
+
 - `ss14-game-rules` — antag objectives
 - `ss14-ghost-roles` — takeover transfer
 - `ss14-cloning` — clone mind move

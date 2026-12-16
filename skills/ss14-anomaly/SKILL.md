@@ -74,6 +74,7 @@ public AnomalyStabilityVisuals GetStabilityVisualOrStable(Entity<AnomalyComponen
 
 ## Related skills
 
+
 - `ss14-research` — tech points / closed #350
 - `ss14-gravity` — gravity anomaly effects
 - `ss14-body` — inner-body anomaly

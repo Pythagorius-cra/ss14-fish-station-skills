@@ -14,7 +14,7 @@ Entities under floor tiles use `SubFloorHideComponent` driven by `SharedSubFloor
 1. Cover comes from tile `isSubfloor` / `HasFloorCover` — not from deleting sprites or inventing a second cover flag.
 2. Visibility updates go through `UpdateAppearance` / hide system; restore `OriginalDrawDepth` across hide/reveal.
 3. Reveal via tray scanner systems/components — do not client-only unhide while leaving server `BlockInteractions` stuck.
-4. Subfloor hide is not PVS invisibility and not admin ghost sight (`ss14-pvs-system`).
+4. Subfloor hide is not PVS invisibility and not admin ghost sight (`ss14-surveillance`).
 5. Prefer `PopupEntity` for player-facing tray/tool fails.
 
 ## Source of truth
@@ -48,7 +48,7 @@ Tray scanner: `SubfloorRevealAlpha = 0.8f`; component `Enabled`, `Mode` (`TraySc
 2. **Visibility updates** — always go through `UpdateAppearance` / hide system after cover changes; restore `OriginalDrawDepth` across hide/reveal cycles.
 3. **Reveal** — enable tray scanner components/modes; do not client-only unhide while leaving server `BlockInteractions` stuck.
 4. **Interactions under cover** — honor `BlockInteractions` unless the tray reveal path already allows the interaction.
-5. **Wires / pipes** — once revealed, use `ss14-wires` / atmos device systems; subfloor hide is not PVS invisibility (`ss14-pvs-system`).
+5. **Wires / pipes** — once revealed, use `ss14-wires` / atmos device systems; subfloor hide is not PVS invisibility (`ss14-surveillance`).
 
 ## MUST
 
@@ -82,11 +82,12 @@ Subfloor hide is not admin sight and not PVS invisibility.
 
 ## Related skills
 
+
 - `ss14-wires` — underfloor wires
 - `ss14-mapping` — tiles / grids
 - `ss14-device-linking` — linked underfloor devices
-- `ss14-atmos-system` — pipes under floors
-- `ss14-pvs-system` — visibility ≠ subfloor hide
+- `ss14-power-apc` — pipes under floors
+- `ss14-surveillance` — visibility ≠ subfloor hide
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — do not invent subfloor APIs
 

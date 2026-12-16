@@ -70,9 +70,10 @@ Nuke uses `NukeSystem.ActivateBomb` → `QueueExplosion` with component intensit
 
 ## Related skills
 
+
 - `ss14-nuke` — arm/activate → explosion
 - `ss14-projectiles` — grenade projectiles
-- `ss14-atmos-system` — airtight / pressure side effects
+- `ss14-power-apc` — airtight / pressure side effects
 - `ss14-combat-damage` — damage types applied
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — do not invent explosion APIs

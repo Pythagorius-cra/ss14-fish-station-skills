@@ -86,10 +86,11 @@ public abstract bool TurnOn(EntityUid user, Entity<HandheldLightComponent> uid)
 
 ## Related skills
 
+
 - `ss14-power-apc` — unpowered fixtures / blackout
 - `ss14-device-linking` — signal-toggled lights if linked
 - `ss14-wires` — some light machines
-- `ss14-graphics-system` — overlays ≠ gameplay light state
+- `ss14-alerts` — overlays ≠ gameplay light state
 - `ss14-construction` — building fixtures
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — do not invent light APIs

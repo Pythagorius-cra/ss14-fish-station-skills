@@ -16,7 +16,7 @@ Plants are entities with `PlantComponent` / `PlantHolderComponent` living in a `
 3. Seeds and snapshots go through `BotanySystem` (`SpawnSeedPacket`, `ClonePlantSnapshotData`, `TryRevertPlantToSeed`) — not ad-hoc prototype swaps.
 4. Mutations use `MutationSystem` (`CheckRandomMutations`, `CrossMutations`, `SpeciesChange`) with `RandomPlantMutationListPrototype` tables.
 5. Prefer `PopupEntity` for hoe/shovel/sample fails (see `BotanyHoeSystem`, `BotanyShovelSystem`).
-6. Plant atmospheric consume/exude is botany gas exchange — not a reason to rewrite `AtmosphereSystem` (`ss14-atmos-system`).
+6. Plant atmospheric consume/exude is botany gas exchange — not a reason to rewrite `AtmosphereSystem` (`ss14-power-apc`).
 
 ## How to re-verify
 
@@ -87,10 +87,11 @@ public void SpawnProduce(/* … */)
 
 ## Related skills
 
+
 - `ss14-chemistry` — plant reagents / solutions
-- `ss14-atmos-system` — tray gas exchange ≠ station atmos rewrite
+- `ss14-power-apc` — tray gas exchange ≠ station atmos rewrite
 - `ss14-fluids` — spills from botany chemicals
-- `ss14-yaml-prototypes` — plant / mutation prototypes
+- `ss14-pr-workflow` — plant / mutation prototypes
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — do not invent botany APIs
 

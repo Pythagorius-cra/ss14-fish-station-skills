@@ -58,7 +58,7 @@ public void ClearTechs(EntityUid uid, TechnologyDatabaseComponent? comp = null)
 2. **Unlock** — server research paths only; then `IsTechnologyUnlocked` for checks.
 3. **Discipline** — `TrySetMainDiscipline` when locking a main path; never assign `MainDiscipline` from raw UI.
 4. **Lathe** — `AddLatheRecipe` then lathe `CanProduce` (`ss14-lathe`).
-5. **UI** — Fish window sends verified messages; assert UI in `WaitAssertion` after ticks (`ss14-tests-authoring`, `ss14-ui-hud`).
+5. **UI** — Fish window sends verified messages; assert UI in `WaitAssertion` after ticks (`ss14-fish-tests-authoring`, `ss14-verbs`).
 
 ## MUST
 
@@ -74,10 +74,11 @@ public void ClearTechs(EntityUid uid, TechnologyDatabaseComponent? comp = null)
 
 ## Related skills
 
+
 - `ss14-lathe` — `CanProduce`, recipe packs
 - `ss14-xenoarchaeology` — artifact points
-- `ss14-yaml-prototypes` — tech / discipline prototypes
-- `ss14-ui-hud` — Fish research window
+- `ss14-pr-workflow` — tech / discipline prototypes
+- `ss14-verbs` — Fish research window
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — closed PR claims
 

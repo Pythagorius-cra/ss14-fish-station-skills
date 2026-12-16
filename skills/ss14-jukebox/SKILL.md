@@ -7,7 +7,7 @@ lifecycle: active
 
 # Jukebox
 
-Station jukebox playback is server `JukeboxSystem` with shared `SharedJukeboxSystem`, `JukeboxComponent`, `JukeboxPrototype`, and BUI messages. Tracks are prototypes — restore/add songs via prototypes + audio resources, not hardcoded client playlists. Raw `PlayPvs` / global helpers: `ss14-audio-system`.
+Station jukebox playback is server `JukeboxSystem` with shared `SharedJukeboxSystem`, `JukeboxComponent`, `JukeboxPrototype`, and BUI messages. Tracks are prototypes — restore/add songs via prototypes + audio resources, not hardcoded client playlists. Raw `PlayPvs` / global helpers: `ss14-announcements-system`.
 
 ## Timeless rules
 
@@ -49,7 +49,7 @@ Server subscribes to those messages. Selection lands in `SetSelectedTrack(Entity
 
 1. **Add a song** — new `- type: jukebox` row in the catalog YAML + OGG under `Resources/Audio/…` + locales if the UI string is localized separately.
 2. **Change playback rules** — edit server `JukeboxSystem` message handlers; keep authority on the server stream, not a client-only playlist.
-3. **Power / access** — follow existing machine power receiver + access patterns (`ss14-access`, `ss14-ui-hud`); refresh or close BUI on power loss like other activatable machines.
+3. **Power / access** — follow existing machine power receiver + access patterns (`ss14-access`, `ss14-verbs`); refresh or close BUI on power loss like other activatable machines.
 4. **Verify “missing song” reports** — check `Standard.yml` / audio folders on current `master` before claiming songs are missing in code (historical restore work is not a substitute for re-reading the catalog).
 
 ## MUST
@@ -84,10 +84,10 @@ Power-loss path: confirm `PowerChangedEvent` still stops `AudioStream`. Do not d
 
 ## Related skills
 
-- `ss14-audio-system` — SharedAudioSystem playback
-- `ss14-ui-hud` — BUI/XAML
+
+- `ss14-announcements-system` — SharedAudioSystem playback
+- `ss14-verbs` — BUI/XAML
 - `ss14-access` — machine access
-- `ss14-announcements-system` — station announcements ≠ jukebox
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — do not invent jukebox APIs / missing-track myths
 - `ss14-obr-nadzor` — oversight stings ≠ jukebox

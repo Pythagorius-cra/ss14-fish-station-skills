@@ -81,7 +81,8 @@ Thrown items ≠ projectiles (`ss14-projectiles`).
 
 ## Related skills
 
-- `ss14-physics-system` — collide / land
+
+- `ss14-mapping` — collide / land
 - `ss14-weapons-guns` — casing eject
 - `ss14-gravity` — weightless throw impulses
 - `ss14-projectiles` — ≠ thrown items

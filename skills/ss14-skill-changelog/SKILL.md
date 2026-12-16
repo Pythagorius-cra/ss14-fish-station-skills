@@ -1,6 +1,6 @@
 ---
 name: ss14-skill-changelog
-description: "How maintainers and agents refresh this skill pack after makura-games/fish-station merges: pin upstream SHA, re-verify CVars / open PRs / CI names / Popup APIs / draft flip, and when to bump Timeless vs Current snapshot. Use after a game-repo merge lands or before claiming the pack is current."
+description: "How maintainers and agents refresh this skill pack after makura-games/fish-station merges: pin upstream SHA, re-verify CVars / open PRs / CI names / Popup APIs, and when to bump Timeless vs Current snapshot. Use after a game-repo merge lands or before claiming the pack is current."
 type: workflow
 lifecycle: active
 ---
@@ -16,7 +16,7 @@ First-time users: `ss14-onboarding`. Longevity rules: `ss14-anti-hallucination` 
 1. **Pin, then verify.** Note the upstream `master` SHA (and date) in `docs/UPSTREAM-PIN.md` *before* editing skill bodies that cite symbols.
 2. Change **Timeless** only when an invariant dies or a decision procedure changes (gate shape, draft-vs-shipped rule, obsolete API policy).
 3. Change **Current snapshot** when defaults, display names, field lists, or historical exemplars rotate but the rule stays the same.
-4. Open PRs stay **OPEN / draft** in skills until `mergedAt` is set on `master`. Merging a draft skill into “shipped” wording requires a re-verify pass on the new tree.
+4. Open / unmerged game PRs are not shipped. Do not keep draft skills in this pack for unmerged work — note OPEN status in anti-hallucination / plans, and re-verify after merge.
 5. Do not invent CI workflow names. Always re-list with `rg` (below).
 6. Prefer re-verify paths and search cues over line numbers and temporary CodeRabbit wording.
 
@@ -43,12 +43,13 @@ Run against that SHA. Mark each item done in the pack PR body.
 - [ ] If Create calls / defaults / flags changed: update **Current snapshot** in `ss14-cvars-system` (and consumers such as casing despawn). Leave Timeless class-split rules alone unless the split itself changed.
 - [ ] Grep new names before citing them in skills: `rg 'CVarDef.Create\("fish\.'` / `rg 'CVarDef.Create\("pg\.'`
 
-### Open PRs `#681` / `#683`
+### Open / unmerged game work
 
-- [ ] `gh pr view 681 --repo makura-games/fish-station --json state,mergedAt,title`
-- [ ] `gh pr view 683 --repo makura-games/fish-station --json state,mergedAt,title`
-- [ ] Still open → keep draft skills (`ss14-fish-npc-brain`, `ss14-fish-ipc-role-modules`) and router / anti-hallucination wording as **OPEN / draft**.
-- [ ] Merged → flip those skills to shipped wording, drop “not on master” where false, update router rows, add or adjust `ss14-skill-evals` cases, and re-verify symbol names on the new tree. Do **not** conflate adjacent master features with the old draft story (especially EmpScreen module / basic HUD grants vs `#683` sealed battery + ERT·NukeOps role_loadouts).
+- [ ] `gh pr list --repo makura-games/fish-station --state open --limit 30` (or view specific numbers you care about)
+- [ ] Confirm paths that skills cite still exist on `master` (`gh api` / checkout)
+- [ ] Still open → keep “OPEN / not shipped” wording in `ss14-anti-hallucination` where needed; do **not** add draft skill folders for unmerged work
+- [ ] Merged → update anti-hallucination / router / domain skills to shipped wording and re-verify symbol names on the new tree (especially do not conflate adjacent master features with a different PR’s acceptance criteria)
+
 
 ### CI workflow names
 
@@ -70,11 +71,11 @@ ls .github/workflows
 
 When a **game** PR is ready to leave draft / auto-draft:
 
-1. Every CodeRabbit thread has a commit link **or** `Disagree — leaving as-is` + `Resolving` (`ss14-pythagorius-workflow`).
+1. Every CodeRabbit thread has a commit link **or** `Disagree — leaving as-is` + `Resolving` (`ss14-pr-workflow`).
 2. Required checks green; re-list workflow names if unsure (`ss14-pr-workflow`).
 3. Remove the auto-draft label (exact string from `config.toml`).
 4. Mark the PR ready for review / undraft in the GitHub UI (or API).
-5. After **merge to `master`**: return here, pin SHA, run this checklist, update draft skills if that merge was `#681` / `#683` (or any skill that cited the draft).
+5. After **merge to `master`**: return here, pin SHA, run this checklist, update any skills that cited the formerly-open work.
 
 When only the **skill pack** needs a refresh (no game draft): pin SHA → checklist → bump snapshots → open a pack PR. No auto-draft label on this repo unless you add one later.
 
@@ -82,7 +83,7 @@ When only the **skill pack** needs a refresh (no game draft): pin SHA → checkl
 
 | Signal | Edit |
 | --- | --- |
-| Invariant wrong (e.g. new popup API is no longer obsolete; `CanHandOff` replaced by a different gate shape; draft became shipped) | **Timeless** (+ Related evals / anti-hallucination rows) |
+| Invariant wrong (e.g. new popup API is no longer obsolete; `CanHandOff` replaced by a different gate shape; formerly-open work became shipped) | **Timeless** (+ Related evals / anti-hallucination rows) |
 | Defaults, workflow display names, CVar field lists, historical PR exemplars, “historically N” numbers | **Current snapshot** only |
 | Symbol renamed but same rule | Update re-verify path / search cue; keep Timeless prose |
 | Unsure | Prefer snapshot + re-verify path; do not invent a Timeless replacement name |
@@ -96,10 +97,10 @@ When only the **skill pack** needs a refresh (no game draft): pin SHA → checkl
 
 ## Related skills
 
+
 - `ss14-anti-hallucination` — false claims + Longevity (Timeless vs snapshot)
 - `ss14-cvars-system` — FishCVars / FishCCVars re-verify
 - `ss14-pr-workflow` — CI listing, changelog, auto-draft, open-PR list
 - `ss14-skill-evals` — scenarios to re-score after a refresh
 - `ss14-onboarding` — first five minutes for new installers
-- `ss14-skill-router` — entry map; update rows when drafts merge
-- `ss14-pythagorius-workflow` — CodeRabbit Disagree/Resolving (draft flip step 1)
+- `ss14-skill-router` — entry map; update rows when formerly-open work merges

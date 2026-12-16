@@ -1,15 +1,15 @@
 ---
 name: ss14-bugfix-patterns
-description: "Bugfix patterns taken from merged Fish Station PRs #687, #686, #654, and #694: hand offers, spent casings, cuff breakout, IPC module caps. Use when a small interaction or prototype bug needs a _Fish partial instead of a new framework."
+description: "Durable Fish Station bugfix shapes: one Can* gate, _Fish partials, raise the event subscribers already listen to, pause-safe lifetimes, Handled-gated interrupts. Use when a small interaction or prototype bug needs a _Fish partial instead of a new framework."
 type: knowledge
 lifecycle: active
 ---
 
-# Bugfix patterns from merged Fish Station PRs
+# Bugfix patterns (durable shapes)
 
-Copy the **shape**, not the ticket folklore: one check method, a partial under `_Fish`, a marker in the vanilla call site, and an integration test that names the contract. Why those shapes were chosen and how threads were closed: `ss14-pythagorius-workflow`.
+Copy the **shape**, not ticket folklore: one check method, a partial under `_Fish`, a marker in the vanilla call site, and an integration test that names the contract. PR/CI and CodeRabbit reply shape: `ss14-pr-workflow`.
 
-Exemplars on `master` (historically `#687` hand offer, `#686` casings, `#654` cuff interrupt, `#694` IPC cap). Re-open a PR only when you need the exact diff.
+Paths below are **re-verify cues** on `makura-games/fish-station` `master`. Confirm symbols still exist before coding.
 
 ## Shape to copy (timeless)
 
@@ -63,9 +63,9 @@ CVar: `fish.casing_despawn_seconds` on `FishCVars` (`SERVERONLY`) — see `ss14-
 
 **Paths:** host prototype `Resources/Prototypes/_Fish/Ipc/ipc.yml` (`maxModules`), modules YAML, `SharedFishIpcModuleSystem.CanInsertModule`, integration tests under `Content.IntegrationTests/Tests/_Fish/Ipc/`.
 
-`CanInsertModule` rejects on cap, whitelist, duplicate prototype, exclusion group, or cancelled insert attempt event — confirm strings/branches in that method. Tool-hand module: read `toolPrototype` on `FishIpcModuleToolHand` (historically `Omnitool`). Cap test must insert up to cap and reject cap+1 without relying on stale module counts in comments.
+`CanInsertModule` rejects on cap, whitelist, duplicate prototype, exclusion group, or cancelled insert attempt event — confirm strings/branches in that method. Tool-hand module: read `toolPrototype` on `FishIpcModuleToolHand`. Cap test must insert up to cap and reject cap+1 without relying on stale module counts in comments.
 
-**Not this skill:** open `#683` role loadouts / sealed battery — draft `ss14-fish-ipc-role-modules`.
+Open / unmerged role-loadout or sealed-battery work is **not** this skill — re-verify those paths on `master` or the open PR before claiming shipped.
 
 ## How to re-verify quickly
 
@@ -78,24 +78,24 @@ rg -n "CanInsertModule|maxModules" Content.Shared/_Fish/Ipc Resources/Prototypes
 
 ## Related skills
 
+
 - `ss14-skill-evals` — scenarios to verify an agent picked the right skill
 - `ss14-anti-hallucination` — known false claims agents must not invent
 - `ss14-skill-router` — symptom → skill entry map
-- `ss14-pythagorius-workflow` — PR body shape, Can* gates, CodeRabbit agree/decline templates
+- `ss14-pr-workflow` — master PRs, CI names, changelog, CodeRabbit replies
 - `ss14-interaction-system` — HandOfferSystem.CanHandOff
 - `ss14-virtual-items` — VirtualItem / Unremoveable vs borg hands
 - `ss14-weapons-guns` — SetCartridgeSpent, eject, execution raise
 - `ss14-doafter-system` — TryStartDoAfter, Cancel, cuff breakout id
 - `ss14-combat-damage` — TryChangeDamage, DisarmedEvent
 - `ss14-ipc-borg-modules` — FishIpcModuleHost vs BorgModule
-- `ss14-tests-authoring` — WaitPost / WaitAssertion, Fish integration tests
+- `ss14-fish-tests-authoring` — WaitPost / WaitAssertion, Fish integration tests
 - `ss14-cvars-system` — FishCVars including fish.casing_despawn_seconds
 
-## Antipatterns these PRs hit
+## Antipatterns
 
 - Calling `TryDrop` to test whether a virtual item may be given away.
 - Treating every `HandcuffComponent` as a 60 second breakout.
 - Starting `TimedDespawnComponent` while the casing is still in the gun.
 - Using `IRobustRandom` or raw `CurTime` without pause compensation for a lifetime that must survive admin pause.
 - Updating `maxModules` without updating the cap integration test.
-- Cancelling a DoAfter on every `DisarmedEvent`, including ones stamina did not handle.

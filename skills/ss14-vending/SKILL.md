@@ -72,10 +72,11 @@ Vendor access still goes through `AccessReaderSystem` (`ss14-access`). Emagged s
 
 ## Related skills
 
+
 - `ss14-access` — vendor locks
 - `ss14-cargo` — restock economy
 - `ss14-stacks` — stacked products
-- `ss14-ui-hud` — vendor BUI
+- `ss14-verbs` — vendor BUI
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — do not invent eject APIs
 

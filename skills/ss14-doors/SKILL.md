@@ -88,10 +88,11 @@ Prison cell doors still need an access reader (`ss14-access`, `ss14-criminal-rec
 
 ## Related skills
 
+
 - `ss14-access` — `IsAllowed` / tags
 - `ss14-wires` — bolt wires / panels
 - `ss14-device-linking` — door signals
-- `ss14-atmos-system` — airtight doors
+- `ss14-power-apc` — airtight doors
 - `ss14-mapping` — shuttle blockers
 - `ss14-skill-router` — symptom → skill map
 - `ss14-anti-hallucination` — bolts ≠ access
