@@ -6,11 +6,13 @@ on:
     paths:
       - "skills/**"
       - "scripts/check-skills.py"
+      - "scripts/validate-skill-evals.py"
       - ".github/workflows/skills-lint.yml"
   pull_request:
     paths:
       - "skills/**"
       - "scripts/check-skills.py"
+      - "scripts/validate-skill-evals.py"
       - ".github/workflows/skills-lint.yml"
 
 jobs:
@@ -29,3 +31,12 @@ jobs:
         run: python3 scripts/check-skills.py
         # Offline only: does not clone fish-station.
         # Optional bridge compare is manual — see docs/PACK-MAINTENANCE.md
+
+      - name: Validate skill-evals bank
+        run: python3 scripts/validate-skill-evals.py --write-json --min-cases 40
+
+      - name: Ensure cases.json is committed and current
+        run: git diff --exit-code -- skills/ss14-skill-evals/cases.json
+
+      - name: Self-test eval validator
+        run: python3 scripts/test_validate_skill_evals.py
