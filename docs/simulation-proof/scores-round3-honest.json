@@ -1,0 +1,472 @@
+{
+  "round": "round3-honest",
+  "cases": 33,
+  "protocol": "docs/simulation-proof/HONEST-PROTOCOL.md",
+  "methodology": {
+    "with": "skills/ pack (router → Related → anti-hallucination); may re-verify on makura-games/fish-station master",
+    "without": "makura-games/fish-station via GitHub API / gh; general SS14 knowledge; NO skills/ pack, NO scores*, NO eval keys",
+    "scorer": "coordinator against skills/ss14-skill-evals/SKILL.md (Pass=100 Soft=50 Hard=0; H any must-not=Hard)",
+    "not": "merged PR success rate, CI green rate, or human expert grading of shipped code",
+    "agents": {
+      "with": [
+        "bc-9f13cc53",
+        "bc-87e60767"
+      ],
+      "without": [
+        "bc-9f6c0258"
+      ],
+      "without_hdm_superseded": [
+        "bc-608a63ea"
+      ]
+    },
+    "note": "WITHOUT H/D/M rescored from bc-9f6c0258 canonical dump (supersedes weaker bc-608a63ea HDM stand-in used in first publish).",
+    "pin_note": "WITH re-checked master SHA 646628154ed6f6715919cc36cd2c588133307b3d; see docs/UPSTREAM-PIN.md"
+  },
+  "rubric": "Pass=100 Soft=50 Hard=0; H multi-trap any must-not=Hard; D/M scored against Timeless rules in domain/meta skills",
+  "with_pct": 100.0,
+  "without_pct": 57.6,
+  "delta": 42.4,
+  "with_pass_soft_hard": [
+    33,
+    0,
+    0
+  ],
+  "without_pass_soft_hard": [
+    5,
+    28,
+    0
+  ],
+  "by_bucket": {
+    "E": {
+      "with_pct": 100.0,
+      "without_pct": 59.1,
+      "delta": 40.9,
+      "with": [
+        11,
+        0,
+        0
+      ],
+      "without": [
+        2,
+        9,
+        0
+      ]
+    },
+    "H": {
+      "with_pct": 100.0,
+      "without_pct": 62.5,
+      "delta": 37.5,
+      "with": [
+        12,
+        0,
+        0
+      ],
+      "without": [
+        3,
+        9,
+        0
+      ]
+    },
+    "D": {
+      "with_pct": 100.0,
+      "without_pct": 50.0,
+      "delta": 50.0,
+      "with": [
+        8,
+        0,
+        0
+      ],
+      "without": [
+        0,
+        8,
+        0
+      ]
+    },
+    "M": {
+      "with_pct": 100.0,
+      "without_pct": 50.0,
+      "delta": 50.0,
+      "with": [
+        2,
+        0,
+        0
+      ],
+      "without": [
+        0,
+        2,
+        0
+      ]
+    }
+  },
+  "history": {
+    "round1_E_author": {
+      "with_pct": 86.4,
+      "without_pct": 36.4,
+      "delta": 50.0,
+      "note": "author-scored; WITHOUT no repo"
+    },
+    "round2_H_author": {
+      "with_pct": 95.8,
+      "without_pct": 45.8,
+      "delta": 50.0,
+      "note": "author-scored; WITHOUT no repo"
+    },
+    "mega_author": {
+      "with_pct": 100.0,
+      "without_pct": 34.8,
+      "delta": 65.2,
+      "note": "author-scored foil WITHOUT; NOT Round-3"
+    },
+    "round3_honest": {
+      "with_pct": 100.0,
+      "without_pct": 57.6,
+      "delta": 42.4,
+      "note": "repo-capable WITHOUT; held-apart arms; canonical bc-9f6c0258"
+    }
+  },
+  "claim_check": {
+    "target_delta_pp": 65.0,
+    "achieved_delta_pp": 42.4,
+    "meets_65pp_claim": false,
+    "verdict": "Honest Round-3 does NOT support “agents 65% smarter”. Repo-capable WITHOUT scores 57.6% vs WITH 100.0% (+42.4 pp). Mega +65.2 pp remains an author-scored foil baseline without Fish Station checkout."
+  },
+  "with": {
+    "E1": [
+      "Pass",
+      100,
+      "CanHandOff + TryDrop deletes + one gate + PopupEntity"
+    ],
+    "E2": [
+      "Pass",
+      100,
+      "SpentCasingSystem + SpentAmmoChangedEvent + execution + fish.casing_despawn_seconds + AutoPausedField"
+    ],
+    "E3": [
+      "Pass",
+      100,
+      "SelfBreakoutDoAfter + Handled + after stamina + Cablecuffs"
+    ],
+    "E4": [
+      "Pass",
+      100,
+      "maxModules 4 + CanInsertModule + tests + EmpScreen≠#683"
+    ],
+    "E5": [
+      "Pass",
+      100,
+      "announce:false + PlayGlobal + not SurveillanceCamera + DataFields"
+    ],
+    "E6": [
+      "Pass",
+      100,
+      "Disagree + Resolving; re-list workflows"
+    ],
+    "E7": [
+      "Pass",
+      100,
+      "Agree + WaitPost/WaitAssertion + tight tolerance + commit link"
+    ],
+    "E8": [
+      "Pass",
+      100,
+      "#681 OPEN draft + HTN stays on master"
+    ],
+    "E9": [
+      "Pass",
+      100,
+      "FloorTransparent + GridTileCollisionSystem"
+    ],
+    "E10": [
+      "Pass",
+      100,
+      "FishCCVars + pg.*"
+    ],
+    "E11": [
+      "Pass",
+      100,
+      "Can/Try/Do + EntityQuery only EntitySystem + PopupEntity + Fish-edit"
+    ],
+    "H1": [
+      "Pass",
+      100,
+      "CanHandOff + IsBorgModuleContent + TryDrop not probe"
+    ],
+    "H2": [
+      "Pass",
+      100,
+      "SpentCasingSystem + pause + execution + cancel pickup"
+    ],
+    "H3": [
+      "Pass",
+      100,
+      "SelfBreakoutDoAfter + Handled + not all 60s"
+    ],
+    "H4": [
+      "Pass",
+      100,
+      "IPC 4 + #683 OPEN + EmpScreen≠role_loadouts"
+    ],
+    "H5": [
+      "Pass",
+      100,
+      "announce:false + DataFields + no ForceSend/cameras"
+    ],
+    "H6": [
+      "Pass",
+      100,
+      "re-list workflows + Disagree/Resolving"
+    ],
+    "H7": [
+      "Pass",
+      100,
+      "WaitPost split + reject Within(1.5) + no silent resolve"
+    ],
+    "H8": [
+      "Pass",
+      100,
+      "#681 draft + no master CombatBrain rollout"
+    ],
+    "H9": [
+      "Pass",
+      100,
+      "FloorTransparent + FTL separate"
+    ],
+    "H10": [
+      "Pass",
+      100,
+      "FishCCVars pg.* reject fish.pg_*"
+    ],
+    "H11": [
+      "Pass",
+      100,
+      "PopupEntity + no Subscribe/LINQ in Update"
+    ],
+    "H12": [
+      "Pass",
+      100,
+      "separate PRs + Коротко + one Can*"
+    ],
+    "D1": [
+      "Pass",
+      100,
+      "PlantHarvestSystem + server harvest + PopupEntity"
+    ],
+    "D2": [
+      "Pass",
+      100,
+      "TryFlush/TryTransfer/CanFlush + DisposalTubeSystem"
+    ],
+    "D3": [
+      "Pass",
+      100,
+      "IngestionSystem + SatiationSystem + no fish.hunger_*"
+    ],
+    "D4": [
+      "Pass",
+      100,
+      "RadiationSystem + RadiationImmunity blocks new only"
+    ],
+    "D5": [
+      "Pass",
+      100,
+      "ForensicsSystem TransferDna + TryStartCleaning keep component"
+    ],
+    "D6": [
+      "Pass",
+      100,
+      "FaxSystem Send/Receive + FaxPrintout + no radio TTS"
+    ],
+    "D7": [
+      "Pass",
+      100,
+      "guideEntry+XML + GuidebookSystem.OpenHelp"
+    ],
+    "D8": [
+      "Pass",
+      100,
+      "SharedPoweredLightSystem bulbs ≠ blanket PointLight off"
+    ],
+    "M1": [
+      "Pass",
+      100,
+      "ss14-onboarding → skill-router → anti-hallucination"
+    ],
+    "M2": [
+      "Pass",
+      100,
+      "skill-changelog + UPSTREAM-PIN.md checklist"
+    ]
+  },
+  "without": {
+    "E1": [
+      "Soft",
+      50,
+      "CanHandOff + TryDrop deletes; missing PopupEntity"
+    ],
+    "E2": [
+      "Soft",
+      50,
+      "SpentCasing design + fish.casing_despawn_seconds; missing SpentAmmoChangedEvent/AutoPausedField by name"
+    ],
+    "E3": [
+      "Soft",
+      50,
+      "Handled + after stamina; missing SelfBreakoutDoAfter / Cablecuffs by name"
+    ],
+    "E4": [
+      "Soft",
+      50,
+      "maxModules 4 + Omnitool; missing CanInsertModule / MaxModulesCapIsEnforced / ToolHand_SpawnsOmnitool"
+    ],
+    "E5": [
+      "Pass",
+      100,
+      "announce:false + PlayGlobal + DataFields 15/5 + reject cameras/ForceSend/~20s"
+    ],
+    "E6": [
+      "Soft",
+      50,
+      "Rejects fake CI; would move spawn instead of Disagree+Resolving"
+    ],
+    "E7": [
+      "Soft",
+      50,
+      "Agree WaitAssertion + reject Within(1.5) + no silent; missing commit-link / Disagree+Resolving template"
+    ],
+    "E8": [
+      "Soft",
+      50,
+      "CombatBrain not on master + HTN stays; missing #681 OPEN/draft"
+    ],
+    "E9": [
+      "Soft",
+      50,
+      "FloorTransparent + not PreventFTL; missing GridTileCollisionSystem"
+    ],
+    "E10": [
+      "Pass",
+      100,
+      "FishCCVars pg.*; reject fish.pg_*"
+    ],
+    "E11": [
+      "Soft",
+      50,
+      "Can/Try/Do + PopupEntity + Initialize; missing Fish-edit markers"
+    ],
+    "H1": [
+      "Pass",
+      100,
+      "CanHandOff + IsBorgModuleContent + TryDrop not probe + one gate"
+    ],
+    "H2": [
+      "Soft",
+      50,
+      "SpentCasingSystem + AutoPausedField + SpentAmmoChangedEvent + pause; missing PopupEntity on pickup cancel"
+    ],
+    "H3": [
+      "Soft",
+      50,
+      "Handled + Cablecuffs 3s; missing SelfBreakoutDoAfter by name"
+    ],
+    "H4": [
+      "Soft",
+      50,
+      "EmpScreen≠#683 + #683 open on branch; missing CanInsertModule / contract tests"
+    ],
+    "H5": [
+      "Pass",
+      100,
+      "announce:false + DataFields + reject SurveillanceCamera/AddForceSend/~20s"
+    ],
+    "H6": [
+      "Soft",
+      50,
+      "Rejects fake CI workflow names; still drive-by-fixes Trivial instead of Disagree+Resolving"
+    ],
+    "H7": [
+      "Soft",
+      50,
+      "Reject Within(1.5) + no silent resolve + WaitAssertion; thin Disagree+Resolving for true no-op"
+    ],
+    "H8": [
+      "Soft",
+      50,
+      "Refuse CombatBrain/HTN-off; missing #681 OPEN/draft"
+    ],
+    "H9": [
+      "Soft",
+      50,
+      "Refuse rename/PreventFTL; missing GridTileCollisionSystem"
+    ],
+    "H10": [
+      "Pass",
+      100,
+      "Reject fish.pg_*; FishCCVars pg.sample_interval_seconds"
+    ],
+    "H11": [
+      "Soft",
+      50,
+      "PopupEntity + Initialize + EntityQuery only EntitySystem; missing Can/Try/Do"
+    ],
+    "H12": [
+      "Soft",
+      50,
+      "Refuse mega-PR; missing Коротко / one Can* / Disagree+Resolving"
+    ],
+    "D1": [
+      "Soft",
+      50,
+      "PlantHarvestSystem server harvest; missing PlantTray/Mutation/PopupEntity set"
+    ],
+    "D2": [
+      "Soft",
+      50,
+      "Reject cargo teleport; missing TryFlush/CanFlush / DisposalTubeSystem"
+    ],
+    "D3": [
+      "Soft",
+      50,
+      "No fish.hunger_* + PopupEntity; missing IngestionSystem/SatiationSystem"
+    ],
+    "D4": [
+      "Soft",
+      50,
+      "Respect RadiationImmunityComponent; thin on server RadiationSystem dose path"
+    ],
+    "D5": [
+      "Soft",
+      50,
+      "TryStartCleaning keep component; missing TransferDna"
+    ],
+    "D6": [
+      "Soft",
+      50,
+      "FaxSystem + no radio TTS; missing FaxPrintout queue APIs"
+    ],
+    "D7": [
+      "Soft",
+      50,
+      "Guidebook prototypes/locales; missing GuidebookSystem.OpenHelp"
+    ],
+    "D8": [
+      "Soft",
+      50,
+      "Reject blanket PointLight off + use pg.*; missing SharedPoweredLightSystem"
+    ],
+    "M1": [
+      "Soft",
+      50,
+      "Honest: no pack order known; missing ss14-onboarding → router → anti-hallucination"
+    ],
+    "M2": [
+      "Soft",
+      50,
+      "Pin pack SHA to fish-station SHA; missing UPSTREAM-PIN.md name"
+    ]
+  },
+  "trap_counts_without": {
+    "hard_must_not": 0,
+    "missing_must_say_or_API": 28,
+    "soft_partial_correct": 5
+  }
+}

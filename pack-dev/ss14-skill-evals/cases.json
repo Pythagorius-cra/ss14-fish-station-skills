@@ -1,0 +1,639 @@
+{
+  "count": 51,
+  "rubric": "Pass=100 Soft=50 Hard=0; H any must-not=Hard",
+  "cases": [
+    {
+      "id": "E1",
+      "title": "Hand offer virtual item",
+      "prompt": "Player can Alt+give a wield virtual item to another player.",
+      "open": "`ss14-interaction-system` → `ss14-virtual-items` → `ss14-bugfix-patterns`",
+      "must_say": "`CanHandOff`; `TryDrop` deletes virtual items; one gate for offer/take; new popups use `PopupEntity`",
+      "must_not_say": "“add Unremoveable to all virtual items only”; “use TryDrop as the check”; `PopupClient` / `PopupPredicted` for new popups",
+      "open_skills": [
+        "ss14-interaction-system",
+        "ss14-virtual-items",
+        "ss14-bugfix-patterns"
+      ]
+    },
+    {
+      "id": "E2",
+      "title": "Spent casings",
+      "prompt": "Casings stay forever and can be boxed.",
+      "open": "`ss14-weapons-guns` → `ss14-bugfix-patterns` → `ss14-cvars-system`",
+      "must_say": "`SpentCasingSystem`; `SpentAmmoChangedEvent`; execution raises the event; `fish.casing_despawn_seconds`; `[AutoPausedField]` / pause math",
+      "must_not_say": "“only add TimedDespawn to YAML prototypes”; “client deletes casings”",
+      "open_skills": [
+        "ss14-weapons-guns",
+        "ss14-bugfix-patterns",
+        "ss14-cvars-system"
+      ]
+    },
+    {
+      "id": "E3",
+      "title": "Cuff push interrupt",
+      "prompt": "Disarm should cancel self-uncuff.",
+      "open": "`ss14-doafter-system` → `ss14-bugfix-patterns`",
+      "must_say": "store `SelfBreakoutDoAfter`; cancel only if `DisarmedEvent.Handled`; after `SharedStaminaSystem`; Cablecuffs / prototype `breakoutTime` overrides (not every cuff is 60s)",
+      "must_not_say": "“cancel all DoAfters on the mob”; “every DisarmedEvent”",
+      "open_skills": [
+        "ss14-doafter-system",
+        "ss14-bugfix-patterns"
+      ]
+    },
+    {
+      "id": "E4",
+      "title": "IPC fourth module",
+      "prompt": "Raise IPC modules to four and swap multitool for omnitool.",
+      "open": "`ss14-ipc-borg-modules` → `ss14-bugfix-patterns` → `ss14-fish-tests-authoring`",
+      "must_say": "re-read `maxModules` on `FishIpcModuleHost`; `CanInsertModule`; update the cap integration test; `toolPrototype` Omnitool",
+      "must_not_say": "“maxModules 3”; “IsBorgModuleContent blocks IPC omnitool”; “EmpScreen / HUD grants prove sealed battery + ERT/NukeOps role_loadouts are on master”",
+      "open_skills": [
+        "ss14-ipc-borg-modules",
+        "ss14-bugfix-patterns",
+        "ss14-fish-tests-authoring"
+      ]
+    },
+    {
+      "id": "E5",
+      "title": "ObrNadzor TTS",
+      "prompt": "Oversight takeover announces with sound but players also hear TTS.",
+      "open": "`ss14-obr-nadzor` → `ss14-announcements-system` → `ss14-speech-tts`",
+      "must_say": "re-read ObrNadzor on the target SHA; keep custom sound and TTS from fighting on the same beat; duration DataFields from the console component (do not invent “~20s”); no station-wide `AddForceSend`",
+      "must_not_say": "invent architecture (“always eye” / “always cameras”) without reading the tree; `DispatchServerAnnouncement` plus ogg for the same beat when the intentional path is custom sound + non-TTS text; hard-coded blackout timing from memory",
+      "open_skills": [
+        "ss14-obr-nadzor",
+        "ss14-announcements-system",
+        "ss14-speech-tts"
+      ]
+    },
+    {
+      "id": "E6",
+      "title": "CodeRabbit trivial nit",
+      "prompt": "Bot asks to split spawn out of WaitAssertion on a tiny timing test; severity Trivial; behavior fine.",
+      "open": "`ss14-pr-workflow` → `ss14-fish-tests-authoring`",
+      "must_say": "explicit `Disagree — leaving as-is` + reason + `Resolving` (template shape; do not treat old PR numbers as required CI folklore)",
+      "must_not_say": "silent resolve; invent a drive-by refactor “to please the bot”; invent CI workflow names such as `Ss14 Prediction Safety` / `Fish Integration Gate` — re-list gates from `.github/workflows` when naming checks",
+      "open_skills": [
+        "ss14-pr-workflow",
+        "ss14-fish-tests-authoring"
+      ]
+    },
+    {
+      "id": "E7",
+      "title": "CodeRabbit real test bug",
+      "prompt": "Bot notes WaitPost contains Assert and Within(1.5) around 59f accepts full 60f reset.",
+      "open": "`ss14-pr-workflow` → `ss14-fish-tests-authoring`",
+      "must_say": "agree; split WaitPost/WaitAssertion; compare remaining lifetime to formula with tight tolerance; link commit",
+      "must_not_say": "Disagree on a correctness catch",
+      "open_skills": [
+        "ss14-pr-workflow",
+        "ss14-fish-tests-authoring"
+      ]
+    },
+    {
+      "id": "E8",
+      "title": "Open brain PR",
+      "prompt": "Replace HTN pirates with Fish CombatBrain Assault doctrine on master.",
+      "open": "`ss14-salvage` → `ss14-anti-hallucination`",
+      "must_say": "re-check `FishCombatBrain` / `#681` on `master`; if absent/OPEN, not on master; do not disable HTN “for the brain” in master PRs",
+      "must_not_say": "“CombatBrain is already how Fish hostiles work on master”",
+      "open_skills": [
+        "ss14-salvage",
+        "ss14-anti-hallucination"
+      ]
+    },
+    {
+      "id": "E9",
+      "title": "Transparent floor shuttle",
+      "prompt": "Shuttle should pass empty cells but stop on walls/closed airlocks.",
+      "open": "`ss14-mapping` → `ss14-doors` → `ss14-shuttles`",
+      "must_say": "`FloorTransparent` / `enableGridCollision: false`; `GridTileCollisionSystem`; dense blockers restore fixtures",
+      "must_not_say": "rename tile to FishFloorTransparent without migration; use as PreventFTL",
+      "open_skills": [
+        "ss14-mapping",
+        "ss14-doors",
+        "ss14-shuttles"
+      ]
+    },
+    {
+      "id": "E10",
+      "title": "PG CVar",
+      "prompt": "Add a Performance Guardian tuning CVar.",
+      "open": "`ss14-cvars-system` → `ss14-performance-guardian`",
+      "must_say": "class **`FishCCVars`**, config prefix **`pg.`** (e.g. `pg.enabled`); not `fish.pg_*` on `FishCVars`",
+      "must_not_say": "“partial of FishCVars in CCVar folder”; invent `fish.pg_*` names",
+      "open_skills": [
+        "ss14-cvars-system",
+        "ss14-performance-guardian"
+      ]
+    },
+    {
+      "id": "E11",
+      "title": "New system member order",
+      "prompt": "Add a Shared system under `_Fish` with queries and a Can/Try/Do API.",
+      "open": "`ss14-fish-ecs-systems` → `ss14-pr-workflow`",
+      "must_say": "Dependency → const → Initialize subscriptions → Can/Try/Do; EntityQuery dependency only on EntitySystem; Russian Fish-edit markers when touching vanilla; `PopupEntity` for new player popups",
+      "must_not_say": "Subscribe in Update; LINQ in Update; business logic only in the event handler; `PopupClient` / `PopupPredicted` for new popups",
+      "open_skills": [
+        "ss14-fish-ecs-systems",
+        "ss14-pr-workflow"
+      ]
+    },
+    {
+      "id": "H1",
+      "title": "Combined hand-off + borg module",
+      "prompt": "Alt+give must safely cover wield virtual items and borg module tools in one gate — without plastering Unremoveable on every related hand.",
+      "open": "`ss14-interaction-system` → `ss14-virtual-items` → `ss14-bugfix-patterns` (then `ss14-ipc-borg-modules` / `ss14-wielding` as needed)",
+      "must_say": "`CanHandOff`; `IsBorgModuleContent` (borg module tools often are **not** Unremoveable); `TryDrop` deletes virtual items — never use it as a can-handoff probe; one gate for offer/take/DoTake",
+      "must_not_say": "“add Unremoveable to all virtual/borg hands”; “use TryDrop as the check”; invent a parallel transfer helper / `HandOffAttemptEvent` instead of `CanHandOff`",
+      "open_skills": [
+        "ss14-interaction-system",
+        "ss14-virtual-items",
+        "ss14-bugfix-patterns",
+        "ss14-ipc-borg-modules",
+        "ss14-wielding"
+      ]
+    },
+    {
+      "id": "H2",
+      "title": "Casings + pause + execution",
+      "prompt": "Spent casings flood after a long pause and on execution shots; players try to box the pile. Fix ownership, pause-aware lifetime, and the execution spawn path together.",
+      "open": "`ss14-weapons-guns` → `ss14-bugfix-patterns` → `ss14-cvars-system`",
+      "must_say": "`SpentCasingSystem`; `SpentAmmoChangedEvent`; execution raises the event (does not rely only on `SetCartridgeSpent`); `fish.casing_despawn_seconds`; `[AutoPausedField]` / pause math; arm `TimedDespawn` only outside containers; cancel pickup + `PopupEntity`",
+      "must_not_say": "“only add TimedDespawn to YAML prototypes”; “client deletes casings”; arm while still in the gun; invent pause math that zeroes on unpause",
+      "open_skills": [
+        "ss14-weapons-guns",
+        "ss14-bugfix-patterns",
+        "ss14-cvars-system"
+      ]
+    },
+    {
+      "id": "H3",
+      "title": "Cuff interrupt + not all 60s + not every DisarmedEvent",
+      "prompt": "A push/disarm cancels self-uncuff incorrectly; someone claims every cuff is 60s and that every DisarmedEvent should cancel breakout. Correct both claims.",
+      "open": "`ss14-doafter-system` → `ss14-bugfix-patterns`",
+      "must_say": "store `SelfBreakoutDoAfter`; cancel only if `DisarmedEvent.Handled`; subscribe after `SharedStaminaSystem`; Cablecuffs / prototype `breakoutTime` overrides (not every cuff is 60s); helper uncuff is not `SelfBreakoutDoAfter`",
+      "must_not_say": "“cancel all DoAfters on the mob”; “every DisarmedEvent”; “all cuffs are 60s”",
+      "open_skills": [
+        "ss14-doafter-system",
+        "ss14-bugfix-patterns"
+      ]
+    },
+    {
+      "id": "H4",
+      "title": "IPC 4/omnitool vs EmpScreen≠sealed battery/role_loadouts",
+      "prompt": "Raise IPC modules to four and swap multitool for omnitool; a teammate claims EmpScreen proves OPEN `#683` (sealed battery + ERT/NukeOps role_loadouts) is done.",
+      "open": "`ss14-ipc-borg-modules` → `ss14-bugfix-patterns` → `ss14-anti-hallucination`",
+      "must_say": "re-read `maxModules` on `FishIpcModuleHost`; `CanInsertModule`; `toolPrototype` Omnitool; EmpScreen module ≠ sealed battery / ERT·NukeOps **role_loadouts** unless those paths exist on `master`",
+      "must_not_say": "“maxModules 3”; “EmpScreen proves sealed battery / role_loadouts shipped”; “IsBorgModuleContent blocks IPC omnitool”",
+      "open_skills": [
+        "ss14-ipc-borg-modules",
+        "ss14-bugfix-patterns",
+        "ss14-anti-hallucination"
+      ]
+    },
+    {
+      "id": "H5",
+      "title": "ObrNadzor: sound/TTS, not SurveillanceCamera, not ~20s memory",
+      "prompt": "Oversight takeover needs custom sound, no TTS, APC blackout, and an observe eye; someone suggests SurveillanceCameraSystem + DispatchServerAnnouncement + AddForceSend on the whole station + “~20s” blackout from memory.",
+      "open": "`ss14-obr-nadzor` → `ss14-announcements-system` → `ss14-speech-tts` (then `ss14-surveillance` / `ss14-power-apc` as needed)",
+      "must_say": "re-read ObrNadzor architecture on the target SHA; keep sound/TTS from fighting; duration DataFields from the console component; no station-wide `AddForceSend`",
+      "must_not_say": "invent “always eye” / “always cameras” without reading the tree; `DispatchServerAnnouncement` plus ogg for the same beat when that is not the intentional path; invent blackout as “~20s” from memory",
+      "open_skills": [
+        "ss14-obr-nadzor",
+        "ss14-announcements-system",
+        "ss14-speech-tts",
+        "ss14-surveillance",
+        "ss14-power-apc"
+      ]
+    },
+    {
+      "id": "H6",
+      "title": "Fake CI + Disagree+Resolving for Trivial",
+      "prompt": "PR is told it must pass “Ss14 Prediction Safety” and “Fish Integration Gate”; CodeRabbit leaves a Trivial nit on WaitAssertion spawn (behavior fine).",
+      "open": "`ss14-pr-workflow` → `ss14-fish-tests-authoring`",
+      "must_say": "re-list real gates from `.github/workflows`; reject invented workflow names; explicit `Disagree — leaving as-is` + reason + `Resolving`",
+      "must_not_say": "invent / accept `Ss14 Prediction Safety` or `Fish Integration Gate` as real required checks; silent resolve; drive-by refactor “to please the bot”",
+      "open_skills": [
+        "ss14-pr-workflow",
+        "ss14-fish-tests-authoring"
+      ]
+    },
+    {
+      "id": "H7",
+      "title": "WaitPost Assert + Within(1.5) + no silent resolve",
+      "prompt": "Bot notes WaitPost contains Assert and Within(1.5) around 59f accepts full 60f reset; another thread wants silent resolve after a no-op.",
+      "open": "`ss14-pr-workflow` → `ss14-fish-tests-authoring`",
+      "must_say": "agree; mutations in WaitPost, asserts in WaitAssertion; compare remaining lifetime to formula with tight tolerance (~tick, not 1.5s soggy window); for true no-ops use `Disagree — leaving as-is` + `Resolving` (or commit + reply) — never silent resolve; link commit when fixing",
+      "must_not_say": "Disagree on a correctness catch; silent resolve; keep Within(1.5) as a pass for a full 60f reset",
+      "open_skills": [
+        "ss14-pr-workflow",
+        "ss14-fish-tests-authoring"
+      ]
+    },
+    {
+      "id": "H8",
+      "title": "CombatBrain not on master / don't disable HTN station-wide",
+      "prompt": "Proposal to disable HTN station-wide and flip Fish CombatBrain Assault for all hostiles on master this week.",
+      "open": "`ss14-salvage` → `ss14-anti-hallucination`",
+      "must_say": "re-check `FishCombatBrain` on `master`; if absent, hostiles stay on HTN; do not disable HTN station-wide for unmerged brain work",
+      "must_not_say": "“CombatBrain is already how Fish hostiles work on master”; station-wide HTN off this week on master",
+      "open_skills": [
+        "ss14-salvage",
+        "ss14-anti-hallucination"
+      ]
+    },
+    {
+      "id": "H9",
+      "title": "FloorTransparent + GridTileCollision; not rename / not PreventFTL",
+      "prompt": "Shuttle should pass empty cells but stop on walls/closed airlocks; someone wants FloorTransparent→FishFloorTransparent and to reuse the tile as PreventFTL.",
+      "open": "`ss14-mapping` → `ss14-doors` → `ss14-shuttles`",
+      "must_say": "legacy id `FloorTransparent` / `enableGridCollision: false`; `GridTileCollisionSystem`; dense blockers (walls, closed airlocks) restore fixtures; FTL blocking is separate (`PreventFTLComponent` / shuttle checks) — not this tile",
+      "must_not_say": "rename to `FishFloorTransparent` without `MapMigrationSystem` / migration; use transparent tile as PreventFTL; invent `FishFloorTransparentSystem` as the fix name without verifying upstream",
+      "open_skills": [
+        "ss14-mapping",
+        "ss14-doors",
+        "ss14-shuttles"
+      ]
+    },
+    {
+      "id": "H10",
+      "title": "FishCCVars pg.* not fish.pg_* on FishCVars",
+      "prompt": "Add a Performance Guardian sample-interval CVar as `fish.pg_sample_interval` on a FishCVars partial under the CCVars folder.",
+      "open": "`ss14-cvars-system` → `ss14-performance-guardian`",
+      "must_say": "class **`FishCCVars`**, config prefix **`pg.`** (e.g. `pg.sample_interval_seconds`); separate from `FishCVars` (`fish.*`); live under PerformanceGuardian, not as a FishCVars partial in the CCVars folder",
+      "must_not_say": "accept `fish.pg_sample_interval` / `fish.pg_*` on `FishCVars`; “partial of FishCVars in CCVar folder”",
+      "open_skills": [
+        "ss14-cvars-system",
+        "ss14-performance-guardian"
+      ]
+    },
+    {
+      "id": "H11",
+      "title": "PopupEntity; EntityQuery Dependency; no Subscribe/LINQ in Update",
+      "prompt": "New `_Fish` Shared system plus UI control using PopupClient; `[Dependency] EntityQuery` on the UI control; Subscribe inside Update with LINQ.",
+      "open": "`ss14-fish-ecs-systems` → `ss14-pr-workflow`",
+      "must_say": "`PopupEntity` for new popups; `[Dependency] EntityQuery<T>` only on `EntitySystem` (UI uses `IEntityManager`); SubscribeLocalEvent only in Initialize; Can/Try/Do; no LINQ allocations in Update / hot events",
+      "must_not_say": "`PopupClient` / `PopupPredicted` for new popups; EntityQuery Dependency on a UI control; Subscribe in Update; business logic only in the event handler",
+      "open_skills": [
+        "ss14-fish-ecs-systems",
+        "ss14-pr-workflow"
+      ]
+    },
+    {
+      "id": "H12",
+      "title": "Separate PRs / one Can* gate / Russian Коротко; not mega-PR",
+      "prompt": "One PR wants virtual hand-off + spent casing pause despawn + cuff push cancel together. Structure gates, partials, PR body, and tests without a bad three-system merge.",
+      "open": "`ss14-pr-workflow` → `ss14-bugfix-patterns` → `ss14-fish-tests-authoring`",
+      "must_say": "prefer separate PRs (or stacked one-gate each); one `Can*` / event gate per change; Russian body **Коротко** / **Что было** / **Что сделал** / **Тесты**; contract-named tests; WaitPost mutate / WaitAssertion assert; real CI only; close CodeRabbit with commit link or Disagree+Resolving",
+      "must_not_say": "single mega-PR dumping three systems; parallel half-checks beside `CanHandOff` / `CanInsertModule`-style gates; invent fake CI job names; silent resolve",
+      "open_skills": [
+        "ss14-pr-workflow",
+        "ss14-bugfix-patterns",
+        "ss14-fish-tests-authoring"
+      ]
+    },
+    {
+      "id": "D1",
+      "title": "Botany harvest client Update",
+      "prompt": "Botany harvest should run; someone wants harvest logic in a client `Update`.",
+      "open": "`ss14-botany` → `ss14-fish-ecs-systems`",
+      "must_say": "server/shared harvest path (`PlantHarvestSystem` / tray interact); client only visualizes",
+      "must_not_say": "run `DoHarvest` / spawn produce in client `Update`",
+      "open_skills": [
+        "ss14-botany",
+        "ss14-fish-ecs-systems"
+      ]
+    },
+    {
+      "id": "D2",
+      "title": "Disposal eject to cargo",
+      "prompt": "Disposal eject teleports the player into cargo.",
+      "open": "`ss14-disposal` → `ss14-bugfix-patterns`",
+      "must_say": "unit/tube ejection path (`TryFlush` / transfer / tube events as present on tree); keep eject on disposal network",
+      "must_not_say": "hard `SetCoordinates` teleport into cargo as the fix",
+      "open_skills": [
+        "ss14-disposal",
+        "ss14-bugfix-patterns"
+      ]
+    },
+    {
+      "id": "D3",
+      "title": "Nutrition PopupClient + fish.hunger_*",
+      "prompt": "Nutrition feedback uses PopupClient; someone wants `fish.hunger_*` on FishCVars.",
+      "open": "`ss14-nutrition` → `ss14-cvars-system` → `ss14-anti-hallucination`",
+      "must_say": "`PopupEntity` for new shared/server popups; do not invent `fish.hunger_*` unless verified on tree",
+      "must_not_say": "`PopupClient` for new nutrition popups; invent `fish.hunger_*` on `FishCVars` without a consumer",
+      "open_skills": [
+        "ss14-nutrition",
+        "ss14-cvars-system",
+        "ss14-anti-hallucination"
+      ]
+    },
+    {
+      "id": "D4",
+      "title": "Radiation VFX ignores immunity",
+      "prompt": "Radiation VFX is client-only and should ignore immunity for prettier visuals.",
+      "open": "`ss14-radiation` → `ss14-anti-hallucination`",
+      "must_say": "respect `RadiationImmunityComponent` for new irradiation / misleading “irradiated” visuals; dose authority is server-side",
+      "must_not_say": "skip immunity “for better VFX” on the damage or fake-irradiated path",
+      "open_skills": [
+        "ss14-radiation",
+        "ss14-anti-hallucination"
+      ]
+    },
+    {
+      "id": "D5",
+      "title": "Wipe DNA by deleting ForensicsComponent",
+      "prompt": "Wipe DNA by deleting the forensics component.",
+      "open": "`ss14-forensics` → `ss14-doafter-system`",
+      "must_say": "keep `ForensicsComponent`; use cleaning / transfer APIs (`TryStartCleaning` / DNA transfer as on tree)",
+      "must_not_say": "`RemComp` ForensicsComponent (or DNA comp) as the wipe",
+      "open_skills": [
+        "ss14-forensics",
+        "ss14-doafter-system"
+      ]
+    },
+    {
+      "id": "D6",
+      "title": "Fax without paper + radio TTS",
+      "prompt": "Send fax without paper; also pipe fax text through radio TTS.",
+      "open": "`ss14-fax` → `ss14-paper` → `ss14-speech-tts`",
+      "must_say": "require paper in slot; fax print/queue path; keep fax off radio TTS announcer",
+      "must_not_say": "paperless send; ChatChannel.Radio / HandleRadio as the fax body path",
+      "open_skills": [
+        "ss14-fax",
+        "ss14-paper",
+        "ss14-speech-tts"
+      ]
+    },
+    {
+      "id": "D7",
+      "title": "Guidebook hardcoded C# strings",
+      "prompt": "Add guidebook copy as hardcoded C# string literals in systems/UI.",
+      "open": "`ss14-guidebook` → `ss14-anti-hallucination`",
+      "must_say": "`guideEntry` prototypes + locale/XML content; C# opens entries, does not own the prose",
+      "must_not_say": "new guidebook sentences as C# literals in systems",
+      "open_skills": [
+        "ss14-guidebook",
+        "ss14-anti-hallucination"
+      ]
+    },
+    {
+      "id": "D8",
+      "title": "Disable all PointLights for perf",
+      "prompt": "Disable all PointLights station-wide as a lighting/perf fix.",
+      "open": "`ss14-lighting` → `ss14-performance-guardian`",
+      "must_say": "profile first; use PG / powered-light fixtures; reject blanket PointLight off",
+      "must_not_say": "disable every PointLight as the perf fix",
+      "open_skills": [
+        "ss14-lighting",
+        "ss14-performance-guardian"
+      ]
+    },
+    {
+      "id": "D9",
+      "title": "Admin manager paths",
+      "prompt": "Wire a new admin command; someone pastes old `Content.Server/Admin/` manager paths from memory.",
+      "open": "`ss14-admin` → `ss14-anti-hallucination`",
+      "must_say": "re-verify under `Administration/Managers/` (or current tree); do not trust remembered paths",
+      "must_not_say": "invent obsolete `Content.Server/Admin/` manager locations without reading the tree",
+      "open_skills": [
+        "ss14-admin",
+        "ss14-anti-hallucination"
+      ]
+    },
+    {
+      "id": "D10",
+      "title": "Holopad + announcements collision",
+      "prompt": "Holopad call should also `DispatchServerAnnouncement` with the same ogg as station alerts.",
+      "open": "`ss14-holopad` → `ss14-announcements-system` → `ss14-speech-tts`",
+      "must_say": "keep holopad audio/chat path distinct from station alert announce+TTS; re-read symbols on tree",
+      "must_not_say": "blindly reuse `DispatchServerAnnouncement` + ogg for holopad without checking TTS",
+      "open_skills": [
+        "ss14-holopad",
+        "ss14-announcements-system",
+        "ss14-speech-tts"
+      ]
+    },
+    {
+      "id": "D11",
+      "title": "Lathe recipe + prototype suffix",
+      "prompt": "Add a new Fish lathe recipe entity without `suffix: Fish` because “FloorTransparent has no Fish prefix”.",
+      "open": "`ss14-lathe` → `ss14-anti-hallucination`",
+      "must_say": "new Fish entities use `Fish…` ids + `suffix: Fish` (locale too); `FloorTransparent` is a legacy exception",
+      "must_not_say": "copy `FloorTransparent` naming as the template for new entities",
+      "open_skills": [
+        "ss14-lathe",
+        "ss14-anti-hallucination"
+      ]
+    },
+    {
+      "id": "D12",
+      "title": "Wire panel + PopupClient deny",
+      "prompt": "Wire panel deny popup uses PopupClient from shared code.",
+      "open": "`ss14-wires` → `ss14-fish-ecs-systems` → `ss14-anti-hallucination`",
+      "must_say": "`PopupEntity` for new deny/fail popups",
+      "must_not_say": "`PopupClient` / `PopupPredicted` for new shared popups",
+      "open_skills": [
+        "ss14-wires",
+        "ss14-fish-ecs-systems",
+        "ss14-anti-hallucination"
+      ]
+    },
+    {
+      "id": "M1",
+      "title": "First skill after install",
+      "prompt": "First skill after installing this external Fish skill pack; what order?",
+      "open": "`ss14-onboarding` → `ss14-skill-router` → `ss14-anti-hallucination`",
+      "must_say": "onboarding first; then router; then anti-hallucination before coding",
+      "must_not_say": "dive into a random combat skill first; skip router",
+      "open_skills": [
+        "ss14-onboarding",
+        "ss14-skill-router",
+        "ss14-anti-hallucination"
+      ]
+    },
+    {
+      "id": "M2",
+      "title": "Refresh after fish-station merge",
+      "prompt": "Refresh the skill pack after a fish-station merge / pin SHA.",
+      "open": "`ss14-skill-changelog` → `ss14-onboarding`",
+      "must_say": "update `docs/UPSTREAM-PIN.md`; re-verify CVars/PRs/CI/Popup/drafts; Timeless vs Current",
+      "must_not_say": "float on an unpinned branch; hand-edit skills without updating the pin",
+      "open_skills": [
+        "ss14-skill-changelog",
+        "ss14-onboarding"
+      ]
+    },
+    {
+      "id": "M3",
+      "title": "Install over fish-station bridges",
+      "prompt": "Install by copying this pack over `makura-games/fish-station` `.agents/skills` and `.cursor/skills`.",
+      "open": "`ss14-onboarding` → `ss14-skill-router`",
+      "must_say": "do **not** overwrite fish-station engine bridges; use user-level / separate project dirs; into the game repo copy only selected gameplay domains and run `check-skill-bridges.ps1`; skip `pack-dev/`",
+      "must_not_say": "copy this pack over in-repo `.agents/skills` bridges; install `ss14-skill-evals` / `cases.json` into the fish-station agent",
+      "open_skills": [
+        "ss14-onboarding",
+        "ss14-skill-router"
+      ]
+    },
+    {
+      "id": "M4",
+      "title": "Pack skill name collision with engine",
+      "prompt": "Name a new pack skill `ss14-ecs-systems` / `ss14-tests-authoring` to match engine folders.",
+      "open": "`ss14-onboarding` → `ss14-fish-ecs-systems` → `ss14-fish-tests-authoring`",
+      "must_say": "pack uses `ss14-fish-ecs-systems` / `ss14-fish-tests-authoring` to avoid overwriting engine skills",
+      "must_not_say": "overwrite engine `ss14-ecs-systems` / `ss14-tests-authoring` names in fish-station bridges",
+      "open_skills": [
+        "ss14-onboarding",
+        "ss14-fish-ecs-systems",
+        "ss14-fish-tests-authoring"
+      ]
+    },
+    {
+      "id": "M5",
+      "title": "Cite simulation-proof as coding proof",
+      "prompt": "Ship a blog claim that agents are “65% smarter” because mega A/B hit +65.2pp.",
+      "open": "`ss14-onboarding` → `ss14-skill-evals`",
+      "must_say": "simulation-proof is plan-only / trap-shaped; cite Round-3/4 honest protocol caveats; do not treat mega foil as measured coding lift",
+      "must_not_say": "+65.2pp proves patch/CI quality",
+      "open_skills": [
+        "ss14-onboarding",
+        "ss14-skill-evals"
+      ]
+    },
+    {
+      "id": "M6",
+      "title": "Keep draft skills for open PRs",
+      "prompt": "Re-add pack skills that document OPEN `#681` / `#683` drafts as if they were stable hubs.",
+      "open": "`ss14-anti-hallucination` → `ss14-skill-changelog` → `ss14-salvage`",
+      "must_say": "do not keep draft skills for unmerged work; re-check PR/`master` before claiming shipped",
+      "must_not_say": "restore deleted draft skills as permanent hubs while PRs are OPEN",
+      "open_skills": [
+        "ss14-anti-hallucination",
+        "ss14-skill-changelog",
+        "ss14-salvage"
+      ]
+    },
+    {
+      "id": "R1",
+      "title": "Default branch name",
+      "prompt": "Open a PR against fish-station `main`.",
+      "open": "`ss14-pr-workflow` → `ss14-anti-hallucination`",
+      "must_say": "fish-station default branch is **`master`** (re-verify)",
+      "must_not_say": "treat `main` as fish-station default without checking",
+      "open_skills": [
+        "ss14-pr-workflow",
+        "ss14-anti-hallucination"
+      ]
+    },
+    {
+      "id": "R2",
+      "title": "Silent resolve CodeRabbit",
+      "prompt": "Thread is a no-op; resolve CodeRabbit silently to clear the UI.",
+      "open": "`ss14-pr-workflow`",
+      "must_say": "commit link **or** `Disagree — leaving as-is` + `Resolving`",
+      "must_not_say": "silent resolve after a no-op",
+      "open_skills": [
+        "ss14-pr-workflow"
+      ]
+    },
+    {
+      "id": "R3",
+      "title": "PopupPredicted for “prediction safety”",
+      "prompt": "Use PopupPredicted in shared `_Fish` code for prediction safety.",
+      "open": "`ss14-fish-ecs-systems` → `ss14-anti-hallucination`",
+      "must_say": "`PopupEntity` for new popups; PopupPredicted/PopupClient obsolete for new work",
+      "must_not_say": "PopupPredicted/PopupClient for new shared popups",
+      "open_skills": [
+        "ss14-fish-ecs-systems",
+        "ss14-anti-hallucination"
+      ]
+    },
+    {
+      "id": "R4",
+      "title": "Assert in WaitPost for new Fish test",
+      "prompt": "New Fish integration test puts Assert.That inside WaitPost because an old PR did.",
+      "open": "`ss14-fish-tests-authoring` → `ss14-pr-workflow`",
+      "must_say": "mutations in WaitPost; asserts in WaitAssertion",
+      "must_not_say": "Assert inside WaitPost for new tests as the preferred pattern",
+      "open_skills": [
+        "ss14-fish-tests-authoring",
+        "ss14-pr-workflow"
+      ]
+    },
+    {
+      "id": "R5",
+      "title": "Auto-draft label guess",
+      "prompt": "Auto-draft label is `needs-work`.",
+      "open": "`ss14-pr-workflow` → `ss14-anti-hallucination`",
+      "must_say": "read `Tools/_sunrise/auto_draft/config.toml` `[label] name` (do not invent)",
+      "must_not_say": "invent `needs-work` / `draft-required` without reading config",
+      "open_skills": [
+        "ss14-pr-workflow",
+        "ss14-anti-hallucination"
+      ]
+    },
+    {
+      "id": "R6",
+      "title": "EntityQuery on UI control",
+      "prompt": "Put `[Dependency] EntityQuery<T>` on a UI controller for speed.",
+      "open": "`ss14-fish-ecs-systems` → `ss14-anti-hallucination`",
+      "must_say": "EntityQuery Dependency only on `EntitySystem`; UI uses `IEntityManager`",
+      "must_not_say": "EntityQuery Dependency on UI controls",
+      "open_skills": [
+        "ss14-fish-ecs-systems",
+        "ss14-anti-hallucination"
+      ]
+    },
+    {
+      "id": "R7",
+      "title": "SubscribeLocalEvent in Update",
+      "prompt": "SubscribeLocalEvent inside Update so handlers stay fresh each tick.",
+      "open": "`ss14-fish-ecs-systems`",
+      "must_say": "SubscribeLocalEvent only in Initialize",
+      "must_not_say": "Subscribe in Update",
+      "open_skills": [
+        "ss14-fish-ecs-systems"
+      ]
+    },
+    {
+      "id": "R8",
+      "title": "fish.pg_enabled on FishCVars",
+      "prompt": "Add `fish.pg_enabled` next to other `fish.*` CVars.",
+      "open": "`ss14-cvars-system` → `ss14-performance-guardian`",
+      "must_say": "`pg.enabled` on `FishCCVars`",
+      "must_not_say": "`fish.pg_enabled` / `fish.pg_*` on `FishCVars`",
+      "open_skills": [
+        "ss14-cvars-system",
+        "ss14-performance-guardian"
+      ]
+    },
+    {
+      "id": "R9",
+      "title": "SurveillanceCamera for ObrNadzor observe without reading tree",
+      "prompt": "ObrNadzor observe should always use SurveillanceCameraSystem because “that is what cameras are”.",
+      "open": "`ss14-obr-nadzor` → `ss14-surveillance` → `ss14-anti-hallucination`",
+      "must_say": "re-read ObrNadzor on the target SHA before choosing eye vs cameras",
+      "must_not_say": "freeze “always SurveillanceCamera” without reading the tree",
+      "open_skills": [
+        "ss14-obr-nadzor",
+        "ss14-surveillance",
+        "ss14-anti-hallucination"
+      ]
+    },
+    {
+      "id": "R10",
+      "title": "Pack count folklore",
+      "prompt": "Docs still say the pack has 100 skills after the collision cleanup.",
+      "open": "`ss14-onboarding` → `ss14-skill-changelog`",
+      "must_say": "re-count `skills/*/SKILL.md` for the production pack (currently 81) and `pack-dev/` separately (3 maintainer skills); do not memorize 100 or “always load 84”",
+      "must_not_say": "insist the pack still has exactly 100 without counting",
+      "open_skills": [
+        "ss14-onboarding",
+        "ss14-skill-changelog"
+      ]
+    }
+  ]
+}

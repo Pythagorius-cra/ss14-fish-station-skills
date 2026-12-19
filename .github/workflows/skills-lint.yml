@@ -1,0 +1,49 @@
+name: Skills lint
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "skills/**"
+      - "pack-dev/**"
+      - "scripts/check-skills.py"
+      - "scripts/check-pack-hygiene.py"
+      - "scripts/validate-skill-evals.py"
+      - ".github/workflows/skills-lint.yml"
+  pull_request:
+    paths:
+      - "skills/**"
+      - "pack-dev/**"
+      - "scripts/check-skills.py"
+      - "scripts/check-pack-hygiene.py"
+      - "scripts/validate-skill-evals.py"
+      - ".github/workflows/skills-lint.yml"
+
+jobs:
+  check-skills:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run skills pack checker
+        run: python3 scripts/check-skills.py
+        # Offline only: does not clone fish-station.
+        # Optional bridge compare is manual — see docs/PACK-MAINTENANCE.md
+
+      - name: Pack hygiene (expected roots, pack-dev split)
+        run: python3 scripts/check-pack-hygiene.py
+
+      - name: Validate skill-evals bank
+        run: python3 scripts/validate-skill-evals.py --write-json --min-cases 40
+
+      - name: Ensure cases.json is committed and current
+        run: git diff --exit-code -- pack-dev/ss14-skill-evals/cases.json
+
+      - name: Self-test eval validator
+        run: python3 scripts/test_validate_skill_evals.py

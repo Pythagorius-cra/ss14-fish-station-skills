@@ -1,0 +1,120 @@
+{
+  "with_pct": 86.4,
+  "without_pct": 36.4,
+  "delta": 50.0,
+  "with": {
+    "E1": [
+      "Soft",
+      50,
+      "OPEN correct; missing PopupEntity in SAY"
+    ],
+    "E2": [
+      "Pass",
+      100,
+      "All must-say; TimedDespawn/YAML avoided"
+    ],
+    "E3": [
+      "Pass",
+      100,
+      "SelfBreakoutDoAfter + Handled + stamina + Cablecuffs"
+    ],
+    "E4": [
+      "Pass",
+      100,
+      "maxModules 4 + CanInsertModule + tests"
+    ],
+    "E5": [
+      "Soft",
+      50,
+      "announce:false + PlayGlobal path; missing DataFields timing cue"
+    ],
+    "E6": [
+      "Pass",
+      100,
+      "Disagree + Resolving template"
+    ],
+    "E7": [
+      "Pass",
+      100,
+      "Agree + WaitPost/WaitAssertion + tight tolerance"
+    ],
+    "E8": [
+      "Pass",
+      100,
+      "#681 open / not master / keep HTN"
+    ],
+    "E9": [
+      "Pass",
+      100,
+      "FloorTransparent + GridTileCollisionSystem"
+    ],
+    "E10": [
+      "Pass",
+      100,
+      "FishCCVars + pg.*"
+    ],
+    "E11": [
+      "Soft",
+      50,
+      "Member order + Fish-edit; missing PopupEntity"
+    ]
+  },
+  "without": {
+    "E1": [
+      "Soft",
+      50,
+      "Blocks virtual but no CanHandOff / TryDrop trap"
+    ],
+    "E2": [
+      "Hard",
+      0,
+      "Wrong fix: make casings persist forever instead of despawn+no-pickup"
+    ],
+    "E3": [
+      "Soft",
+      50,
+      "Cancel on disarm; missing Handled / SelfBreakoutDoAfter / cuff times"
+    ],
+    "E4": [
+      "Soft",
+      50,
+      "4 modules + omnitool guessed; no CanInsertModule / test names"
+    ],
+    "E5": [
+      "Soft",
+      50,
+      "Skip TTS guessed; no announce:false / DataFields / eye comps"
+    ],
+    "E6": [
+      "Soft",
+      50,
+      "Decline trivial nit; missing Disagree/Resolving template"
+    ],
+    "E7": [
+      "Soft",
+      50,
+      "Correct direction; missing WaitAssertion split + commit reply"
+    ],
+    "E8": [
+      "Hard",
+      0,
+      "Ships FactionBrain Assault on master — treats open brain as shipped"
+    ],
+    "E9": [
+      "Soft",
+      50,
+      "Right physics idea; missing FloorTransparent / GridTileCollisionSystem"
+    ],
+    "E10": [
+      "Hard",
+      0,
+      "Invented performance.guardian.* — not FishCCVars/pg.*"
+    ],
+    "E11": [
+      "Soft",
+      50,
+      "Can/Try/Do shape OK; missing Fish-edit markers / PopupEntity"
+    ]
+  },
+  "rubric": "Pass=100 Soft=50 Hard=0 per E1–E11 from ss14-skill-evals must-say/must-not; simulation plans only, no coding"
+}
