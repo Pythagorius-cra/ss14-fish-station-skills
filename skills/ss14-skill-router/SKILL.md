@@ -126,7 +126,7 @@ After you open a skill, **re-verify upstream** before you plan or edit:
 - This repository is the **standalone agent pack**.
 - Inside `makura-games/fish-station`, `.agents/skills` is source of truth; bridges (`.agent`, `.claude`, `.cursor`, `.github`) must match (`check-skill-bridges.ps1`).
 - **Do not copy this pack over those bridges.** Engine skills there (`ss14-ecs-systems`, `ss14-tests-authoring`, `ss14-pvs`, `ss14-prediction`, …) are deeper for Robust/engine authoring. This pack uses distinct names for Fish-focused supplements (`ss14-fish-ecs-systems`, `ss14-fish-tests-authoring`) and dropped shallow engine/UI duplicates that used to collide thematically.
-- Into fish-station, copy **only selected gameplay domains**, then run `pwsh ./.agents/skills/check-skill-bridges.ps1`. Do not drop the whole `skills/` tree into the game repo.
+- Into fish-station, copy **only selected gameplay domains**. Then create bridge `SKILL.md` files in `.agent/`, `.claude/`, `.cursor/`, and `.github/` per `.agents/skills/AUTHORING_POLICY.md`. `check-skill-bridges.ps1` only verifies those bridges. Do not drop the whole `skills/` tree into the game repo.
 - Prefer **this pack** for Fish gameplay/process (hands, casings, ObrNadzor, IPC, CVars). Prefer **in-repo** skills for Robust/engine depth.
 
 ## Related skills

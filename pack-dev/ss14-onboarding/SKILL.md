@@ -13,7 +13,7 @@ You just copied this pack. Do **not** start coding yet. Walk the steps below onc
 
 ## Timeless rules
 
-1. Production install is **copy selected folders from `skills/`** into a user-level or separate-project skills dir. Do **not** copy `pack-dev/` into a fish-station agent. Inside a `makura-games/fish-station` clone, do **not** copy this pack over `.agents/skills` or `.cursor/skills` (engine bridges, `check-skill-bridges.ps1`). Into the game repo, copy only the gameplay domains you need, then run `check-skill-bridges.ps1`.
+1. Production install is **copy selected folders from `skills/`** into a user-level or separate-project skills dir. Do **not** copy `pack-dev/` into a fish-station agent. Inside a `makura-games/fish-station` clone, do **not** copy this pack over `.agents/skills` or `.cursor/skills` (engine bridges). Into the game repo, copy only the gameplay domains you need, write the four bridge files from `.agents/skills/AUTHORING_POLICY.md`, then run `check-skill-bridges.ps1` (verify only; it does not create bridges).
 2. This pack is a **second source of truth** (Fish gameplay / process) alongside in-repo engine skills (e.g. `ss14-pvs`, `ss14-ecs-systems`). Pack folders that would overwrite engine names are renamed (`ss14-fish-ecs-systems`, `ss14-fish-tests-authoring`) or removed. Game-repo member order still lives at `.agents/skills/ss14-ecs-systems`.
 3. Always open **`ss14-skill-router`** by player symptom / problem class before guessing a system name.
 4. Never invent CI names, APIs, or “merged” open PRs — read `ss14-anti-hallucination` first.
@@ -35,7 +35,7 @@ Prefer a **user-level** directory, or a **separate project** that is not a `maku
 
 Do **not** copy `pack-dev/` (`ss14-onboarding`, `ss14-skill-changelog`, `ss14-skill-evals`) into a production fish-station agent. Those folders are for pack maintainers.
 
-**Inside a fish-station clone, do not copy this pack** over `.agents/skills` or `.cursor/skills` (or the `.agent` / `.claude` / `.github` bridges). Those paths already hold game engine skills. `check-skill-bridges.ps1` keeps the bridges aligned. Overwriting them removes the bridges and can collide with engine skill names. If a maintainer adds selected Fish domains into the game repo, copy those folders under unique names and re-run `pwsh ./.agents/skills/check-skill-bridges.ps1`.
+**Inside a fish-station clone, do not copy this pack** over `.agents/skills` or `.cursor/skills` (or the `.agent` / `.claude` / `.github` bridges). Those paths already hold game engine skills. Overwriting them removes the bridges and can collide with engine skill names. If a maintainer adds selected Fish domains into the game repo, copy those folders under unique names, write matching bridge `SKILL.md` files per `.agents/skills/AUTHORING_POLICY.md`, then run `pwsh ./.agents/skills/check-skill-bridges.ps1`. The check script does not create bridges.
 
 Reload / restart the chat if the agent was already open. Confirm `ss14-skill-router/SKILL.md` exists at the destination you actually chose.
 

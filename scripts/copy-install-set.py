@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import shutil
 import sys
 from pathlib import Path
@@ -132,6 +133,34 @@ def resolve_ids(install_set: str, domains: list[str]) -> list[str]:
     return ids
 
 
+def load_bridge_writer():
+    path = ROOT / "scripts" / "write-skill-bridges.py"
+    spec = importlib.util.spec_from_file_location("write_skill_bridges", path)
+    if spec is None or spec.loader is None:
+        raise SystemExit(f"cannot load {path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def maybe_write_bridges(dest: Path, skill_ids: list[str], dry_run: bool) -> bool:
+    """Write bridges when dest is a fish-station .agents/skills tree that already has the four bridge roots."""
+    dest = dest.resolve()
+    if dest.name != "skills" or dest.parent.name != ".agents":
+        return False
+    game_repo = dest.parent.parent
+    writer = load_bridge_writer()
+    if not all((game_repo / rel).is_dir() for rel, _, _ in writer.BRIDGES):
+        return False
+    if dry_run:
+        print(f"would write bridges under {game_repo} for {len(skill_ids)} copied skills")
+        return True
+    rc = writer.write_bridges(game_repo, skill_ids, dry_run=False)
+    if rc != 0:
+        raise SystemExit(rc)
+    return True
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--set", dest="install_set", required=True, choices=["user", "fish-station", "pack-dev"])
@@ -161,7 +190,17 @@ def main() -> int:
         shutil.copytree(source_root / skill_id, target)
 
     if args.install_set == "fish-station":
-        print("After copy, run: pwsh ./.agents/skills/check-skill-bridges.ps1")
+        wrote = maybe_write_bridges(args.dest, ids, args.dry_run)
+        if wrote and args.dry_run:
+            print("Dry-run: bridges would be written because the four compatibility trees already exist.")
+        elif wrote:
+            print("Wrote matching bridge SKILL.md files in .agent/, .claude/, .cursor/, and .github/.")
+        else:
+            print("check-skill-bridges.ps1 does not create bridges. Before running it:")
+            print("  create matching bridge SKILL.md files in .agent/, .claude/, .cursor/, and .github/")
+            print("  per fish-station .agents/skills/AUTHORING_POLICY.md")
+            print("  or: python3 scripts/write-skill-bridges.py --game-repo <fish-station> --skill <name> ...")
+        print("Then verify: pwsh ./.agents/skills/check-skill-bridges.ps1")
     return 0
 
 

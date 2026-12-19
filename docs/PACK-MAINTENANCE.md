@@ -109,7 +109,7 @@ License boundary for anything copied out of the game tree: [`NOTICE.md`](../NOTI
 2. CI enforces the same checker on Ubuntu. It does not clone fish-station.
 3. Use `compare-fish-station-skills.py` against a **local** fish-station `.agents/skills` to see drift; clone only manually when needed.
 4. After fish-station merges (including Sunrise upstream that landed there), a maintainer runs the `pack-dev/ss14-skill-changelog` checklist and bumps `docs/UPSTREAM-PIN.md` in the same PR.
-5. Production `skills/` has **81** folders. Maintainer skills live in `pack-dev/` and are not installed into a fish-station agent. Into the game repo, copy selected domains only — [`INSTALL-FISH-STATION.md`](INSTALL-FISH-STATION.md).
+5. Production `skills/` has **81** folders. Maintainer skills live in `pack-dev/` and are not installed into a fish-station agent. Into the game repo, copy selected domains only, write AUTHORING_POLICY bridges, then verify — [`INSTALL-FISH-STATION.md`](INSTALL-FISH-STATION.md).
 
 
 ## Name collisions with fish-station `.agents/skills`
