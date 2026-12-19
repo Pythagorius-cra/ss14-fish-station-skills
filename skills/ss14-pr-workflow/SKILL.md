@@ -30,7 +30,7 @@ Fish Station lives in `makura-games/fish-station`. Default branch is **`master`*
 
 Comment wrappers: `//` in C#, `#` in YAML and FTL, `<!-- -->` in XAML. Reason after a marker is Russian, separated by ` - `.
 
-`.agents/skills` is the source of truth inside the game repo. Bridges in `.agent/skills`, `.claude/skills`, `.cursor/skills`, and `.github/skills` must match — check script: `pwsh ./.agents/skills/check-skill-bridges.ps1`. **This skills pack must not be copied over those bridges** (name collisions would overwrite engine skills such as `ss14-ecs-systems` / `ss14-tests-authoring`). This pack uses `ss14-fish-ecs-systems` and `ss14-fish-tests-authoring` instead.
+`.agents/skills` is the source of truth inside the game repo. Bridges in `.agent/skills`, `.claude/skills`, `.cursor/skills`, and `.github/skills` must match. Create or update those bridge files per `.agents/skills/AUTHORING_POLICY.md`, then verify with `pwsh ./.agents/skills/check-skill-bridges.ps1` (that script does not create bridges). **This skills pack must not be copied over those bridges** (name collisions would overwrite engine skills such as `ss14-ecs-systems` / `ss14-tests-authoring`). This pack uses `ss14-fish-ecs-systems` and `ss14-fish-tests-authoring` instead.
 
 ## Changelog
 

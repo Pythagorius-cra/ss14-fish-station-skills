@@ -14,7 +14,7 @@ Naming suffixes, file names, and dependency alias style are in the game repo ski
 ## Timeless rules
 
 1. **Subscribe in `Initialize`**, not in `ComponentStartup` / `Update`.
-2. **`[Dependency] EntityQuery<T>` only inside `EntitySystem`** — commands, HTN, UI, overlays use `IEntityManager` / `GetEntityQuery`.
+2. **`[Dependency] EntityQuery<T>` only inside `EntitySystem`** — do not assign that field with `GetEntityQuery<T>()` in `Initialize()`. Commands, HTN, UI, overlays use `IEntityManager` / `GetEntityQuery`.
 3. **`Can` does not write components; `Do` / `Try` owns mutations** (popups explaining why in `Can` are allowed).
 4. **Fish extensions of vanilla types keep the vanilla namespace** in `_Fish` partials; new systems use `_Fish` namespaces.
 5. **Prefer `EntityQueryEnumerator` in hot paths**; `AllEntityQuery` is for paused maps (see ExpeditionMob) — do not copy it into every `Update`.
@@ -58,7 +58,9 @@ Inside an `EntitySystem`, cache component access with:
 
 That injection is registered by `EntitySystemManager`, not by the global IoC container. Do not put `[Dependency] EntityQuery<T>` on an `IConsoleCommand`, an HTN operator, a UI control, or an overlay. Those use `IEntityManager.TryGetComponent` or `GetEntityQuery<T>()` at the construction site. The rule file is `.agents/rules/ss14-entity-query-dependencies.md`.
 
-`GridTileCollisionSystem` stores `_gridQuery`, `_xformQuery`, and `_physicsQuery` and assigns them in `Initialize` with `GetEntityQuery`. That is the same cache, written as locals of the query type. Prefer `[Dependency] EntityQuery<T>` for a new system unless the query is only built for one method.
+Inside an `EntitySystem` (including partials), obtain `EntityQuery<TComponent>` only through `[Dependency]`. Do **not** assign that field with `GetEntityQuery<TComponent>()` in `Initialize()`. Before adding a field, check every partial of the system and reuse an existing query of the same type.
+
+`GridTileCollisionSystem` currently stores `_gridQuery`, `_xformQuery`, and `_physicsQuery` and assigns them in `Initialize` with `GetEntityQuery`. That existing file is not the pattern for a new system. A one-method local `GetEntityQuery<T>()` call is still not a substitute for a system field.
 
 Enumeration:
 
@@ -139,6 +141,7 @@ Admin logs are English. `SharedFishIpcModuleSystem` uses `Prototype(entity)` to 
 - Business logic only inside the event handler, so a verb and a test cannot call it.
 - `Can` decrementing ammo or removing a component.
 - `[Dependency] EntityQuery<T>` on a UI class.
+- Assigning an `EntityQuery<T>` field with `GetEntityQuery<T>()` in `Initialize()`.
 - `AllEntityQuery` every tick.
 - A Fish partial that changes the vanilla namespace.
 - Subscribing in `ComponentStartup` instead of `Initialize`.

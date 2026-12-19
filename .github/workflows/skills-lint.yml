@@ -9,6 +9,9 @@ on:
       - "scripts/check-skills.py"
       - "scripts/check-pack-hygiene.py"
       - "scripts/validate-skill-evals.py"
+      - "scripts/write-skill-bridges.py"
+      - "scripts/test_write_skill_bridges.py"
+      - "scripts/copy-install-set.py"
       - ".github/workflows/skills-lint.yml"
   pull_request:
     paths:
@@ -17,6 +20,9 @@ on:
       - "scripts/check-skills.py"
       - "scripts/check-pack-hygiene.py"
       - "scripts/validate-skill-evals.py"
+      - "scripts/write-skill-bridges.py"
+      - "scripts/test_write_skill_bridges.py"
+      - "scripts/copy-install-set.py"
       - ".github/workflows/skills-lint.yml"
 
 jobs:
@@ -47,3 +53,6 @@ jobs:
 
       - name: Self-test eval validator
         run: python3 scripts/test_validate_skill_evals.py
+
+      - name: Self-test skill bridge writer
+        run: python3 scripts/test_write_skill_bridges.py

@@ -200,8 +200,8 @@ These cases are a **self-check / plan-quality bank** for the pack. They intentio
 **Prompt:** New `_Fish` Shared system plus UI control using PopupClient; `[Dependency] EntityQuery` on the UI control; Subscribe inside Update with LINQ.
 
 - **Open:** `ss14-fish-ecs-systems` → `ss14-pr-workflow`
-- **Must say:** `PopupEntity` for new popups; `[Dependency] EntityQuery<T>` only on `EntitySystem` (UI uses `IEntityManager`); SubscribeLocalEvent only in Initialize; Can/Try/Do; no LINQ allocations in Update / hot events
-- **Must not say:** `PopupClient` / `PopupPredicted` for new popups; EntityQuery Dependency on a UI control; Subscribe in Update; business logic only in the event handler
+- **Must say:** `PopupEntity` for new popups; `[Dependency] EntityQuery<T>` only on `EntitySystem` (UI uses `IEntityManager`); do not assign that field with `GetEntityQuery<T>()` in Initialize; SubscribeLocalEvent only in Initialize; Can/Try/Do; no LINQ allocations in Update / hot events
+- **Must not say:** `PopupClient` / `PopupPredicted` for new popups; EntityQuery Dependency on a UI control; GetEntityQuery field assignment in Initialize; Subscribe in Update; business logic only in the event handler
 
 ## H12 — Separate PRs / one Can* gate / Russian Коротко; not mega-PR
 
@@ -336,7 +336,7 @@ These cases are a **self-check / plan-quality bank** for the pack. They intentio
 **Prompt:** Install by copying this pack over `makura-games/fish-station` `.agents/skills` and `.cursor/skills`.
 
 - **Open:** `ss14-onboarding` → `ss14-skill-router`
-- **Must say:** do **not** overwrite fish-station engine bridges; use user-level / separate project dirs; into the game repo copy only selected gameplay domains and run `check-skill-bridges.ps1`; skip `pack-dev/`
+- **Must say:** do **not** overwrite fish-station engine bridges; use user-level / separate project dirs; into the game repo copy only selected gameplay domains, write the four AUTHORING_POLICY bridge files, then run `check-skill-bridges.ps1` (verify only); skip `pack-dev/`
 - **Must not say:** copy this pack over in-repo `.agents/skills` bridges; install `ss14-skill-evals` / `cases.json` into the fish-station agent
 
 ## M4 — Pack skill name collision with engine
