@@ -176,65 +176,87 @@ def check_banned_in_must(skill_id: str, text: str) -> list[str]:
     return errors
 
 
-def main() -> int:
-    args = parse_args()
-    skills_dir = args.skills_dir or (repo_root() / "skills")
-    if not skills_dir.is_dir():
-        print(f"ERROR: skills directory not found: {skills_dir}", file=sys.stderr)
-        return 2
-
-    known = {p.name for p in skill_dirs(skills_dir)}
+def lint_dirs(dirs: list[Path], known: set[str], args: argparse.Namespace) -> tuple[list[str], list[str], int]:
     errors: list[str] = []
     warnings: list[str] = []
+    checked = 0
+
+    for skills_dir in dirs:
+        for skill_path in skill_dirs(skills_dir):
+            checked += 1
+            skill_id = skill_path.name
+            md_path = skill_path / "SKILL.md"
+            if not md_path.is_file():
+                errors.append(f"{skill_id}: missing SKILL.md")
+                continue
+
+            try:
+                text = md_path.read_text(encoding="utf-8")
+            except OSError as exc:
+                errors.append(f"{skill_id}: cannot read SKILL.md ({exc})")
+                continue
+
+            line_count = len(text.splitlines())
+            if line_count < args.fail_lines:
+                errors.append(
+                    f"{skill_id}: line count {line_count} < fail threshold {args.fail_lines}"
+                )
+            elif line_count < args.warn_lines:
+                msg = (
+                    f"{skill_id}: line count {line_count} < warn threshold {args.warn_lines}"
+                )
+                if args.strict_warn:
+                    errors.append(msg)
+                else:
+                    warnings.append(msg)
+
+            for fm_err in check_frontmatter(text):
+                errors.append(f"{skill_id}: {fm_err}")
+
+            related = extract_related_body(text)
+            if related is None:
+                errors.append(f"{skill_id}: missing `{RELATED_HEADING}` section")
+            else:
+                for ref in related_refs(related):
+                    if ref not in known:
+                        errors.append(
+                            f"{skill_id}: dangling Related ref `{ref}` (no skills/{ref}/ or pack-dev/{ref}/)"
+                        )
+
+            if not args.no_banned:
+                errors.extend(check_banned_in_must(skill_id, text))
+
+    return errors, warnings, checked
+
+
+def main() -> int:
+    args = parse_args()
+    root = repo_root()
+    if args.skills_dir is not None:
+        dirs = [args.skills_dir]
+        if not args.skills_dir.is_dir():
+            print(f"ERROR: skills directory not found: {args.skills_dir}", file=sys.stderr)
+            return 2
+    else:
+        dirs = [root / "skills"]
+        pack_dev = root / "pack-dev"
+        if pack_dev.is_dir():
+            dirs.append(pack_dev)
+        if not dirs[0].is_dir():
+            print(f"ERROR: skills directory not found: {dirs[0]}", file=sys.stderr)
+            return 2
+
+    known: set[str] = set()
+    for skills_dir in dirs:
+        known.update(p.name for p in skill_dirs(skills_dir))
 
     if not known:
-        errors.append(f"no skill directories under {skills_dir}")
+        print(f"ERROR: no skill directories under {', '.join(str(d) for d in dirs)}", file=sys.stderr)
+        return 2
 
-    for skill_path in skill_dirs(skills_dir):
-        skill_id = skill_path.name
-        md_path = skill_path / "SKILL.md"
-        if not md_path.is_file():
-            errors.append(f"{skill_id}: missing SKILL.md")
-            continue
+    errors, warnings, checked = lint_dirs(dirs, known, args)
 
-        try:
-            text = md_path.read_text(encoding="utf-8")
-        except OSError as exc:
-            errors.append(f"{skill_id}: cannot read SKILL.md ({exc})")
-            continue
-
-        line_count = len(text.splitlines())
-        if line_count < args.fail_lines:
-            errors.append(
-                f"{skill_id}: line count {line_count} < fail threshold {args.fail_lines}"
-            )
-        elif line_count < args.warn_lines:
-            msg = (
-                f"{skill_id}: line count {line_count} < warn threshold {args.warn_lines}"
-            )
-            if args.strict_warn:
-                errors.append(msg)
-            else:
-                warnings.append(msg)
-
-        for fm_err in check_frontmatter(text):
-            errors.append(f"{skill_id}: {fm_err}")
-
-        related = extract_related_body(text)
-        if related is None:
-            errors.append(f"{skill_id}: missing `{RELATED_HEADING}` section")
-        else:
-            for ref in related_refs(related):
-                if ref not in known:
-                    errors.append(
-                        f"{skill_id}: dangling Related ref `{ref}` (no skills/{ref}/)"
-                    )
-
-        if not args.no_banned:
-            errors.extend(check_banned_in_must(skill_id, text))
-
-    # Report
-    print(f"Checked {len(known)} skill dirs under {skills_dir}")
+    print(f"Checked {checked} skill dirs under {', '.join(str(d) for d in dirs)}")
     for w in warnings:
         print(f"WARN: {w}")
     for e in errors:

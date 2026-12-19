@@ -33,10 +33,11 @@ FIELD_RE = {
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--skills-dir", type=Path, default=Path("skills"))
+    p.add_argument("--pack-dev-dir", type=Path, default=Path("pack-dev"))
     p.add_argument(
         "--evals",
         type=Path,
-        default=Path("skills/ss14-skill-evals/SKILL.md"),
+        default=Path("pack-dev/ss14-skill-evals/SKILL.md"),
     )
     p.add_argument("--write-json", action="store_true")
     p.add_argument("--min-cases", type=int, default=40)
@@ -67,6 +68,8 @@ def main() -> int:
         errors.append("missing ## Scoring section")
 
     skill_dirs = {p.name for p in args.skills_dir.iterdir() if p.is_dir()}
+    if args.pack_dev_dir.is_dir():
+        skill_dirs.update(p.name for p in args.pack_dev_dir.iterdir() if p.is_dir())
     cases = []
     seen: set[str] = set()
 

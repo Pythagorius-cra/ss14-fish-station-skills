@@ -25,7 +25,7 @@ def test_repo_evals_ok() -> None:
     r = run(["--min-cases", "40", "--write-json"])
     assert r.returncode == 0, r.stdout + r.stderr
     assert "OK:" in r.stdout
-    cases = ROOT / "skills/ss14-skill-evals/cases.json"
+    cases = ROOT / "pack-dev/ss14-skill-evals/cases.json"
     assert cases.exists()
     text = cases.read_text(encoding="utf-8")
     assert '"count": 51' in text or '"id": "R10"' in text
@@ -59,7 +59,12 @@ x
             encoding="utf-8",
         )
         # also need enough cases — expect fail on missing skill + min count
-        r = run(["--skills-dir", str(skills), "--evals", str(evals / "SKILL.md"), "--min-cases", "1"])
+        r = run([
+            "--skills-dir", str(skills),
+            "--pack-dev-dir", str(root / "pack-dev"),
+            "--evals", str(evals / "SKILL.md"),
+            "--min-cases", "1",
+        ])
         assert r.returncode == 1
         assert "missing skill" in r.stdout
 

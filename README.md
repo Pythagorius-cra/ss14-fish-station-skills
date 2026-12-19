@@ -2,15 +2,15 @@
 
 Это **готовые инструкции для ИИ-агента** (Cursor / Claude / и т.п.), чтобы он правил код Fish Station / Space Station 14 как человек, знакомый с форком.
 
-Внутри папки `skills/` — **84** скиллов (по одной папке на тему: руки, гильзы, PR, CodeRabbit, консоль надзора и т.д.).
+Внутри папки `skills/` — **81** продакшн-скилл (геймплей и процесс). Ещё **3** скилла сопровождения пакета лежат в `pack-dev/` и **не** копируются в агент на fish-station.
 
-Тебе **не нужно** собирать игру и ставить .NET. Нужно только скопировать папку — **не** поверх мостов движка в клоне игры.
+Тебе **не нужно** собирать игру и ставить .NET. Нужно только скопировать нужные папки — **не** поверх мостов движка в клоне игры.
 
 Тексты скиллов (`skills/*/SKILL.md`) — **на английском**. Русский здесь — для установки и процессных документов (этот README и часть `docs/`).
 
 ---
 
-## Установка (очень просто)
+## Установка
 
 ### Куда копировать
 
@@ -22,19 +22,29 @@
 | **Claude Code** | `~/.claude/skills/` **или** `.claude/skills/` отдельного проекта |
 | Другой агент | обычно `~/.agents/skills/` **или** `.agents/skills/` отдельного проекта |
 
-### Не затирай скиллы движка в fish-station
+Не копируй `pack-dev/` (`ss14-onboarding`, `ss14-skill-changelog`, `ss14-skill-evals` + `cases.json`) в продакшн-агент. Эти три папки нужны мейнтейнеру пакета, а в списке скиллов fish-station они только шумят.
 
-Если работаешь **внутри** клона `makura-games/fish-station`, **не** копируй этот пакет поверх `.agents/skills` или `.cursor/skills` (и соседних мостов `.agent` / `.claude` / `.github`). Там уже лежат скиллы движка. Их сверяет `check-skill-bridges.ps1`. Копирование этого пакета на эти пути **заменит мосты**.
+### В репозиторий игры — выборочно
 
-Прямые коллизии имён с движком сняты: в пакете `ss14-fish-ecs-systems` и `ss14-fish-tests-authoring` вместо `ss14-ecs-systems` / `ss14-tests-authoring`. Мелкие дубли engine/UI/графики/физики убраны — для глубины Robust бери `.agents/skills` в репозитории игры.
+Если работаешь **внутри** клона `makura-games/fish-station`, **не** копируй весь `skills/` поверх `.agents/skills` или `.cursor/skills` (и соседних мостов `.agent` / `.claude` / `.github`). Там уже лежат скиллы движка (~43). Их сверяет `check-skill-bridges.ps1`.
+
+Постоянная загрузка 81 + 43 скиллов тяжёлая (~7–8k токенов только на метаданные). В общий репозиторий игры переноси **выборочно нужные геймплейные домены** и после копирования оформи мосты:
+
+```powershell
+pwsh ./.agents/skills/check-skill-bridges.ps1
+```
+
+Прямые коллизии имён с движком сняты: в пакете `ss14-fish-ecs-systems` и `ss14-fish-tests-authoring` вместо `ss14-ecs-systems` / `ss14-tests-authoring`. Путь скилла движка в игре по-прежнему `.agents/skills/ss14-ecs-systems`. Мелкие дубли engine/UI/графики/физики убраны — для глубины Robust бери `.agents/skills` в репозитории игры.
+
+Скрипт наборов: `python3 scripts/copy-install-set.py --set user|fish-station|pack-dev --dest <dir>`. Для fish-station укажи `--domains hands,medical,...`.
 
 ### Шаги
 
 1. Скачай этот репозиторий (кнопка **Code → Download ZIP**) или сделай `git clone`.
 2. Открой папку **`skills`**.
-3. Скопируй **все** папки из `skills` в каталог из таблицы выше (пользовательский или отдельный проект).
+3. Скопируй **нужные** папки из `skills` в каталог из таблицы выше (пользовательский или отдельный проект). Для полного пользовательского агента можно взять все 81.
 4. Если агент уже был открыт — перезапусти чат / перезагрузи skills.
-5. Напиши агенту: **«открой скилл ss14-onboarding»** (потом `ss14-skill-router`).
+5. Напиши агенту: **«открой скилл ss14-skill-router»**.
 
 Готово.
 
@@ -49,6 +59,7 @@
 - Пин SHA — [`docs/UPSTREAM-PIN.md`](docs/UPSTREAM-PIN.md).
 - Цифры из [`docs/simulation-proof/`](docs/simulation-proof/README.md) — **plan-only** иллюстрация, не доказательство качества патчей/CI. Сначала читай оговорки в [MEGA-RESULTS.md](docs/simulation-proof/MEGA-RESULTS.md) и [HONEST-PROTOCOL.md](docs/simulation-proof/HONEST-PROTOCOL.md).
 - Реальный прогон D5 и обновление доказательств: [`docs/real-ab/COMPARISON.md`](docs/real-ab/COMPARISON.md). Оба агента не удалили `ForensicsComponent`. Агент со скиллами ещё переподписал обработчик очистки на `CleansForensicsComponent`. Это одна задача, не процент «насколько умнее».
+- Выборочная установка в игру: [`docs/INSTALL-FISH-STATION.md`](docs/INSTALL-FISH-STATION.md).
 
 ### Лицензия
 
@@ -58,22 +69,22 @@ Markdown **этого пакета** — **MIT** (файл `LICENSE` в корн
 
 | Скилл | Зачем |
 | --- | --- |
-| `ss14-onboarding` | Первые 5 минут после установки |
 | `ss14-skill-router` | «Что открыть по симптому» |
 | `ss14-anti-hallucination` | Что агенту нельзя выдумывать |
 | `ss14-pr-workflow` | PR: CI, changelog, `master`, ответы CodeRabbit |
+
+Мейнтейнер пакета: `pack-dev/ss14-onboarding`, затем `pack-dev/ss14-skill-changelog`.
 
 ---
 
 ## Как пользоваться
 
-1. Только поставил пакет → `ss14-onboarding`.
-2. Есть баг → `ss14-skill-router`.
-3. Открой указанный скилл → читай **MUST** / **MUST NOT**.
-4. Дальше иди по ссылкам **Related skills**.
-5. Перед странным «фактом» глянь `ss14-anti-hallucination`.
-6. Делаешь PR в игру → `ss14-pr-workflow`.
-7. После мержей в fish-station → `ss14-skill-changelog`.
+1. Есть баг → `ss14-skill-router`.
+2. Открой указанный скилл → читай **MUST** / **MUST NOT**.
+3. Дальше иди по ссылкам **Related skills**.
+4. Перед странным «фактом» глянь `ss14-anti-hallucination`.
+5. Делаешь PR в игру → `ss14-pr-workflow`.
+6. После мержей в fish-station мейнтейнер пакета открывает `pack-dev/ss14-skill-changelog`.
 
 ### Долговечность (цель дизайна)
 
@@ -83,7 +94,7 @@ Markdown **этого пакета** — **MIT** (файл `LICENSE` в корн
 
 ## Каталог (кратко)
 
-**Процесс:** `ss14-anti-hallucination`, `ss14-bugfix-patterns`, `ss14-cvars-system`, `ss14-fish-ecs-systems`, `ss14-fish-tests-authoring`, `ss14-onboarding`, `ss14-pr-workflow`, `ss14-skill-changelog`, `ss14-skill-evals`, `ss14-skill-router`
+**Процесс:** `ss14-anti-hallucination`, `ss14-bugfix-patterns`, `ss14-cvars-system`, `ss14-fish-ecs-systems`, `ss14-fish-tests-authoring`, `ss14-pr-workflow`, `ss14-skill-router`
 
 **Руки / бой / предметы:** `ss14-buckle`, `ss14-clothing`, `ss14-combat-damage`, `ss14-doafter-system`, `ss14-emp`, `ss14-examine`, `ss14-explosions`, `ss14-implants`, `ss14-interaction-system`, `ss14-paper`, `ss14-projectiles`, `ss14-stacks`, `ss14-status-effects`, `ss14-storage`, `ss14-throwing`, `ss14-verbs`, `ss14-virtual-items`, `ss14-weapons-guns`, `ss14-wielding`
 
@@ -93,7 +104,7 @@ Markdown **этого пакета** — **MIT** (файл `LICENSE` в корн
 
 **Роли / админ:** `ss14-achievements`, `ss14-admin`, `ss14-anomaly`, `ss14-blood-cult`, `ss14-criminal-records`, `ss14-game-rules`, `ss14-ghost-roles`, `ss14-mechs`, `ss14-mind`, `ss14-nuke`, `ss14-pai`, `ss14-performance-guardian`, `ss14-preferences`, `ss14-xenoarchaeology`
 
-Всего папок в `skills/`: **84**.
+Продакшн-папок в `skills/`: **81**. Сопровождение пакета: `pack-dev/` (**3**).
 
 ---
 
@@ -101,21 +112,23 @@ Markdown **этого пакета** — **MIT** (файл `LICENSE` в корн
 
 ## Fish Station agent skills (SS14)
 
-Ready-made **agent instructions** for Fish Station / Space Station 14 / RobustToolbox. **84** skill folders under `skills/`. No game build required — copy the folder into your agent.
+Ready-made **agent instructions** for Fish Station / Space Station 14 / RobustToolbox. **81** production skill folders under `skills/`. Three pack-maintenance skills live in `pack-dev/` and stay out of a fish-station agent. No game build required.
 
 ## Install (simple)
 
-| Agent | Put `skills/` contents here |
+| Agent | Put selected `skills/` folders here |
 | --- | --- |
 | **Cursor** | `~/.cursor/skills/` or a separate project's `.cursor/skills/` |
 | **Claude Code** | `~/.claude/skills/` or a separate project's `.claude/skills/` |
 | Other | usually `~/.agents/skills/` |
 
-**Do not copy this pack over** `makura-games/fish-station` `.agents/skills` / `.cursor/skills` bridges (`check-skill-bridges.ps1`). Engine skills there stay deeper for Robust. This pack renames collision folders to `ss14-fish-ecs-systems` / `ss14-fish-tests-authoring` and dropped shallow engine/UI duplicates.
+**Do not copy this pack over** `makura-games/fish-station` `.agents/skills` / `.cursor/skills` bridges (`check-skill-bridges.ps1`). Engine skills there stay deeper for Robust. This pack renames collision folders to `ss14-fish-ecs-systems` / `ss14-fish-tests-authoring`. The game-repo engine skill is still `.agents/skills/ss14-ecs-systems`.
+
+Into the game repo, copy **selected gameplay domains only**, then run `pwsh ./.agents/skills/check-skill-bridges.ps1`. Do not install `pack-dev/` into that agent.
 
 1. Download ZIP or `git clone`.
-2. Copy every folder under `skills/` into the path above.
-3. Tell the agent: **open `ss14-onboarding`**, then `ss14-skill-router`.
+2. Copy the needed folders under `skills/`.
+3. Tell the agent: **open `ss14-skill-router`**.
 
 `docs/simulation-proof/` is **plan-only** and **not** proof of patch/CI quality. Read the methodology caveats before citing percentages.
 
@@ -125,20 +138,20 @@ The real D5 run is in [`docs/real-ab/COMPARISON.md`](docs/real-ab/COMPARISON.md)
 
 | Skill | Why |
 | --- | --- |
-| `ss14-onboarding` | First five minutes |
 | `ss14-skill-router` | Symptom → skill |
 | `ss14-anti-hallucination` | Claims not to invent |
 | `ss14-pr-workflow` | CI, changelog, CodeRabbit replies |
 
+Pack maintainers: `pack-dev/ss14-onboarding`, then `pack-dev/ss14-skill-changelog`.
+
 ## How to use
 
-1. Fresh install → `ss14-onboarding`.
-2. Bug → `ss14-skill-router`.
-3. Follow **MUST** / **MUST NOT** and Related skills.
-4. Check `ss14-anti-hallucination` before inventing “facts”.
-5. PRs → `ss14-pr-workflow`.
-6. After fish-station merges → `ss14-skill-changelog` + [`docs/UPSTREAM-PIN.md`](docs/UPSTREAM-PIN.md).
+1. Bug → `ss14-skill-router`.
+2. Follow **MUST** / **MUST NOT** and Related skills.
+3. Check `ss14-anti-hallucination` before inventing “facts”.
+4. PRs → `ss14-pr-workflow`.
+5. After fish-station merges, pack maintainers run `pack-dev/ss14-skill-changelog` + [`docs/UPSTREAM-PIN.md`](docs/UPSTREAM-PIN.md).
 
 ## Catalog
 
-Same groups as the Russian catalog above. Total: **84** skills.
+Same groups as the Russian catalog above. Production total: **81** skills.

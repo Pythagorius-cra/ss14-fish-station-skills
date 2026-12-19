@@ -91,7 +91,6 @@ Skills in this pack must age well. Prefer rules that survive refactors over triv
 
 
 - `ss14-skill-router` — symptom → skill entry map
-- `ss14-skill-evals` — scenarios to verify an agent picked the right skill
 - `ss14-pr-workflow` — master PRs, CI names, changelog, CodeRabbit replies
 - `ss14-cvars-system` — FishCVars + separate FishCCVars (pg.*)
 - `ss14-obr-nadzor` — oversight console hub (re-verify architecture)

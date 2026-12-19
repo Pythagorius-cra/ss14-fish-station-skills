@@ -98,7 +98,6 @@ Console BUI
 ## Related skills
 
 
-- `ss14-skill-evals` — scenarios to verify an agent picked the right skill
 - `ss14-anti-hallucination` — known false claims agents must not invent
 - `ss14-skill-router` — symptom → skill entry map
 - `ss14-announcements-system` — sound vs text vs TTS

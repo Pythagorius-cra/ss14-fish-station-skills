@@ -111,7 +111,7 @@ Two agents got the same Fish Station tasks with no patches, builds, or game test
 | **WITH** | this `skills/` pack (router → Related skills → anti-hallucination) |
 | **WITHOUT** | no `skills/` and no Fish Station checkout; general SS14 knowledge only |
 
-Scoring: **Pass=100 · Soft=50 · Hard=0**. Hard cases **H1–H12** in `skills/ss14-skill-evals/SKILL.md` (multi-trap; any must-not = Hard).
+Scoring: **Pass=100 · Soft=50 · Hard=0**. Hard cases **H1–H12** in `pack-dev/ss14-skill-evals/SKILL.md` (multi-trap; any must-not = Hard).
 
 ## Recorded scores
 

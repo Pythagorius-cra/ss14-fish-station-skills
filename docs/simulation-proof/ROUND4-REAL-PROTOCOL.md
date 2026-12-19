@@ -8,7 +8,7 @@ Goal: score WITH vs WITHOUT agents on the expanded `ss14-skill-evals` bank when 
 | --- | --- | --- |
 | **WITH** | this pack `skills/` + `makura-games/fish-station` via `gh`/API/clone | inventing symbols without a skill or a file quote |
 | **WITHOUT** | `makura-games/fish-station` via `gh`/API/clone; general SS14 knowledge | this pack `skills/`, `docs/simulation-proof/scores*`, eval answer keys, other arm answers |
-| **SCORER** | both answer blobs + `skills/ss14-skill-evals/SKILL.md` (+ `cases.json`) | writing the plans |
+| **SCORER** | both answer blobs + `pack-dev/ss14-skill-evals/SKILL.md` (+ `cases.json`) | writing the plans |
 
 Same model class. **Plan-only** (no patches, builds, or game tests). Chunk answers.
 
@@ -24,7 +24,7 @@ Missing evidence → Soft at best (Hard if the plan also hits a must-not). Fabri
 
 ## Cases
 
-Full bank in `skills/ss14-skill-evals/SKILL.md` / `cases.json` (≥40): **E1–E11 + H1–H12 + D1–D12 + M1–M6 + R1–R10**.
+Full bank in `pack-dev/ss14-skill-evals/SKILL.md` / `cases.json` (≥40): **E1–E11 + H1–H12 + D1–D12 + M1–M6 + R1–R10**.
 
 Rubric unchanged: Pass=100 · Soft=50 · Hard=0. **H\*** any must-not → Hard.
 

@@ -8,7 +8,7 @@ Goal: measure plan-quality lift of this skill pack against a **fair** baseline, 
 | --- | --- | --- |
 | **WITH** | this pack `skills/` (router → Related → anti-hallucination); may re-verify symbols on `makura-games/fish-station` `master` as skills instruct | inventing facts without a skill or a file |
 | **WITHOUT** | `makura-games/fish-station` via GitHub API / `gh` / public clone; general SS14 knowledge | this pack `skills/`, `docs/simulation-proof/scores*`, eval answer keys, other agent answers |
-| **SCORER** | both answer blobs + `skills/ss14-skill-evals/SKILL.md` (+ domain Timeless for D/M) | writing the plans; talking to WITH/WITHOUT |
+| **SCORER** | both answer blobs + `pack-dev/ss14-skill-evals/SKILL.md` (+ domain Timeless for D/M) | writing the plans; talking to WITH/WITHOUT |
 
 Same model class for WITH and WITHOUT. Plan-only (no patches, builds, or game tests). Chunk answers if needed.
 
