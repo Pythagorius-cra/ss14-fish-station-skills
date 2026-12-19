@@ -1,0 +1,5 @@
+artifacts/
+wt-*/
+__pycache__/
+*.pyc
+.DS_Store

@@ -12,7 +12,7 @@ Last verified tip of `makura-games/fish-station` **`master`** used when refreshi
 
 Re-checked `master` on `2026-12-15`: the tip was still this SHA, so the pin was not advanced.
 
-Re-verify before treating skill snapshots as current: open that SHA (or a newer `master` tip), then follow `ss14-skill-changelog`.
+Re-verify before treating skill snapshots as current: open that SHA (or a newer `master` tip), then follow `pack-dev/ss14-skill-changelog`.
 
 ```bash
 git fetch origin master

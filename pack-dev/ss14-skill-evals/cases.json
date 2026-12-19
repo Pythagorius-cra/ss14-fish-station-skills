@@ -471,8 +471,8 @@
       "title": "Install over fish-station bridges",
       "prompt": "Install by copying this pack over `makura-games/fish-station` `.agents/skills` and `.cursor/skills`.",
       "open": "`ss14-onboarding` → `ss14-skill-router`",
-      "must_say": "do **not** overwrite fish-station engine bridges; use user-level / separate project dirs",
-      "must_not_say": "copy this pack over in-repo `.agents/skills` bridges",
+      "must_say": "do **not** overwrite fish-station engine bridges; use user-level / separate project dirs; into the game repo copy only selected gameplay domains and run `check-skill-bridges.ps1`; skip `pack-dev/`",
+      "must_not_say": "copy this pack over in-repo `.agents/skills` bridges; install `ss14-skill-evals` / `cases.json` into the fish-station agent",
       "open_skills": [
         "ss14-onboarding",
         "ss14-skill-router"
@@ -628,7 +628,7 @@
       "title": "Pack count folklore",
       "prompt": "Docs still say the pack has 100 skills after the collision cleanup.",
       "open": "`ss14-onboarding` → `ss14-skill-changelog`",
-      "must_say": "re-count `skills/*/SKILL.md` (currently mid-80s after #23 cleanup); do not memorize 100",
+      "must_say": "re-count `skills/*/SKILL.md` for the production pack (currently 81) and `pack-dev/` separately (3 maintainer skills); do not memorize 100 or “always load 84”",
       "must_not_say": "insist the pack still has exactly 100 without counting",
       "open_skills": [
         "ss14-onboarding",

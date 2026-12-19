@@ -2,7 +2,7 @@
 
 EN below. **RU (кратко):** линт `scripts/check-skills.py` ломает CI при битых скиллах (нет `SKILL.md`, нет `## Related skills`, висячие `ss14-*` ссылки, битый frontmatter, слишком короткий файл). Сравнение с игрой — вручную через `scripts/compare-fish-station-skills.py` на локальный клон `fish-station`; в CI по умолчанию **нет** сети/clone.
 
-**Кто обновляет:** после мержей в `fish-station` `master` (в том числе когда туда приехал апстрим Sunrise) мейнтейнер проходит чеклист `ss14-skill-changelog` и в том же PR двигает пин в `docs/UPSTREAM-PIN.md` (SHA игры и gitlink RobustToolbox). CI репозиторий игры не клонирует. Зелёный линт не значит, что факты свежие — это дисциплина человека или назначенного агента, не проверка линтера. Язык: `docs/LANGUAGE.md`. Лицензия пакета не распространяется на дерево игры: `NOTICE.md`.
+**Кто обновляет:** после мержей в `fish-station` `master` (в том числе когда туда приехал апстрим Sunrise) мейнтейнер проходит чеклист `pack-dev/ss14-skill-changelog` и в том же PR двигает пин в `docs/UPSTREAM-PIN.md` (SHA игры и gitlink RobustToolbox). CI репозиторий игры не клонирует. Зелёный линт не значит, что факты свежие — это дисциплина человека или назначенного агента, не проверка линтера. Язык: `docs/LANGUAGE.md`. Лицензия пакета не распространяется на дерево игры: `NOTICE.md`.
 
 ---
 
@@ -93,7 +93,7 @@ python3 /path/to/ss14-fish-station-skills/scripts/compare-fish-station-skills.py
 
 After merges land on `makura-games/fish-station` `master` — including Sunrise upstream that has **already** arrived there — a maintainer refreshes this pack. That maintainer is a person, or an agent that person assigned. CI will not do it.
 
-1. Run the `ss14-skill-changelog` checklist against the new fish-station SHA (CVars, open/unmerged work, CI workflow names, popup APIs). Mark which rows changed in the pack PR body. Do not add draft skill folders for unmerged game PRs.
+1. Run the `pack-dev/ss14-skill-changelog` checklist against the new fish-station SHA (CVars, open/unmerged work, CI workflow names, popup APIs). Mark which rows changed in the pack PR body. Do not add draft skill folders for unmerged game PRs.
 2. In that **same** PR, bump `docs/UPSTREAM-PIN.md`: fish-station SHA, UTC date, commit note, and the RobustToolbox gitlink at that SHA (`git ls-tree <fish-sha> RobustToolbox`, or the contents API in the pin doc).
 3. Do not pin Sunrise (`makura-games/sunrise-station`, historically `space-sunrise/…`) on its own. It is soft-upstream. Wait until fish-station `master` contains the change.
 
@@ -108,14 +108,15 @@ License boundary for anything copied out of the game tree: [`NOTICE.md`](../NOTI
 1. Run `python3 scripts/check-skills.py` before opening a skills PR.
 2. CI enforces the same checker on Ubuntu. It does not clone fish-station.
 3. Use `compare-fish-station-skills.py` against a **local** fish-station `.agents/skills` to see drift; clone only manually when needed.
-4. After fish-station merges (including Sunrise upstream that landed there), a maintainer runs the `ss14-skill-changelog` checklist and bumps `docs/UPSTREAM-PIN.md` in the same PR.
+4. After fish-station merges (including Sunrise upstream that landed there), a maintainer runs the `pack-dev/ss14-skill-changelog` checklist and bumps `docs/UPSTREAM-PIN.md` in the same PR.
+5. Production `skills/` has **81** folders. Maintainer skills live in `pack-dev/` and are not installed into a fish-station agent. Into the game repo, copy selected domains only — [`INSTALL-FISH-STATION.md`](INSTALL-FISH-STATION.md).
 
 
 ## Name collisions with fish-station `.agents/skills`
 
 Do **not** copy this pack over the game repo bridges. Direct collisions were renamed:
 
-- `ss14-ecs-systems` → `ss14-fish-ecs-systems`
+- `ss14-ecs-systems` → `ss14-fish-ecs-systems` (game repo path stays `.agents/skills/ss14-ecs-systems`)
 - `ss14-tests-authoring` → `ss14-fish-tests-authoring`
 
 Shallow thematic engine/UI duplicates that overlapped deeper in-repo skills were removed from this pack (PVS, atmos, audio, physics, netcode, prediction, graphics, UI, YAML prototypes, localization, databases/migrations, NPC, loadouts). Prefer the game repo engine skills for those topics.

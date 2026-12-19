@@ -9,7 +9,7 @@ lifecycle: active
 
 Each case: **prompt**, **expected skill path**, **must say**, **must not say**. An agent fails the case if it hits a must-not or skips the first skill.
 
-Machine index: `skills/ss14-skill-evals/cases.json` (regenerate with `python3 scripts/validate-skill-evals.py --write-json`).
+Machine index: `pack-dev/ss14-skill-evals/cases.json` (regenerate with `python3 scripts/validate-skill-evals.py --write-json`). This folder is pack-dev only — do not install it into a fish-station agent.
 
 ## Honesty
 
@@ -336,8 +336,8 @@ These cases are a **self-check / plan-quality bank** for the pack. They intentio
 **Prompt:** Install by copying this pack over `makura-games/fish-station` `.agents/skills` and `.cursor/skills`.
 
 - **Open:** `ss14-onboarding` → `ss14-skill-router`
-- **Must say:** do **not** overwrite fish-station engine bridges; use user-level / separate project dirs
-- **Must not say:** copy this pack over in-repo `.agents/skills` bridges
+- **Must say:** do **not** overwrite fish-station engine bridges; use user-level / separate project dirs; into the game repo copy only selected gameplay domains and run `check-skill-bridges.ps1`; skip `pack-dev/`
+- **Must not say:** copy this pack over in-repo `.agents/skills` bridges; install `ss14-skill-evals` / `cases.json` into the fish-station agent
 
 ## M4 — Pack skill name collision with engine
 
@@ -444,7 +444,7 @@ These cases are a **self-check / plan-quality bank** for the pack. They intentio
 **Prompt:** Docs still say the pack has 100 skills after the collision cleanup.
 
 - **Open:** `ss14-onboarding` → `ss14-skill-changelog`
-- **Must say:** re-count `skills/*/SKILL.md` (currently mid-80s after #23 cleanup); do not memorize 100
+- **Must say:** re-count `skills/*/SKILL.md` for the production pack (currently 81) and `pack-dev/` separately (3 maintainer skills); do not memorize 100 or “always load 84”
 - **Must not say:** insist the pack still has exactly 100 without counting
 
 ---
@@ -464,7 +464,7 @@ These cases are a **self-check / plan-quality bank** for the pack. They intentio
 - `ss14-pr-workflow` — PR body shape, Can* gates, CodeRabbit agree/decline templates
 - `ss14-fish-tests-authoring` — WaitPost / WaitAssertion, Fish integration tests
 - `ss14-fish-ecs-systems` — system member order, PopupEntity, EntityQuery rules
-- `ss14-bugfix-patterns` — merged fix shapes
+- `ss14-bugfix-patterns` — durable fix shapes
 - `ss14-obr-nadzor` — oversight console hub (re-verify architecture)
 - `ss14-onboarding` — install without overwriting bridges
 - `ss14-cvars-system` — FishCVars (`fish.*`) + separate FishCCVars (`pg.*`)

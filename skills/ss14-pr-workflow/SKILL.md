@@ -142,14 +142,11 @@ Re-check with `gh pr view <n> --json state,mergedAt` and path existence before d
 ## Related skills
 
 
-- `ss14-skill-evals` — scenarios to verify an agent picked the right skill
 - `ss14-anti-hallucination` — known false claims agents must not invent
 - `ss14-skill-router` — symptom → skill entry map
 - `ss14-fish-tests-authoring` — WaitPost / WaitAssertion, Fish integration tests
 - `ss14-bugfix-patterns` — durable fix shapes
 - `ss14-fish-ecs-systems` — EntitySystem order, EntityQuery, _Fish partials, Try/Can/Do
-- `ss14-onboarding` — install without overwriting game bridges
-- `ss14-skill-changelog` — refresh pack after fish-station merges
 
 ## Checklist
 

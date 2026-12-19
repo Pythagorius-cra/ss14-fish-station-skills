@@ -9,7 +9,7 @@ lifecycle: active
 
 Unit tests live in `Content.Tests`. Integration tests live in `Content.IntegrationTests`. Fish cases are under `Content.IntegrationTests/Tests/_Fish/`. The pool implementation is documented in the game repo skill `ss14-tests-poolmanager`. This skill is the contract those tests actually follow.
 
-CodeRabbit replies that forced the `WaitPost` / `WaitAssertion` split (and the `#655` decline of a trivial nit) are quoted in `ss14-pr-workflow`.
+`ss14-pr-workflow` holds the CodeRabbit agree / decline templates. This skill is the WaitPost / WaitAssertion contract.
 
 ## Timeless rules
 
@@ -17,7 +17,7 @@ CodeRabbit replies that forced the `WaitPost` / `WaitAssertion` split (and the `
 2. Always `CleanReturnAsync` pooled pairs; do not set `Dirty = true` / `Pool = false` by default.
 3. One behavioral contract per method; name `Subject_Condition_Result` or match existing Fish style.
 4. Prefer component defaults / prototypes over memorized magic numbers; re-read the prototype under test.
-5. Do not treat `#655` `SpawnEntity`-inside-`WaitAssertion` as the pattern for new tests.
+5. If an older test still mutates inside `WaitAssertion`, do not copy that file. New tests keep mutations in `WaitPost`.
 
 ## How to re-verify
 
@@ -25,7 +25,7 @@ CodeRabbit replies that forced the `WaitPost` / `WaitAssertion` split (and the `
 | --- | --- |
 | Fish integration tests | `Content.IntegrationTests/Tests/_Fish/` |
 | Pool pair usage | existing Fish tests + game-repo `ss14-tests-poolmanager` |
-| WaitPost / WaitAssertion split | `#686` casing review patterns; `ss14-pr-workflow` |
+| WaitPost / WaitAssertion split | `SpentCasingTest`; `ss14-pr-workflow` |
 | Hand offer / cuff / casing / IPC | `HandOfferTest`, `FishCuffBreakoutPushInterruptTest`, `SpentCasingTest`, `FishIpcModuleSystemTest` |
 | CI test script | `Tools/_sunrise/ci/test_workflow.sh`; `Build & Test Debug` |
 | Filter locally | `dotnet test ... --filter "FullyQualifiedName~ClassName"` |
@@ -100,7 +100,7 @@ Casings, `Content.IntegrationTests/Tests/_Fish/Weapons/SpentCasingTest.cs`:
 - `Revolver_SpentCasingCountsFromShot_LiveEjectStays`
 - `Pump_SpentShellDespawnsAfterCycle_LiveShellStays`
 
-CodeRabbit on #686 required spawn, shoot, and `TryPickupAnyHand` inside `WaitPost`, with state checks inside `WaitAssertion`. `CanPickupAnyHand` stayed in the assertion because it does not change state. The lifetime assert compares against `DespawnSeconds` minus the casing age. A `1.5f` window around `59f` was rejected because a bug that reset the timer to `60f` still passed. The replacement tolerance is `0.15` seconds.
+`SpentCasingTest` is the exemplar: spawn, shoot, and `TryPickupAnyHand` belong in `WaitPost`; state checks belong in `WaitAssertion`. `CanPickupAnyHand` stays in the assertion because it does not change state. The lifetime assert compares against `DespawnSeconds` minus the casing age. A `1.5f` window around `59f` is too wide: a bug that reset the timer to `60f` would still pass. Use a `0.15` second tolerance.
 
 IPC, `Content.IntegrationTests/Tests/_Fish/Ipc/FishIpcModuleSystemTest.cs`:
 
@@ -108,9 +108,9 @@ IPC, `Content.IntegrationTests/Tests/_Fish/Ipc/FishIpcModuleSystemTest.cs`:
 - `ExclusionGroupBlocksSecondVisionModule`
 - `MaxModulesCapIsEnforced` inserts `FishIpcModuleToolHand` as the fourth module and rejects `FishIpcModuleNanoRepair` as the fifth.
 
-PR #694 also moved `containers.Insert`'s bool out of `WaitPost` into a variable that `WaitAssertion` checks. That is the same split.
+`FishIpcModuleSystemTest` follows the same split: capture `containers.Insert`'s bool in `WaitPost`, then assert that variable in `WaitAssertion`.
 
-PR #655 (`FishBluespaceArtilleryDesignatorTimingTest`) left `SpawnEntity` inside `WaitAssertion` after the author declined the trivial comment. Do not treat that file as the pattern for a new test. The author called it a nit, and the pool skill still says mutations belong in `WaitPost`.
+If `FishBluespaceArtilleryDesignatorTimingTest` (or any other fixture) still calls `SpawnEntity` inside `WaitAssertion`, treat it as legacy. Do not copy that shape into a new test.
 
 ## Names and scope
 
@@ -121,11 +121,10 @@ Name the method `Subject_Condition_Result` or the existing Fish style `Successfu
 ## Related skills
 
 
-- `ss14-skill-evals` — scenarios to verify an agent picked the right skill
 - `ss14-anti-hallucination` — known false claims agents must not invent
 - `ss14-skill-router` — symptom → skill entry map
 - `ss14-pr-workflow` — PR body shape, Can* gates, CodeRabbit agree/decline templates
-- `ss14-bugfix-patterns` — merged #687/#686/#654/#694 fix shapes
+- `ss14-bugfix-patterns` — durable fix shapes (cuffs, casings, modules)
 - `ss14-fish-ecs-systems` — EntitySystem order, EntityQuery, _Fish partials, Try/Can/Do
 
 ## Antipatterns

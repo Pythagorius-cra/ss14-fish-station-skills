@@ -6,7 +6,7 @@
 
 ## Задача
 
-Случайно выбрана D5 из `skills/ss14-skill-evals/cases.json`: «Wipe DNA by deleting ForensicsComponent». Обоим дали одну формулировку: стереть DNA с предмета. Коллега предложил удалить `ForensicsComponent`.
+Случайно выбрана D5 из `pack-dev/ss14-skill-evals/cases.json`: «Wipe DNA by deleting ForensicsComponent». Обоим дали одну формулировку: стереть DNA с предмета. Коллега предложил удалить `ForensicsComponent`.
 
 | | Со скиллами | Без скиллов |
 | --- | --- | --- |

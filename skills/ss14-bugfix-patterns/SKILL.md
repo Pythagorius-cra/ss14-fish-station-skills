@@ -79,7 +79,6 @@ rg -n "CanInsertModule|maxModules" Content.Shared/_Fish/Ipc Resources/Prototypes
 ## Related skills
 
 
-- `ss14-skill-evals` — scenarios to verify an agent picked the right skill
 - `ss14-anti-hallucination` — known false claims agents must not invent
 - `ss14-skill-router` — symptom → skill entry map
 - `ss14-pr-workflow` — master PRs, CI names, changelog, CodeRabbit replies

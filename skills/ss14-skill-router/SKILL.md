@@ -7,13 +7,15 @@ lifecycle: active
 
 # Skill router (start here)
 
-**Just installed?** Open `ss14-onboarding` first (copy without overwriting game bridges → router → anti-hallucination → sample bug → PR workflow). Plan-only sim numbers in `docs/simulation-proof/` are **not** proof of coding quality — read the methodology caveats before citing them.
+**Start here** for a production Fish Station agent. Match a problem class, open the named skill, then follow **Related skills**. Plan-only sim numbers in `docs/simulation-proof/` are **not** proof of coding quality — read the methodology caveats before citing them.
+
+Pack-maintenance skills (`ss14-onboarding`, `ss14-skill-changelog`, `ss14-skill-evals`) live in this repository under `pack-dev/`. They are **not** part of `skills/` and must not be copied into a `makura-games/fish-station` agent.
 
 Open this file when the task is a **symptom or problem class**, not a system name. Match the row by what fails for the player (or what the agent must author), then open the named skill and follow its **Related skills**.
 
 Do not invent CI jobs, APIs, or merged PRs — check `ss14-anti-hallucination` if a claim feels “too neat”.
 
-PR/CI + CodeRabbit replies: `ss14-pr-workflow`. Pack refresh after upstream merges: `ss14-skill-changelog`.
+PR/CI + CodeRabbit replies: `ss14-pr-workflow`.
 
 ## Longevity / before coding
 
@@ -111,30 +113,26 @@ After you open a skill, **re-verify upstream** before you plan or edit:
 
 | Problem class | Open first | Then |
 | --- | --- | --- |
-| Just installed / first five minutes | `ss14-onboarding` | router (this file), `ss14-anti-hallucination` |
-| Refresh pack after fish-station merge / pin upstream SHA | `ss14-skill-changelog` | `ss14-anti-hallucination`, `ss14-cvars-system`, `ss14-pr-workflow` |
+| Unsure which skill / first production task | router (this file) | `ss14-anti-hallucination` |
 | How to write the PR / answer CodeRabbit | `ss14-pr-workflow` | `ss14-fish-tests-authoring` |
-| WaitPost vs WaitAssertion / Fish integration test shape | `ss14-fish-tests-authoring` | `ss14-pr-workflow`, `ss14-skill-evals` |
+| WaitPost vs WaitAssertion / Fish integration test shape | `ss14-fish-tests-authoring` | `ss14-pr-workflow` |
 | New EntitySystem member order / Can/Try/Do | `ss14-fish-ecs-systems` | `ss14-pr-workflow` |
 | New CVar (`fish.*` vs `pg.*`) | `ss14-cvars-system` | `ss14-performance-guardian` if `pg.*` |
 | New entity/tile YAML id, `suffix: Fish`, FTL `ent-` keys | `ss14-pr-workflow` | `ss14-anti-hallucination` |
 | Agent said something false / invented CI or API | `ss14-anti-hallucination` | the skill that owns the real fact |
-| Self-check which skill + which invariant phrase | `ss14-skill-evals` | router again; `ss14-anti-hallucination` |
 
 ## Pack vs game-repo skills
 
 - This repository is the **standalone agent pack**.
 - Inside `makura-games/fish-station`, `.agents/skills` is source of truth; bridges (`.agent`, `.claude`, `.cursor`, `.github`) must match (`check-skill-bridges.ps1`).
 - **Do not copy this pack over those bridges.** Engine skills there (`ss14-ecs-systems`, `ss14-tests-authoring`, `ss14-pvs`, `ss14-prediction`, …) are deeper for Robust/engine authoring. This pack uses distinct names for Fish-focused supplements (`ss14-fish-ecs-systems`, `ss14-fish-tests-authoring`) and dropped shallow engine/UI duplicates that used to collide thematically.
+- Into fish-station, copy **only selected gameplay domains**, then run `pwsh ./.agents/skills/check-skill-bridges.ps1`. Do not drop the whole `skills/` tree into the game repo.
 - Prefer **this pack** for Fish gameplay/process (hands, casings, ObrNadzor, IPC, CVars). Prefer **in-repo** skills for Robust/engine depth.
 
 ## Related skills
 
 
-- `ss14-onboarding` — first five minutes after install
-- `ss14-skill-changelog` — refresh pack after fish-station merges
 - `ss14-anti-hallucination` — known false claims agents must not invent
-- `ss14-skill-evals` — self-check scenarios (plan-only; not coding proof)
 - `ss14-pr-workflow` — master PRs, CI names, changelog, CodeRabbit replies
 - `ss14-obr-nadzor` — oversight console hub (re-verify architecture)
 - `ss14-bugfix-patterns` — durable fix shapes
